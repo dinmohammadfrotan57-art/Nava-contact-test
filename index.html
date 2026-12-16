@@ -109,10 +109,8 @@ button:active{transform:scale(0.96)}
 <div class="hdr"><div class="brand">💠 نوا (Nava)</div><div class="st"><span class="dot" id="sDot"></span><span id="sTxt">در حال اتصال...</span></div></div>
 <div class="st-bar" id="stBar"></div>
 
-<div class="ad-ban" onclick="tab('t-prof',document.querySelectorAll('.nav button')[2])">
-  <div><b style="color:#38bdf8">💱 صرافی و حواله نوا</b><div style="color:#cbd5e1;font-size:11px;margin-top:2px">مشاهده نرخ لحظه‌ای افغانی، تومان، لیر و دلار</div></div>
-  <span style="background:#0284c7;padding:5px 10px;border-radius:8px;font-weight:bold">مشاهده</span>
-</div>
+<div class="hdr"><div class="brand">💠 نوا (Nava)</div><div style="display:flex;align-items:center;gap:6px"><button id="ntfBtn" class="btn-g" style="padding:4px 9px;font-size:11px" onclick="askNotif()">🔔 اعلان</button><div class="st"><span class="dot" id="sDot"></span><span id="sTxt">در حال اتصال...</span></div></div></div>
+
 
 <div id="adBan" class="ad-ban" onclick="openAd()"><div><b id="adTit" style="color:#38bdf8">📢 فضای تبلیغاتی ویژه نوا</b><div id="adSub" style="color:#cbd5e1;font-size:11px;margin-top:2px">برای درج تبلیغ صرافی و کسب‌وکار خود کلیک کنید</div></div><span style="background:#0284c7;padding:5px 10px;border-radius:8px;font-weight:bold">اطلاعات</span></div>
 
@@ -261,14 +259,44 @@ const iceCfg={iceServers:[
   {urls:'turn:global.relay.metered'+'.ca:443',username:'e8dd65b92f6dde4314003382',credential:'uWdWNmkhvyqTEEaO'}
 ]};
 
-if('Notification' in window && Notification.permission==='default'){
-  document.addEventListener('click',()=>Notification.requestPermission(),{once:true});
+ let swReg=null;
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});
 }
-function showNotif(t,b){
-  if('Notification' in window && Notification.permission==='granted'){
-    try{const n=new Notification(t,{body:b,tag:'nava-call',renotify:true});n.onclick=()=>{window.focus();n.close()}}catch(e){}
-  }
+
+function updNtfBtn(){
+  const b=document.getElementById('ntfBtn');
+  if(!b||!('Notification' in window))return;
+  if(Notification.permission==='granted'){b.innerText='🔔 فعال';b.style.background='#059669'}
 }
+updNtfBtn();
+
+async function askNotif(){
+  if(!('Notification' in window))return alert('مرورگر از اعلان پشتیبانی نمی‌کند');
+  const p=await Notification.requestPermission();
+  updNtfBtn();
+  if(p==='granted')showNotif('نوا (Nava)','اعلان تماس در پس‌زمینه با موفقیت فعال شد!');
+  else alert('لطفاً از تنظیمات مرورگر اجازه اعلان (Notifications) را فعال کنید.');
+}
+
+async function showNotif(t,b){
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  const opts={
+    body:b,
+    icon:'https://flaticon.com',
+    badge:'https://flaticon.com',
+    tag:'nava-call',
+    renotify:true,
+    requireInteraction:true,
+    vibrate:[500,300,500]
+  };
+  try{
+    const reg=swReg||await navigator.serviceWorker.ready;
+    if(reg&&reg.showNotification){await reg.showNotification(t,opts);return}
+  }catch(e){}
+  try{const n=new Notification(t,opts);n.onclick=()=>{window.focus();n.close()}}catch(e){}
+}
+ 
 
 async function dbSet(p,d){return fetch(DB+'/'+p+'.json',{method:'PUT',body:JSON.stringify(d)})}
 async function dbPush(p,d){return fetch(DB+'/'+p+'.json',{method:'POST',body:JSON.stringify(d)})}

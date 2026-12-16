@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.nava.connect.app",
+        "sha256_cert_fingerprints": ["18:75:E2:59:DD:02:B4:2D:41:AA:6D:36:07:F3:58:E8:73:85:04:30:50:9A:C1:FA:7D:85:A7:87:0A:CD:F5:9D"]
+      }
+    }]

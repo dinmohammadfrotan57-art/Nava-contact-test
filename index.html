@@ -64,9 +64,14 @@ body{background:var(--bg);color:var(--txt);height:100vh;display:flex;flex-direct
 
 <div class="pane" id="t-stat">
 <div class="box">
-<b style="font-size:13px">ارسال وضعیت جدید (زنده برای همه)</b>
-<input id="stInp" class="inp" style="text-align:right" placeholder="وضعیت خود را بنویسید...">
+<b style="font-size:13px">ارسال وضعیت جدید (عکس یا متن)</b>
+<input id="stInp" class="inp" style="text-align:right" placeholder="متن وضعیت...">
+<div class="row">
+<input type="file" id="stImg" accept="image/*" style="display:none" onchange="document.getElementById('imgLbl').innerText='✅ عکس انتخاب شد'">
+<button class="btn b-inp" id="imgLbl" onclick="document.getElementById('stImg').click()">🖼️ انتخاب عکس</button>
 <button class="btn b-pri" onclick="addSt()">انتشار وضعیت</button>
+</div>
+
 </div>
 <div id="stFeed"></div>
 </div>
@@ -157,9 +162,9 @@ async function sndMsg(){let i=document.getElementById('mInp'),t=i.value.trim();i
 async function loadM(){if(!curC)return;let rm=encodeURIComponent(curC);let r=await fetch(DB+'/chats/'+rm+'.json');let d=await r.json();let a=document.getElementById('mArea');a.innerHTML='';if(d){Object.values(d).forEach(m=>{let me=m.u===myId;a.innerHTML+='<div class="bbl'+(me?' me':'')+'"><div style="font-size:10px;opacity:.7;margin-bottom:3px">'+m.u+'</div><div>'+m.t+'</div><div style="font-size:10px;opacity:.7;margin-top:4px">'+m.tm+'</div></div>';});}a.scrollTop=a.scrollHeight;}
 function newGrp(){let g=prompt('نام گروه:');if(g&&g.trim()){let n=g.trim();document.getElementById('cList').innerHTML+='<div class="item" onclick="openRm(\''+n+'\')"><div class="av" style="background:var(--ok)">'+n[0]+'</div><div><b>'+n+'</b><div style="font-size:12px;color:var(--mut)">گروه زنده</div></div></div>';}}
 
-async function addSt(){let i=document.getElementById('stInp'),t=i.value.trim();if(!t)return;i.value='';await fetch(DB+'/status.json',{method:'POST',body:JSON.stringify({u:myId,t:t,tm:new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})})});loadSt();}
-async function loadSt(){let r=await fetch(DB+'/status.json');let d=await r.json();let f=document.getElementById('stFeed');f.innerHTML='';if(d){Object.values(d).reverse().forEach(s=>{f.innerHTML+='<div class="box" style="border:1px solid var(--inp)"><span style="font-size:12px;color:var(--ok)">'+s.u+' • '+s.tm+'</span><p style="font-size:14px">'+s.t+'</p></div>';});}}
-loadSt();setInterval(loadSt,6000);
+async function addSt(){let i=document.getElementById('stInp'),t=i.value.trim(),f=document.getElementById('stImg').files[0];if(!t&&!f)return;let img='';if(f){img=await new Promise(res=>{let c=document.createElement('canvas'),x=c.getContext('2d'),m=new Image();m.onload=()=>{let s=Math.min(1,600/Math.max(m.width,m.height));c.width=m.width*s;c.height=m.height*s;x.drawImage(m,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',0.65));};m.src=URL.createObjectURL(f);});}i.value='';document.getElementById('stImg').value='';document.getElementById('imgLbl').innerText='🖼️ انتخاب عکس';await fetch(DB+'/status.json',{method:'POST',body:JSON.stringify({u:myId,t:t,img:img,tm:new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})})});loadSt();}
+async function loadSt(){let r=await fetch(DB+'/status.json');let d=await r.json();let f=document.getElementById('stFeed');f.innerHTML='';if(d){Object.values(d).reverse().forEach(s=>{f.innerHTML+='<div class="box" style="border:1px solid var(--inp)"><span style="font-size:12px;color:var(--ok)">'+s.u+' • '+s.tm+'</span>'+(s.img?'<img src="'+s.img+'" style="width:100%;border-radius:10px;margin:6px 0">':'')+(s.t?'<p style="font-size:14px">'+s.t+'</p>':'')+'</div>';});}}
+
 
 let cnts=JSON.parse(localStorage.getItem('n_cn')||'[]');
 function rndC(){let l=document.getElementById('cntList');l.innerHTML='';cnts.forEach(c=>{l.innerHTML+='<div class="item"><div class="av">'+c.n[0]+'</div><div style="flex:1" onclick="openRm(\''+c.n+'\')"><b>'+c.n+'</b><div style="font-size:12px;color:var(--mut)">'+c.i+'</div></div><button class="btn b-ok" style="flex:none;padding:8px 12px" onclick="cSp(\''+c.i+'\')">📹</button></div>';});}

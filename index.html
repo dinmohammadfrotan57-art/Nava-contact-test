@@ -103,22 +103,21 @@ button:active{transform:scale(0.96)}
     <input id="regName" placeholder="نام نمایشی شما (مثلاً: احمد)">
     <input id="loginIdInp" placeholder="آیدی (@ali) یا جیمیل یا شماره موبایل" style="direction:ltr">
     <button class="btn-gr" style="width:100%;margin-top:16px;padding:14px" onclick="completeLogin()">ورود به محیط چت و تماس ✓</button>
-  </div>
+    </div>
 </div>
 
-<div class="hdr"><div class="brand">💠 نوا (Nava)</div><div class="st"><span class="dot" id="sDot"></span><span id="sTxt">در حال اتصال...</span></div></div>
-<div class="st-bar" id="stBar"></div>
-
 <div class="hdr"><div class="brand">💠 نوا (Nava)</div><div style="display:flex;align-items:center;gap:6px"><button id="ntfBtn" class="btn-g" style="padding:4px 9px;font-size:11px" onclick="askNotif()">🔔 اعلان</button><div class="st"><span class="dot" id="sDot"></span><span id="sTxt">در حال اتصال...</span></div></div></div>
-
+<div class="st-bar" id="stBar"></div>
 
 <div id="adBan" class="ad-ban" onclick="openAd()"><div><b id="adTit" style="color:#38bdf8">📢 فضای تبلیغاتی ویژه نوا</b><div id="adSub" style="color:#cbd5e1;font-size:11px;margin-top:2px">برای درج تبلیغ صرافی و کسب‌وکار خود کلیک کنید</div></div><span style="background:#0284c7;padding:5px 10px;border-radius:8px;font-weight:bold">اطلاعات</span></div>
 
+<div id="t-chats" class="tab-p act">
   <div class="box glass">
     <div class="row" style="margin-bottom:8px"><b>گفت‌وگوها و مخاطبین</b><button class="btn-g" onclick="tab('t-prof',document.querySelectorAll('.nav button')[2])">➕ افزودن دوست</button></div>
     <div id="chatList"></div>
   </div>
 </div>
+
 
 <div id="t-call" class="tab-p">
   <div class="box glass">

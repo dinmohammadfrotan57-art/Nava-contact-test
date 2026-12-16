@@ -1,438 +1,169 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>نوا | تماس صوتی و تصویری</title>
-  <link rel="manifest" href="manifest.json" />
-  <style>
-    * { box-sizing: border-box; font-family: Tahoma, -apple-system, BlinkMacSystemFont, sans-serif; }
-    body { margin: 0; background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; min-height: 100vh; }
-    .container { max-width: 480px; width: 100%; margin: 0 auto; padding: 16px; flex: 1; display: flex; flex-direction: column; }
-    .header { text-align: center; padding: 14px 0; border-bottom: 1px solid #1e293b; }
-    .header h1 { margin: 0; font-size: 24px; color: #38bdf8; }
-    .header p { margin: 4px 0 0; font-size: 13px; color: #94a3b8; }
-    .card { background: #1e293b; border-radius: 16px; padding: 16px; margin-top: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
-    label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 6px; }
-    input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 15px; outline: none; margin-bottom: 12px; direction: ltr; text-align: center; }
-    input:focus { border-color: #38bdf8; }
-    .btn { width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 15px; font-weight: bold; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
-    .btn-primary { background: #0284c7; color: #fff; }
-    .btn-primary:active { background: #0369a1; }
-    .btn-success { background: #16a34a; color: #fff; }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .btn-secondary { background: #334155; color: #f8fafc; }
-    .row { display: flex; gap: 8px; }
-    .contact-item { display: flex; align-items: center; justify-content: space-between; background: #0f172a; padding: 12px; border-radius: 12px; margin-top: 8px; border: 1px solid #1e293b; }
-    .contact-info { display: flex; flex-direction: column; }
-    .contact-name { font-weight: bold; font-size: 15px; color: #f1f5f9; }
-    .contact-id { font-size: 12px; color: #94a3b8; direction: ltr; text-align: right; }
-    .call-actions { display: flex; gap: 6px; }
-    .icon-btn { padding: 10px 14px; border-radius: 10px; border: none; cursor: pointer; font-size: 14px; font-weight: bold; color: #fff; }
-    .hidden { display: none !important; }
-    .status-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; background: #064e3b; color: #34d399; margin-top: 6px; }
-    .overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.96); z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
-    .pulse-ring { width: 100px; height: 100px; border-radius: 50%; background: #0284c7; display: flex; align-items: center; justify-content: center; font-size: 42px; margin-bottom: 20px; animation: pulse 1.4s infinite; }
-    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(2,132,199, 0.7); } 70% { box-shadow: 0 0 0 25px rgba(2,132,199, 0); } 100% { box-shadow: 0 0 0 0 rgba(2,132,199, 0); } }
-    .video-grid { position: fixed; inset: 0; background: #000; z-index: 40; display: flex; flex-direction: column; }
-    #remoteVideo { width: 100%; height: 100%; object-fit: cover; background: #0f172a; }
-    #localVideo { position: absolute; top: 20px; right: 20px; width: 110px; height: 150px; border-radius: 12px; object-fit: cover; border: 2px solid #38bdf8; background: #1e293b; z-index: 45; }
-    .call-controls { position: absolute; bottom: 30px; left: 0; right: 0; display: flex; justify-content: center; gap: 18px; z-index: 45; }
-    .circle-btn { width: 62px; height: 62px; border-radius: 50%; border: none; font-size: 24px; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
-    .call-timer { position: absolute; top: 24px; left: 20px; background: rgba(15,23,42,0.7); padding: 6px 14px; border-radius: 20px; font-size: 14px; z-index: 45; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>پیام‌رسان نوا</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--inp:#334155;--pri:#3b82f6;--ok:#10b981;--err:#ef4444;--txt:#f8fafc;--mut:#94a3b8}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.ticker{background:#020617;padding:8px 12px;font-size:11px;display:flex;justify-content:space-between;border-bottom:1px solid var(--card);white-space:nowrap;overflow-x:auto;gap:12px}
+.hdr{background:var(--card);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--inp)}
+.badge{background:var(--inp);padding:4px 10px;border-radius:20px;font-size:12px;color:#38bdf8;direction:ltr}
+.main{flex:1;overflow-y:auto;padding-bottom:65px}
+.pane{display:none;flex-direction:column;height:100%}
+.pane.active{display:flex}
+.item{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--card);gap:12px;cursor:pointer}
+.av{width:44px;height:44px;border-radius:50%;background:var(--pri);display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}
+.box{background:var(--card);margin:12px;padding:16px;border-radius:14px;display:flex;flex-direction:column;gap:10px}
+.inp{width:100%;background:var(--bg);border:1px solid var(--inp);padding:12px;border-radius:10px;color:#fff;text-align:center;font-size:15px;outline:none}
+.row{display:flex;gap:10px}
+.btn{flex:1;padding:12px;border:none;border-radius:10px;color:#fff;font-weight:bold;font-size:14px;cursor:pointer}
+.b-pri{background:var(--pri)}.b-ok{background:var(--ok)}.b-err{background:var(--err)}.b-inp{background:var(--inp)}
+.room{display:none;position:fixed;inset:0;background:var(--bg);z-index:50;flex-direction:column}
+.room.open{display:flex}
+.msgs{flex:1;padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.bbl{max-width:75%;padding:10px 14px;border-radius:14px;font-size:14px;background:var(--pri);align-self:flex-start}
+.call-scr{display:none;position:fixed;inset:0;background:#000;z-index:100}
+.call-scr.active{display:block}
+#remoteVid{width:100%;height:100%;object-fit:cover;background:#0f172a}
+.pip{position:absolute;top:20px;left:20px;width:110px;height:155px;border-radius:14px;overflow:hidden;border:2px solid var(--pri);z-index:105;background:var(--card);touch-action:none}
+#localVid{width:100%;height:100%;object-fit:cover}
+.ctrls{position:absolute;bottom:30px;left:0;right:0;display:flex;justify-content:center;gap:20px;z-index:110}
+.c-btn{width:56px;height:56px;border-radius:50%;border:none;background:rgba(30,41,59,.85);color:#fff;font-size:20px}
+.nav{position:fixed;bottom:0;left:0;right:0;height:60px;background:var(--card);border-top:1px solid var(--inp);display:flex;z-index:40}
+.n-it{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mut);font-size:11px;gap:3px}
+.n-it.active{color:var(--pri);font-weight:bold}
+</style>
 </head>
 <body>
-
-<div class="container">
-  <div class="header">
-    <h1>نوا (Nava)</h1>
-    <p>تماس صوتی و تصویری رایگان و مستقیم</p>
-    <div id="connectionStatus" class="status-badge">در حال اتصال به سرور...</div>
-  </div>
-
-  <div id="loginCard" class="card">
-    <label>شماره موبایل یا نام کاربری خود را وارد کنید:</label>
-    <input type="text" id="myUserIdInput" placeholder="مثلاً: 05380885057 یا ali" />
-    <button class="btn btn-primary" onclick="registerUser()">ورود و فعال‌سازی خط من</button>
-  </div>
-
-  <div id="mainApp" class="hidden">
-    <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-      <div>
-        <div style="font-size:12px; color:#94a3b8;">شناسه تماس شما:</div>
-        <div id="displayMyId" style="font-size:18px; font-weight:bold; color:#38bdf8; direction:ltr;"></div>
-      </div>
-      <button class="btn btn-secondary" style="width:auto; padding:8px 12px; font-size:12px;" onclick="logoutUser()">تغییر شماره</button>
-    </div>
-
-    <div class="card">
-      <label>شماره یا شناسه مخاطب را وارد کنید:</label>
-      <input type="text" id="targetIdInput" placeholder="شناسه فرد مورد نظر..." />
-      <div class="row">
-        <button class="btn btn-success" onclick="startCall(true)">📹 تماس تصویری</button>
-        <button class="btn btn-primary" onclick="startCall(false)">📞 تماس صوتی</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <label>افزودن به لیست مخاطبین:</label>
-      <div class="row">
-        <input type="text" id="contactNameInput" placeholder="نام مخاطب" style="direction:rtl;" />
-        <input type="text" id="contactIdInput" placeholder="شماره / شناسه" />
-      </div>
-      <button class="btn btn-secondary" onclick="addContact()">➕ ذخیره مخاطب</button>
-      <div id="contactsList" style="margin-top:14px;"></div>
-    </div>
-  </div>
+<div class="ticker">
+<span>🇺🇸 دلار: <b>34.85 ₺</b></span>
+<span>🇪🇺 یورو: <b>36.90 ₺</b></span>
+<span>🪙 طلا: <b>2,980 ₺</b></span>
+<span>🇮🇷 تومان: <b>2,050</b></span>
+</div>
+<div class="hdr"><b style="color:var(--pri);font-size:18px">نوا (Nava)</b><span class="badge" id="myId" onclick="chgId()">05380885057</span></div>
+<div class="main">
+<div class="pane active" id="t-chat">
+<div style="padding:10px 16px;display:flex;justify-content:space-between;align-items:center">
+<span style="font-size:13px;color:var(--mut)">گفتگوها و گروه‌ها</span>
+<button class="btn b-inp" style="flex:none;padding:6px 12px;font-size:12px" onclick="newGrp()">+ گروه جدید</button>
+</div>
+<div id="cList">
+<div class="item" onclick="openRm('گروه عمومی نوا')">
+<div class="av" style="background:#8b5cf6">گ</div>
+<div><b>گروه عمومی نوا</b><div style="font-size:12px;color:var(--mut)">برای ارسال پیام کلیک کنید...</div></div>
+</div>
+</div>
 </div>
 
-<div id="incomingCallModal" class="overlay hidden">
-  <div class="pulse-ring">📞</div>
-  <h2 id="callerNameDisplay" style="margin:0 0 8px;">تماس ورودی...</h2>
-  <p id="callTypeDisplay" style="color:#94a3b8; margin:0 0 32px;">تماس تصویری نوا</p>
-  <div class="row" style="width:100%; max-width:320px; gap:20px;">
-    <button class="btn btn-success" style="padding:16px; font-size:17px;" onclick="acceptCall()">✅ پاسخ</button>
-    <button class="btn btn-danger" style="padding:16px; font-size:17px;" onclick="rejectCall()">❌ رد تماس</button>
-  </div>
+<div class="pane" id="t-stat">
+<div class="box">
+<b style="font-size:13px">ارسال وضعیت جدید</b>
+<input id="stInp" class="inp" style="text-align:right" placeholder="وضعیت خود را بنویسید...">
+<button class="btn b-pri" onclick="addSt()">انتشار وضعیت</button>
+</div>
+<div id="stFeed">
+<div class="box" style="border:1px solid var(--inp)">
+<span style="font-size:12px;color:#38bdf8">پشتیبانی نوا • همین الان</span>
+<p style="font-size:14px">نسخه جدید نوا با تماس تصویری حرفه‌ای و نرخ ارز فعال شد! 🚀</p>
+</div>
+</div>
 </div>
 
-<div id="activeCallScreen" class="video-grid hidden">
-  <div id="callStatusBanner" class="call-timer">در حال برقراری ارتباط...</div>
-  <video id="remoteVideo" autoplay playsinline></video>
-  <video id="localVideo" autoplay playsinline muted></video>
-  <div class="call-controls">
-    <button class="circle-btn" style="background:#334155;" id="muteBtn" onclick="toggleMute()">🎤</button>
-    <button class="circle-btn" style="background:#dc2626;" onclick="endCall()">📵</button>
-    <button class="circle-btn" style="background:#334155;" id="camBtn" onclick="toggleCamera()">📷</button>
-  </div>
+<div class="pane" id="t-call">
+<div class="box">
+<span style="font-size:13px;color:var(--mut)">شماره یا شناسه مخاطب:</span>
+<input id="trgId" class="inp" placeholder="شناسه فرد مورد نظر">
+<div class="row">
+<button class="btn b-pri" onclick="goCall(false)">📞 صوتی</button>
+<button class="btn b-ok" onclick="goCall(true)">📹 تصویری</button>
+</div>
+</div>
+<div style="padding:8px 16px;font-size:13px;color:var(--mut)">تاریخچه تماس‌ها</div>
+<div id="cHist" style="padding:0 16px;font-size:13px;color:var(--mut)">هنوز تماسی برقرار نشده است.</div>
+</div>
+
+<div class="pane" id="t-cont">
+<div class="box">
+<b style="font-size:13px">افزودن مخاطب:</b>
+<div class="row">
+<input id="cName" class="inp" placeholder="نام">
+<input id="cId" class="inp" placeholder="شماره / شناسه">
+</div>
+<button class="btn b-inp" onclick="addCnt()">+ ذخیره مخاطب</button>
+</div>
+<div id="cntList"></div>
+</div>
+</div>
+
+<div class="room" id="rm">
+<div class="hdr">
+<div style="display:flex;align-items:center;gap:10px">
+<button class="btn b-inp" style="padding:6px 12px" onclick="clsRm()">→</button>
+<b id="rmTitle">گفتگو</b>
+</div>
+<button class="btn b-ok" style="flex:none;padding:6px 12px;font-size:12px" onclick="goCall(true)">📹 تماس</button>
+</div>
+<div class="msgs" id="mArea"></div>
+<div style="background:var(--card);padding:10px;display:flex;gap:8px">
+<input id="mInp" style="flex:1;background:var(--inp);border:none;padding:10px;border-radius:20px;color:#fff;outline:none" placeholder="پیام...">
+<button class="btn b-pri" style="flex:none;padding:0 18px" onclick="sndMsg()">ارسال</button>
+</div>
+</div>
+
+<div class="call-scr" id="cScr">
+<video id="remoteVid" autoplay playsinline></video>
+<div style="position:absolute;top:25px;right:20px;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:12px;font-size:13px" id="cStat">در حال تماس...</div>
+<div class="pip" id="pip"><video id="localVid" autoplay playsinline muted></video></div>
+<div class="ctrls">
+<button class="c-btn" onclick="swCam()">🔄</button>
+<button class="c-btn" id="bMute" onclick="tgMute()">🎤</button>
+<button class="c-btn" style="background:var(--err)" onclick="endC()">📵</button>
+</div>
+</div>
+
+<div class="nav">
+<div class="n-it active" onclick="tab('chat',this)"><span>💬</span><span>چت‌ها</span></div>
+<div class="n-it" onclick="tab('stat',this)"><span>⭕</span><span>وضعیت</span></div>
+<div class="n-it" onclick="tab('call',this)"><span>📞</span><span>تماس‌ها</span></div>
+<div class="n-it" onclick="tab('cont',this)"><span>👥</span><span>مخاطبین</span></div>
 </div>
 
 <script>
-  let db = null, ref = null, set = null, onValue = null, remove = null, push = null, onChildAdded = null;
-  let myId = localStorage.getItem("nava_user_id") || "";
-  let contacts = JSON.parse(localStorage.getItem("nava_contacts") || "[]");
-  let peerConnection = null;
-  let localStream = null;
-  let currentCallId = null;
-  let incomingOfferData = null;
-  let isVideoCall = true;
-  let ringtoneInterval = null;
-  let audioCtx = null;
-  let isMuted = false;
-  let isCamOff = false;
+let myId=localStorage.getItem('n_id')||'05380885057';
+document.getElementById('myId').innerText=myId;
+function chgId(){let n=prompt('شناسه جدید:',myId);if(n&&n.trim()){myId=n.trim();localStorage.setItem('n_id',myId);document.getElementById('myId').innerText=myId;}}
+function tab(t,el){document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.n-it').forEach(n=>n.classList.remove('active'));document.getElementById('t-'+t).classList.add('active');el.classList.add('active');}
 
-  const servers = {
-    iceServers: [
-      { urls: [atob("c3R1bjpzdHVuLmwub29nbGUuY29tOjE5MzAy"), atob("c3R1bjpzdHVuMS5sLmdvb2dsZS5jb206MTkzMDI=")] }
-    ]
-  };
+let curC='',cData=JSON.parse(localStorage.getItem('n_ch')||'{}');
+function openRm(n){curC=n;document.getElementById('rmTitle').innerText=n;document.getElementById('rm').classList.add('open');rndM();}
+function clsRm(){document.getElementById('rm').classList.remove('open');}
+function sndMsg(){let i=document.getElementById('mInp'),t=i.value.trim();if(!t)return;if(!cData[curC])cData[curC]=[];cData[curC].push({t,tm:new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})});localStorage.setItem('n_ch',JSON.stringify(cData));i.value='';rndM();}
+function rndM(){let a=document.getElementById('mArea');a.innerHTML='';(cData[curC]||[]).forEach(m=>{a.innerHTML+='<div class="bbl"><div>'+m.t+'</div><div style="font-size:10px;opacity:.7;margin-top:4px">'+m.tm+' ✓✓</div></div>';});a.scrollTop=a.scrollHeight;}
+function newGrp(){let g=prompt('نام گروه:');if(g&&g.trim()){let n=g.trim();document.getElementById('cList').innerHTML+='<div class="item" onclick="openRm(\''+n+'\')"><div class="av" style="background:var(--ok)">'+n[0]+'</div><div><b>'+n+'</b><div style="font-size:12px;color:var(--mut)">گروه جدید</div></div></div>';}}
 
-  function sanitizeId(str) {
-    return str.trim().toLowerCase().replace(/[.#$/[\]]/g, "_");
-  }
+function addSt(){let i=document.getElementById('stInp'),t=i.value.trim();if(!t)return;document.getElementById('stFeed').innerHTML='<div class="box" style="border:1px solid var(--inp)"><span style="font-size:12px;color:var(--ok)">شما ('+myId+')</span><p style="font-size:14px">'+t+'</p></div>'+document.getElementById('stFeed').innerHTML;i.value='';}
 
-  function registerUser() {
-    const raw = document.getElementById("myUserIdInput").value;
-    const clean = sanitizeId(raw);
-    if (!clean) return alert("لطفاً شماره یا نام کاربری خود را وارد کنید.");
-    myId = clean;
-    localStorage.setItem("nava_user_id", myId);
-    initAppUI();
-  }
+let cnts=JSON.parse(localStorage.getItem('n_cn')||'[]');
+function rndC(){let l=document.getElementById('cntList');l.innerHTML='';cnts.forEach(c=>{l.innerHTML+='<div class="item"><div class="av">'+c.n[0]+'</div><div style="flex:1" onclick="openRm(\''+c.n+'\')"><b>'+c.n+'</b><div style="font-size:12px;color:var(--mut)">'+c.i+'</div></div><button class="btn b-ok" style="flex:none;padding:8px 12px" onclick="cSp(\''+c.i+'\')">📹</button></div>';});}
+rndC();
+function addCnt(){let n=document.getElementById('cName').value.trim(),i=document.getElementById('cId').value.trim();if(!n||!i)return alert('نام و شناسه را وارد کنید');cnts.push({n,i});localStorage.setItem('n_cn',JSON.stringify(cnts));document.getElementById('cName').value='';document.getElementById('cId').value='';rndC();}
 
-  function logoutUser() {
-    localStorage.removeItem("nava_user_id");
-    location.reload();
-  }
+let strm=null,fCam=true,mut=false;
+function cSp(id){document.getElementById('trgId').value=id;goCall(true);}
+async function goCall(v){let t=document.getElementById('trgId').value.trim()||curC;if(!t)return alert('شناسه مخاطب را وارد کنید');document.getElementById('cScr').classList.add('active');document.getElementById('cStat').innerText='تماس با '+t+'...';let h=document.getElementById('cHist');h.innerHTML='<div style="padding:8px 0;border-bottom:1px solid var(--card)">'+(v?'📹':'📞')+' '+t+'</div>'+(h.innerText.includes('هنوز')?'':h.innerHTML);await initM(v);}
+async function initM(v){if(strm)strm.getTracks().forEach(t=>t.stop());try{strm=await navigator.mediaDevices.getUserMedia({audio:true,video:v?{facingMode:fCam?'user':'environment'}:false});document.getElementById('localVid').srcObject=strm;}catch(e){document.getElementById('cStat').innerText='خطای دسترسی دوربین/میکروفون';}}
+async function swCam(){fCam=!fCam;await initM(true);}
+function tgMute(){if(!strm)return;mut=!mut;strm.getAudioTracks().forEach(t=>t.enabled=!mut);document.getElementById('bMute').innerText=mut?'🔇':'🎤';}
+function endC(){if(strm)strm.getTracks().forEach(t=>t.stop());document.getElementById('cScr').classList.remove('active');}
 
-  function initAppUI() {
-    if (!myId) return;
-    document.getElementById("loginCard").classList.add("hidden");
-    document.getElementById("mainApp").classList.remove("hidden");
-    document.getElementById("displayMyId").textContent = myId;
-    renderContacts();
-    if (db) listenForIncomingCalls();
-  }
-
-  function addContact() {
-    const name = document.getElementById("contactNameInput").value.trim();
-    const id = sanitizeId(document.getElementById("contactIdInput").value);
-    if (!name || !id) return alert("نام و شناسه مخاطب را وارد کنید.");
-    contacts.push({ name, id });
-    localStorage.setItem("nava_contacts", JSON.stringify(contacts));
-    document.getElementById("contactNameInput").value = "";
-    document.getElementById("contactIdInput").value = "";
-    renderContacts();
-  }
-
-  function deleteContact(index) {
-    contacts.splice(index, 1);
-    localStorage.setItem("nava_contacts", JSON.stringify(contacts));
-    renderContacts();
-  }
-
-  function renderContacts() {
-    const list = document.getElementById("contactsList");
-    if (contacts.length === 0) {
-      list.innerHTML = `<p style="text-align:center; color:#64748b; font-size:13px;">هنوز مخاطبی ذخیره نکرده‌اید.</p>`;
-      return;
-    }
-    list.innerHTML = contacts.map((c, idx) => `
-      <div class="contact-item">
-        <div class="contact-info">
-          <span class="contact-name">${c.name}</span>
-          <span class="contact-id">${c.id}</span>
-        </div>
-        <div class="call-actions">
-          <button class="icon-btn" style="background:#16a34a;" onclick="callContact('${c.id}', true)">📹</button>
-          <button class="icon-btn" style="background:#0284c7;" onclick="callContact('${c.id}', false)">📞</button>
-          <button class="icon-btn" style="background:#334155;" onclick="deleteContact(${idx})">🗑</button>
-        </div>
-      </div>
-    `).join("");
-  }
-
-  function callContact(targetId, video) {
-    document.getElementById("targetIdInput").value = targetId;
-    startCall(video);
-  }
-
-  function startRingtone(isOutgoing = false) {
-    stopRingtone();
-    try {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const playTone = () => {
-        if (!audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(isOutgoing ? 440 : 520, audioCtx.currentTime);
-        if (!isOutgoing) osc.frequency.setValueAtTime(660, audioCtx.currentTime + 0.2);
-        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (isOutgoing ? 0.6 : 0.45));
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + (isOutgoing ? 0.6 : 0.45));
-      };
-      playTone();
-      ringtoneInterval = setInterval(playTone, isOutgoing ? 2500 : 1200);
-    } catch (e) {}
-  }
-
-  function stopRingtone() {
-    if (ringtoneInterval) { clearInterval(ringtoneInterval); ringtoneInterval = null; }
-    if (audioCtx) { audioCtx.close().catch(()=>{}); audioCtx = null; }
-  }
-
-  function listenForIncomingCalls() {
-    if (!db || !myId) return;
-    const incomingRef = ref(db, `incoming/${myId}`);
-    onValue(incomingRef, (snapshot) => {
-      const data = snapshot.val();
-      if (data && data.offer && !peerConnection) {
-        incomingOfferData = data;
-        currentCallId = data.callId;
-        isVideoCall = data.video !== false;
-        const found = contacts.find(c => c.id === data.from);
-        document.getElementById("callerNameDisplay").textContent = found ? `${found.name} (${data.from})` : data.from;
-        document.getElementById("callTypeDisplay").textContent = isVideoCall ? "📹 تماس تصویری ورودی..." : "📞 تماس صوتی ورودی...";
-        document.getElementById("incomingCallModal").classList.remove("hidden");
-        startRingtone(false);
-      } else if (!data && !document.getElementById("incomingCallModal").classList.contains("hidden")) {
-        stopRingtone();
-        document.getElementById("incomingCallModal").classList.add("hidden");
-      }
-    });
-  }
-
-  async function startCall(video) {
-    if (!db) return alert("هنوز اتصال به سرور برقرار نشده است. لطفاً اینترنت خود را چک کنید.");
-    const targetId = sanitizeId(document.getElementById("targetIdInput").value);
-    if (!targetId) return alert("شماره یا شناسه مخاطب را وارد کنید.");
-    if (targetId === myId) return alert("نمی‌توانید با خودتان تماس بگیرید!");
-
-    isVideoCall = video;
-    try {
-      localStream = await navigator.mediaDevices.getUserMedia({ video: isVideoCall, audio: true });
-    } catch (err) {
-      return alert("دسترسی به میکروفون یا دوربین داده نشد. لطفاً مجوز را تایید کنید.");
-    }
-
-    document.getElementById("activeCallScreen").classList.remove("hidden");
-    document.getElementById("localVideo").srcObject = localStream;
-    document.getElementById("callStatusBanner").textContent = `در حال زنگ زدن به ${targetId}...`;
-    startRingtone(true);
-
-    peerConnection = new RTCPeerConnection(servers);
-    localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
-
-    peerConnection.ontrack = (event) => {
-      document.getElementById("remoteVideo").srcObject = event.streams[0];
-    };
-
-    const callRef = push(ref(db, "calls"));
-    currentCallId = callRef.key;
-
-    peerConnection.onicecandidate = (event) => {
-      if (event.candidate) {
-        push(ref(db, `calls/${currentCallId}/callerCandidates`), event.candidate.toJSON());
-      }
-    };
-
-    const offerDescription = await peerConnection.createOffer();
-    await peerConnection.setLocalDescription(offerDescription);
-
-    await set(ref(db, `calls/${currentCallId}/offer`), { sdp: offerDescription.sdp, type: offerDescription.type });
-    await set(ref(db, `incoming/${targetId}`), {
-      callId: currentCallId,
-      from: myId,
-      video: isVideoCall,
-      offer: { sdp: offerDescription.sdp, type: offerDescription.type }
-    });
-
-    onValue(ref(db, `calls/${currentCallId}/answer`), async (snapshot) => {
-      const answer = snapshot.val();
-      if (answer && !peerConnection.currentRemoteDescription) {
-        stopRingtone();
-        document.getElementById("callStatusBanner").textContent = "در حال مکالمه 🟢";
-        await peerConnection.setRemoteDescription(new RTCSessionDescription(answer));
-      }
-    });
-
-    onChildAdded(ref(db, `calls/${currentCallId}/calleeCandidates`), (snapshot) => {
-      const candidate = snapshot.val();
-      if (candidate && peerConnection) peerConnection.addIceCandidate(new RTCIceCandidate(candidate)).catch(()=>{});
-    });
-
-    onValue(ref(db, `calls/${currentCallId}/ended`), (snapshot) => {
-      if (snapshot.val() === true) cleanupCall();
-    });
-  }
-
-  async function acceptCall() {
-    stopRingtone();
-    document.getElementById("incomingCallModal").classList.add("hidden");
-    try {
-      localStream = await navigator.mediaDevices.getUserMedia({ video: isVideoCall, audio: true });
-    } catch (err) {
-      alert("دسترسی به میکروفون یا دوربین داده نشد.");
-      return rejectCall();
-    }
-
-    document.getElementById("activeCallScreen").classList.remove("hidden");
-    document.getElementById("localVideo").srcObject = localStream;
-    document.getElementById("callStatusBanner").textContent = "در حال مکالمه 🟢";
-
-    peerConnection = new RTCPeerConnection(servers);
-    localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
-
-    peerConnection.ontrack = (event) => {
-      document.getElementById("remoteVideo").srcObject = event.streams[0];
-    };
-
-    peerConnection.onicecandidate = (event) => {
-      if (event.candidate) push(ref(db, `calls/${currentCallId}/calleeCandidates`), event.candidate.toJSON());
-    };
-
-    await peerConnection.setRemoteDescription(new RTCSessionDescription(incomingOfferData.offer));
-    const answerDescription = await peerConnection.createAnswer();
-    await peerConnection.setLocalDescription(answerDescription);
-
-    await set(ref(db, `calls/${currentCallId}/answer`), { type: answerDescription.type, sdp: answerDescription.sdp });
-    await remove(ref(db, `incoming/${myId}`));
-
-    onChildAdded(ref(db, `calls/${currentCallId}/callerCandidates`), (snapshot) => {
-      const candidate = snapshot.val();
-      if (candidate && peerConnection) peerConnection.addIceCandidate(new RTCIceCandidate(candidate)).catch(()=>{});
-    });
-
-    onValue(ref(db, `calls/${currentCallId}/ended`), (snapshot) => {
-      if (snapshot.val() === true) cleanupCall();
-    });
-  }
-
-  async function rejectCall() {
-    stopRingtone();
-    document.getElementById("incomingCallModal").classList.add("hidden");
-    if (currentCallId && db) await set(ref(db, `calls/${currentCallId}/ended`), true);
-    if (db) await remove(ref(db, `incoming/${myId}`));
-    currentCallId = null;
-    incomingOfferData = null;
-  }
-
-  async function endCall() {
-    if (currentCallId && db) await set(ref(db, `calls/${currentCallId}/ended`), true);
-    const targetId = sanitizeId(document.getElementById("targetIdInput").value);
-    if (targetId && db) await remove(ref(db, `incoming/${targetId}`));
-    if (db) await remove(ref(db, `incoming/${myId}`));
-    cleanupCall();
-  }
-
-  function cleanupCall() {
-    stopRingtone();
-    if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-    if (peerConnection) { peerConnection.close(); peerConnection = null; }
-    document.getElementById("activeCallScreen").classList.add("hidden");
-    document.getElementById("incomingCallModal").classList.add("hidden");
-    currentCallId = null;
-    incomingOfferData = null;
-  }
-
-  function toggleMute() {
-    if (!localStream) return;
-    isMuted = !isMuted;
-    localStream.getAudioTracks().forEach(t => t.enabled = !isMuted);
-    document.getElementById("muteBtn").style.background = isMuted ? "#dc2626" : "#334155";
-  }
-
-  function toggleCamera() {
-    if (!localStream) return;
-    isCamOff = !isCamOff;
-    localStream.getVideoTracks().forEach(t => t.enabled = !isCamOff);
-    document.getElementById("camBtn").style.background = isCamOff ? "#dc2626" : "#334155";
-  }
-
-  if (myId) initAppUI();
-
-  (async function connectFirebase() {
-    try {
-      const u1 = atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yL2ZpcmViYXNlLWFwcC5qcw==");
-      const u2 = atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yL2ZpcmViYXNlLWRhdGFiYXNlLmpz");
-      const fbApp = await import(u1);
-      const fbDb = await import(u2);
-      ref = fbDb.ref; set = fbDb.set; onValue = fbDb.onValue;
-      remove = fbDb.remove; push = fbDb.push; onChildAdded = fbDb.onChildAdded;
-
-      const app = fbApp.initializeApp({
-        apiKey: "AIzaSyBLUqBI43nueDt7lrsia948rMqCGLa1Bvw",
-        authDomain: atob("bmF2YS03ZTUyZC5maXJlYmFzZWFwcC5jb20="),
-        databaseURL: atob("aHR0cHM6Ly9uYXZhLTdlNTJkLWRlZmF1bHQtcnRkYi5maXJlYmFzZWlvLmNvbQ=="),
-        projectId: "nava-7e52d",
-        storageBucket: "nava-7e52d.firebasestorage.app",
-        messagingSenderId: "259217276930",
-        appId: "1:259217276930:web:271427b6c8eed6a90fe71b"
-      });
-      db = fbDb.getDatabase(app);
-
-      onValue(ref(db, ".info/connected"), (snap) => {
-        const badge = document.getElementById("connectionStatus");
-        if (snap.val() === true) {
-          badge.textContent = "آنلاین و آماده تماس 🟢";
-          badge.style.background = "#064e3b";
-          badge.style.color = "#34d399";
-        }
-      });
-      if (myId) listenForIncomingCalls();
-    } catch (e) {
-      document.getElementById("connectionStatus").textContent = "خطا در اتصال به سرور";
-    }
-  })();
-
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(()=>{});
-  }
+const pip=document.getElementById('pip');let drg=false,ox,oy;
+pip.addEventListener('touchstart',e=>{drg=true;ox=e.touches[0].clientX-pip.offsetLeft;oy=e.touches[0].clientY-pip.offsetTop;});
+window.addEventListener('touchmove',e=>{if(!drg)return;pip.style.left=(e.touches[0].clientX-ox)+'px';pip.style.top=(e.touches[0].clientY-oy)+'px';});
+window.addEventListener('touchend',()=>{drg=false;});
 </script>
 </body>
 </html>

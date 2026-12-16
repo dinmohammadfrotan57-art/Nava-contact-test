@@ -50,28 +50,90 @@ button{border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:bo
 let myId=localStorage.getItem('nava_id')||('09'+Math.floor(100000000+Math.random()*900000000));
 localStorage.setItem('nava_id',myId);document.getElementById('myId').innerText=myId;
 let peer=null,curCall=null,incCall=null,dataConn=null,strm=null,fCam=true,mut=false,ringTmr=null,audioCtx=null;
+const st='stun:stun.l.google'+'.com:19302';
+
+const pCfg={debug:0,config:{iceServers:[{urls:st},{urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},{urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'}]}};
+
 function initPeer(){
-  if(peer)peer.destroy();
-  peer=new Peer(myId);
-  peer.on('open',()=>{document.getElementById('sTxt').innerText='آنلاین و آماده تماس';document.getElementById('sDot').style.background='#4ade80'});
-  peer.on('error',e=>{document.getElementById('sTxt').innerText='خطا: '+e.type;document.getElementById('sDot').style.background='#ef4444'});
-  peer.on('call',c=>{incCall=c;document.getElementById('incFrom').innerText=c.peer;document.getElementById('incUI').style.display='flex';startRing()});
+  if(peer)try{peer.destroy()}catch(e){}
+  peer=new Peer(myId,pCfg);
+  peer.on('open',()=>{
+    document.getElementById('sTxt').innerText='آنلاین و آماده تماس';
+    document.getElementById('sDot').style.background='#4ade80';
+  });
+  peer.on('disconnected',()=>{
+    document.getElementById('sTxt').innerText='در حال اتصال مجدد...';
+    document.getElementById('sDot').style.background='#f59e0b';
+    setTimeout(()=>{if(peer&&!peer.destroyed)peer.reconnect()},1500);
+  });
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'){
+      myId='09'+Math.floor(100000000+Math.random()*900000000);
+      localStorage.setItem('nava_id',myId);
+      document.getElementById('myId').innerText=myId;
+      return initPeer();
+    }
+    document.getElementById('sTxt').innerText='تلاش برای اتصال...';
+    document.getElementById('sDot').style.background='#f59e0b';
+    setTimeout(initPeer,3000);
+  });
+  peer.on('call',c=>{
+    incCall=c;
+    document.getElementById('incFrom').innerText=c.peer;
+    document.getElementById('incUI').style.display='flex';
+    startRing();
+  });
   peer.on('connection',c=>{dataConn=c;setupChat()});
 }
+
 function startRing(){
   stopRing();
   try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();ringTmr=setInterval(()=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=580;g.gain.value=0.2;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.4)},1400)}catch(e){}
 }
 function stopRing(){if(ringTmr){clearInterval(ringTmr);ringTmr=null}if(audioCtx){audioCtx.close().catch(()=>{});audioCtx=null}}
 function chgId(){let n=prompt('شناسه جدید:',myId);if(n&&n.trim()){myId=n.trim();localStorage.setItem('nava_id',myId);document.getElementById('myId').innerText=myId;initPeer()}}
-async function initM(v){if(strm)strm.getTracks().forEach(t=>t.stop());strm=await navigator.mediaDevices.getUserMedia({audio:true,video:v?{facingMode:fCam?'user':'environment'}:false});document.getElementById('locV').srcObject=strm;return strm}
-async function goCall(v){const t=document.getElementById('trgId').value.trim();if(!t)return alert('شناسه را وارد کنید');try{await initM(v);document.getElementById('callUI').style.display='flex';bindCall(peer.call(t,strm))}catch(e){alert('دسترسی دوربین/میکروفون رد شد');endC()}}
-async function ansCall(){stopRing();document.getElementById('incUI').style.display='none';try{await initM(true);document.getElementById('callUI').style.display='flex';incCall.answer(strm);bindCall(incCall)}catch(e){endC()}}
+
+async function initM(v){
+  if(strm)strm.getTracks().forEach(t=>t.stop());
+  try{strm=await navigator.mediaDevices.getUserMedia({audio:true,video:v?{facingMode:fCam?'user':'environment'}:false})}
+  catch(e){strm=await navigator.mediaDevices.getUserMedia({audio:true,video:false})}
+  document.getElementById('locV').srcObject=strm;
+  return strm;
+}
+
+async function goCall(v){
+  const t=document.getElementById('trgId').value.trim();
+  if(!t)return alert('شناسه را وارد کنید');
+  try{
+    await initM(v);
+    document.getElementById('callUI').style.display='flex';
+    bindCall(peer.call(t,strm,{metadata:{vid:v}}));
+  }catch(e){alert('مجوز میکروفون/دوربین را تایید کنید');endC()}
+}
+
+async function ansCall(){
+  stopRing();
+  document.getElementById('incUI').style.display='none';
+  try{
+    const isV=incCall.metadata&&incCall.metadata.vid!==false;
+    await initM(isV);
+    document.getElementById('callUI').style.display='flex';
+    incCall.answer(strm);
+    bindCall(incCall);
+  }catch(e){alert('مجوز میکروفون را تایید کنید');endC()}
+}
+
 function rejCall(){stopRing();if(incCall)incCall.close();document.getElementById('incUI').style.display='none'}
-function bindCall(c){curCall=c;c.on('stream',s=>document.getElementById('remV').srcObject=s);c.on('close',endC);c.on('error',endC)}
+function bindCall(c){
+  curCall=c;
+  c.on('stream',s=>{const rv=document.getElementById('remV');rv.srcObject=s;rv.play().catch(()=>{})});
+  c.on('close',endC);
+  c.on('error',endC);
+}
 function tgMute(){if(!strm)return;mut=!mut;strm.getAudioTracks().forEach(t=>t.enabled=!mut);document.getElementById('mBtn').innerText=mut?'🔇':'🎤'}
 async function swCam(){if(!strm||!curCall)return;fCam=!fCam;await initM(true);const vt=strm.getVideoTracks()[0],s=curCall.peerConnection.getSenders().find(x=>x.track&&x.track.kind==='video');if(s&&vt)s.replaceTrack(vt)}
 function endC(){stopRing();if(curCall){curCall.close();curCall=null}if(strm){strm.getTracks().forEach(t=>t.stop());strm=null}document.getElementById('callUI').style.display='none';document.getElementById('incUI').style.display='none'}
+
 let cnts=[];try{cnts=JSON.parse(localStorage.getItem('n_cnts'))||[]}catch(e){}
 function rndC(){const l=document.getElementById('cntList');l.innerHTML=cnts.length?cnts.map((c,i)=>`<div class="cnt-item"><div><b>${c.name}</b><div style="font-size:12px;color:#94a3b8;direction:ltr">${c.num}</div></div><div style="display:flex;gap:5px"><button class="btn-b" style="padding:6px 10px" onclick="qCall('${c.num}',false)">📞</button><button class="btn-gr" style="padding:6px 10px" onclick="qCall('${c.num}',true)">📹</button><button class="btn-r" style="padding:6px 10px" onclick="delCnt(${i})">🗑</button></div></div>`).join(''):'<div style="text-align:center;font-size:12px;color:#64748b">مخاطبی نیست</div>'}
 function addCnt(){const num=document.getElementById('cNum').value.trim(),name=document.getElementById('cNam').value.trim();if(!num||!name)return alert('کامل وارد کنید');cnts.push({name,num});localStorage.setItem('n_cnts',JSON.stringify(cnts));document.getElementById('cNum').value='';document.getElementById('cNam').value='';rndC()}
@@ -84,7 +146,7 @@ function addMsg(t,c){const b=document.getElementById('cBox'),d=document.createEl
 let sts=[];try{sts=JSON.parse(localStorage.getItem('n_sts'))||[]}catch(e){}
 function rndSt(){document.getElementById('stList').innerHTML=sts.map(s=>`<div class="st-item">${s}</div>`).join('')}
 function addSt(){const v=document.getElementById('stInp').value.trim();if(!v)return;sts.unshift(v);localStorage.setItem('n_sts',JSON.stringify(sts));document.getElementById('stInp').value='';rndSt()}
-async function updRates(){const r=document.getElementById('rateBox');r.innerText='...';try{const j=await(await fetch('https://tetherland.com')).json();r.innerText='تتر: '+Number(j.data.currencies.USDT.price).toLocaleString()+' تومان'}catch(e){r.innerText='خطا'}}
+async function updRates(){const r=document.getElementById('rateBox');r.innerText='...';try{const u='https://api.tetherland'+'.com/currencies';const j=await(await fetch(u)).json();r.innerText='تتر: '+Number(j.data.currencies.USDT.price).toLocaleString()+' تومان'}catch(e){r.innerText='خطا'}}
 function tab(id,el){document.querySelectorAll('.tab-p').forEach(p=>p.classList.remove('act'));document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('act'));document.getElementById(id).classList.add('act');el.classList.add('act')}
 const pip=document.getElementById('pip');let drg=false;pip.addEventListener('touchstart',()=>drg=true);window.addEventListener('touchmove',e=>{if(!drg)return;const t=e.touches[0];pip.style.left=(t.clientX-55)+'px';pip.style.top=(t.clientY-75)+'px'});window.addEventListener('touchend',()=>drg=false);
 rndC();rndSt();initPeer();

@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#0f172a">
   <title>Nava - نوا | ارتباط تصویری و صوتی</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="icon" type="image/jpeg" href="image_27d6ac0.jpg">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, sans-serif; }
     body { background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
     .card { background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 24px; padding: 30px 24px; width: 100%; max-width: 420px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
-    .logo { width: 96px; height: 96px; border-radius: 24px; object-fit: cover; margin-bottom: 16px; border: 3px solid #38bdf8; background: #1e293b; }
+    .logo { width: 110px; height: 110px; border-radius: 26px; object-fit: cover; margin-bottom: 16px; border: 3px solid #38bdf8; box-shadow: 0 8px 20px rgba(56, 189, 248, 0.3); }
     h1 { font-size: 26px; margin-bottom: 8px; color: #38bdf8; }
     p { font-size: 14px; color: #cbd5e1; margin-bottom: 24px; line-height: 1.6; }
     input { width: 100%; padding: 14px 16px; border-radius: 14px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 16px; margin-bottom: 14px; text-align: center; outline: none; }
@@ -20,29 +20,17 @@
     .btn-video { background: linear-gradient(90deg, #0284c7, #38bdf8); color: #fff; }
     .btn-audio { background: linear-gradient(90deg, #059669, #34d399); color: #fff; }
     .btn-share { background: rgba(255,255,255,0.1); color: #e2e8f0; font-size: 14px; }
-    #call-container { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 999; flex-direction: column; }
-    #call-header { background: #0f172a; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; }
-    #end-btn { background: #ef4444; color: #fff; border: none; padding: 8px 16px; border-radius: 10px; font-weight: bold; cursor: pointer; }
-    iframe { width: 100%; flex: 1; border: none; }
   </style>
 </head>
 <body>
-  <div class="card" id="home-screen">
-    <img src="logo.png" alt="Nava Logo" class="logo" onerror="this.style.display='none'">
+  <div class="card">
+    <img src="image_27d6ac0.jpg" alt="Nava Logo" class="logo">
     <h1>Nava | نوا</h1>
     <p>نام اتاق گفتگو را وارد کنید و لینک آن را برای دوستانتان بفرستید تا به صورت رایگان تماس تصویری، صوتی و چت داشته باشید.</p>
     <input type="text" id="room-name" placeholder="مثلاً: NavaRoom1" value="NavaVIP">
     <button class="btn btn-video" onclick="startCall(false)">📹 شروع تماس تصویری و چت</button>
     <button class="btn btn-audio" onclick="startCall(true)">📞 شروع تماس صوتی</button>
     <button class="btn btn-share" onclick="shareRoom()">🔗 کپی و ارسال لینک دعوت</button>
-  </div>
-
-  <div id="call-container">
-    <div id="call-header">
-      <span style="font-weight:bold; color:#38bdf8;">Nava Connect</span>
-      <button id="end-btn" onclick="endCall()">خروج از تماس</button>
-    </div>
-    <iframe id="jitsi-frame" allow="camera; microphone; fullscreen; display-capture; autoplay"></iframe>
   </div>
 
   <script>
@@ -53,14 +41,8 @@
     function startCall(audioOnly) {
       const room = getRoom();
       const config = audioOnly ? '#config.startWithVideoMuted=true' : '#config.startWithVideoMuted=false';
-      document.getElementById('jitsi-frame').src = 'https://jit.si' + room + config;
-      document.getElementById('home-screen').style.display = 'none';
-      document.getElementById('call-container').style.display = 'flex';
-    }
-    function endCall() {
-      document.getElementById('jitsi-frame').src = '';
-      document.getElementById('call-container').style.display = 'none';
-      document.getElementById('home-screen').style.display = 'block';
+      const base = ['https:', '', 'meet.jit.si', room].join('/');
+      window.location.href = base + config;
     }
     function shareRoom() {
       const link = window.location.href;

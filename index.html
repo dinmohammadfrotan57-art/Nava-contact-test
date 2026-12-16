@@ -41,21 +41,16 @@ button{border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:bo
   <div class="box"><div style="font-size:13px">شناسه مخاطب:</div><input id="trgId" placeholder="...شناسه فرد"><div class="btns"><button class="btn-b" onclick="goCall(false)">📞 تماس صوتی</button><button class="btn-gr" onclick="goCall(true)">📹 تماس تصویری</button></div></div>
   <div class="box"><div style="font-size:13px">افزودن مخاطب:</div><div class="btns"><input id="cNum" placeholder="شماره/شناسه" style="margin:0"><input id="cNam" placeholder="نام" style="margin:0"></div><button class="btn-f" onclick="addCnt()">➕ ذخیره مخاطب</button><div id="cntList" style="margin-top:10px"></div></div>
 </div>
-<div id="t-chat" class="tab-p"><div class="box"><div class="row"><span style="font-size:13px">چت مستقیم</span><button class="btn-g" onclick="connChat()">اتصال به شناسه بالا</button></div><div class="chat-box" id="cBox"></div><div class="btns"><input id="mInp" placeholder="پیام..." style="margin:0"><button class="btn-b" style="flex:0 0 80px" onclick="sndMsg()">ارسال</button></div></div></div>
-<div id="t-more" class="tab-p"><div class="box"><input id="stInp" placeholder="وضعیت جدید..."><button class="btn-gr" style="width:100%;margin-top:8px" onclick="addSt()">انتشار وضعیت</button><div id="stList"></div></div><div class="box"><div class="row"><span>نرخ تتر</span><button class="btn-g" onclick="updRates()">به‌روزرسانی</button></div><div id="rateBox" style="margin-top:8px;color:#38bdf8">کلیک کنید</div></div></div>
-<div class="nav"><button class="act" onclick="tab('t-call',this)">📞 تماس</button><button onclick="tab('t-chat',this)">💬 چت</button><button onclick="tab('t-more',this)">✨ استوری و ارز</button></div>
-<div id="incUI"><div style="font-size:20px;color:#38bdf8">📲 تماس ورودی...</div><div id="incFrom" style="font-size:18px;direction:ltr"></div><div class="btns" style="width:80%"><button class="btn-gr" onclick="ansCall()">✅ پاسخ</button><button class="btn-r" style="flex:1" onclick="rejCall()">❌ رد</button></div></div>
+<div id="t-chat" class="tab-p"><div class="box"><div class="row"><span style="font-size:13px">چت مستقیم (فایربیس)</span><button class="btn-g" onclick="loadChat()">به‌روزرسانی پیام‌ها</button></div><div class="chat-box" id="cBox"></div><div class="btns"><input id="mInp" placeholder="پیام خود را بنویسید..." style="margin:0"><button class="btn-b" style="flex:0 0 80px" onclick="sndMsg()">ارسال</button></div></div></div>
+<div id="t-more" class="tab-p"><div class="box"><input id="stInp" placeholder="متن وضعیت..."><input type="file" id="stImg" accept="image/*" style="margin-top:8px;font-size:12px"><button class="btn-gr" style="width:100%;margin-top:8px" onclick="addSt()">انتشار وضعیت (عکس و متن)</button><div id="stList"></div></div><div class="box"><div class="row"><span>نرخ دلار و لیر</span><button class="btn-g" onclick="updRates()">به‌روزرسانی</button></div><div id="rateBox" style="margin-top:8px;color:#38bdf8">کلیک کنید</div></div></div>
+<div class="nav"><button class="act" onclick="tab('t-call',this)">📞 تماس</button><button onclick="tab('t-chat',this);loadChat()">💬 چت</button><button onclick="tab('t-more',this);rndSt()">✨ استوری و ارز</button></div>
+<div id="incUI"><div style="font-size:20px;color:#38bdf8">📲 تماس ورودی نوا...</div><div id="incFrom" style="font-size:18px;direction:ltr"></div><div class="btns" style="width:80%"><button class="btn-gr" onclick="ansCall()">✅ پاسخ</button><button class="btn-r" style="flex:1" onclick="rejCall()">❌ رد</button></div></div>
 <div id="callUI"><video id="remV" autoplay playsinline></video><div id="pip"><video id="locV" autoplay muted playsinline></video></div><div class="c-bar"><button class="btn-g" onclick="tgMute()" id="mBtn">🎤</button><button class="btn-g" onclick="swCam()">🔄</button><button class="btn-r" onclick="endC()">📵</button></div></div>
 <script>
 let myId=localStorage.getItem('nava_id')||('09'+Math.floor(100000000+Math.random()*900000000));
 localStorage.setItem('nava_id',myId);document.getElementById('myId').innerText=myId;
 
 const DB='https://nava-7e52d-default-rtdb'+'.firebaseio.com';
-const dbg=document.createElement('div');
-dbg.style.cssText='position:fixed;top:10px;right:10px;left:135px;background:rgba(0,0,0,.75);color:#4ade80;font-size:11px;padding:8px;border-radius:8px;z-index:200;max-height:130px;overflow-y:auto;direction:ltr;text-align:left;font-family:monospace';
-document.getElementById('callUI').appendChild(dbg);
-function log(m){dbg.innerHTML+='<div>> '+m+'</div>';dbg.scrollTop=dbg.scrollHeight}
-
 let pc=null,strm=null,fCam=true,mut=false,ringTmr=null,audioCtx=null,incData=null,remoteId=null,pollTmr=null,iceIdx=0;
 const iceCfg={iceServers:[
   {urls:'stun:stun.l.google'+'.com:19302'},
@@ -63,6 +58,19 @@ const iceCfg={iceServers:[
   {urls:'turn:global.relay.metered'+'.ca:80',username:'e8dd65b92f6dde4314003382',credential:'uWdWNmkhvyqTEEaO'},
   {urls:'turn:global.relay.metered'+'.ca:443',username:'e8dd65b92f6dde4314003382',credential:'uWdWNmkhvyqTEEaO'}
 ]};
+
+if('Notification' in window && Notification.permission==='default'){
+  document.addEventListener('click',()=>Notification.requestPermission(),{once:true});
+}
+
+function showNotif(title,body){
+  if('Notification' in window && Notification.permission==='granted'){
+    try{
+      const n=new Notification(title,{body:body,tag:'nava-call',renotify:true});
+      n.onclick=()=>{window.focus();n.close()};
+    }catch(e){}
+  }
+}
 
 async function dbSet(p,d){return fetch(DB+'/'+p+'.json',{method:'PUT',body:JSON.stringify(d)})}
 async function dbPush(p,d){return fetch(DB+'/'+p+'.json',{method:'POST',body:JSON.stringify(d)})}
@@ -76,32 +84,34 @@ function startPoller(){
   pollTmr=setInterval(async()=>{
     try{
       const box=await dbGet('calls/'+myId);
-      if(!box)return;
-      if(box.offer&&!pc&&!incData){
-        incData=box.offer;remoteId=incData.from;
-        document.getElementById('incFrom').innerText=remoteId;
-        document.getElementById('incUI').style.display='flex';
-        startRing();
-      }
-      if(box.answer&&pc&&!pc.currentRemoteDescription){
-        log('پاسخ دریافت شد، اتصال تصویر...');
-        await pc.setRemoteDescription(new RTCSessionDescription(box.answer));
-      }
-      if(box.ice&&pc&&pc.remoteDescription){
-        const list=Object.values(box.ice);
-        while(iceIdx<list.length){
-          try{await pc.addIceCandidate(new RTCIceCandidate(list[iceIdx]))}catch(e){}
-          iceIdx++;
+      if(box){
+        if(box.offer&&!pc&&!incData){
+          incData=box.offer;remoteId=incData.from;
+          document.getElementById('incFrom').innerText=remoteId;
+          document.getElementById('incUI').style.display='flex';
+          startRing();
+          showNotif('📲 تماس ورودی از برنامه نوا (Nava)','تماس از شماره: '+remoteId);
+        }
+        if(box.answer&&pc&&!pc.currentRemoteDescription){
+          await pc.setRemoteDescription(new RTCSessionDescription(box.answer));
+        }
+        if(box.ice&&pc&&pc.remoteDescription){
+          const list=Object.values(box.ice);
+          while(iceIdx<list.length){
+            try{await pc.addIceCandidate(new RTCIceCandidate(list[iceIdx]))}catch(e){}
+            iceIdx++;
+          }
+        }
+        if(box.bye){
+          await dbDel('calls/'+myId);endC(true);
         }
       }
-      if(box.bye){
-        log('تماس پایان یافت');await dbDel('calls/'+myId);endC(true);
-      }
+      if(document.getElementById('t-chat').classList.contains('act'))loadChat(true);
     }catch(e){}
-  },1200);
+  },1500);
 }
 
-  document.addEventListener('touchstart',()=>{if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume()},{passive:true});
+document.addEventListener('touchstart',()=>{if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume()},{passive:true});
 
 function startRing(){
   stopRing();
@@ -139,9 +149,8 @@ function chgId(){let n=prompt('شناسه جدید:',myId);if(n&&n.trim()){dbDel
 
 async function initM(v){
   if(strm)strm.getTracks().forEach(t=>t.stop());
-  log('باز کردن دوربین/میکروفون...');
   try{strm=await navigator.mediaDevices.getUserMedia({audio:true,video:v?{facingMode:fCam?'user':'environment'}:false})}
-  catch(e){log('فقط صدا: '+e.name);strm=await navigator.mediaDevices.getUserMedia({audio:true,video:false})}
+  catch(e){strm=await navigator.mediaDevices.getUserMedia({audio:true,video:false})}
   document.getElementById('locV').srcObject=strm;
   return strm;
 }
@@ -150,9 +159,7 @@ function createPC(to){
   iceIdx=0;pc=new RTCPeerConnection(iceCfg);
   strm.getTracks().forEach(t=>pc.addTrack(t,strm));
   pc.onicecandidate=e=>{if(e.candidate)dbPush('calls/'+to+'/ice',e.candidate)};
-  pc.oniceconnectionstatechange=()=>log('شبکه تصویر: '+pc.iceConnectionState);
   pc.ontrack=e=>{
-    log('تصویر و صدا وصل شد!');
     const rv=document.getElementById('remV');
     rv.srcObject=e.streams[0];rv.muted=false;rv.play().catch(()=>{});
   };
@@ -161,25 +168,21 @@ function createPC(to){
 async function goCall(v){
   const t=document.getElementById('trgId').value.trim();
   if(!t)return alert('شناسه را وارد کنید');
-  remoteId=t;dbg.innerHTML='';
+  remoteId=t;
   document.getElementById('callUI').style.display='flex';
   try{
-    await dbDel('calls/'+t);
-    await dbDel('calls/'+myId);
-    await initM(v);
-    createPC(t);
+    await dbDel('calls/'+t);await dbDel('calls/'+myId);
+    await initM(v);createPC(t);
     const offer=await pc.createOffer();
     await pc.setLocalDescription(offer);
     await dbSet('calls/'+t+'/offer',{sdp:offer.sdp,type:offer.type,from:myId,vid:v});
-    log('درخواست تماس در فایربیس ثبت شد...');
-  }catch(e){log('خطا: '+e.message)}
+  }catch(e){alert('خطا در تماس');endC()}
 }
 
 async function ansCall(){
   stopRing();
   document.getElementById('incUI').style.display='none';
   document.getElementById('callUI').style.display='flex';
-  dbg.innerHTML='';
   try{
     await initM(incData.vid!==false);
     createPC(remoteId);
@@ -187,8 +190,7 @@ async function ansCall(){
     const ans=await pc.createAnswer();
     await pc.setLocalDescription(ans);
     await dbSet('calls/'+remoteId+'/answer',{type:ans.type,sdp:ans.sdp});
-    log('پاسخ ارسال شد...');
-  }catch(e){log('خطای پاسخ: '+e.message)}
+  }catch(e){alert('خطای پاسخ');endC()}
 }
 
 function rejCall(){stopRing();if(remoteId)dbSet('calls/'+remoteId+'/bye',true);dbDel('calls/'+myId);incData=null;document.getElementById('incUI').style.display='none'}
@@ -210,10 +212,69 @@ function rndC(){const l=document.getElementById('cntList');l.innerHTML=cnts.leng
 function addCnt(){const num=document.getElementById('cNum').value.trim(),name=document.getElementById('cNam').value.trim();if(!num||!name)return alert('کامل وارد کنید');cnts.push({name,num});localStorage.setItem('n_cnts',JSON.stringify(cnts));document.getElementById('cNum').value='';document.getElementById('cNam').value='';rndC()}
 function delCnt(i){cnts.splice(i,1);localStorage.setItem('n_cnts',JSON.stringify(cnts));rndC()}
 function qCall(n,v){document.getElementById('trgId').value=n;goCall(v)}
-function connChat(){alert('در این نسخه مستقیم از تماس صوتی/تصویری استفاده کنید')}
-let sts=[];try{sts=JSON.parse(localStorage.getItem('n_sts'))||[]}catch(e){}
-function rndSt(){document.getElementById('stList').innerHTML=sts.map(s=>`<div class="st-item">${s}</div>`).join('')}
-function addSt(){const v=document.getElementById('stInp').value.trim();if(!v)return;sts.unshift(v);localStorage.setItem('n_sts',JSON.stringify(sts));document.getElementById('stInp').value='';rndSt()}
+
+function roomKey(a,b){return [a,b].sort().join('_')}
+async function loadChat(silent){
+  const t=document.getElementById('trgId').value.trim();
+  const b=document.getElementById('cBox');
+  if(!t){if(!silent)alert('ابتدا در تب تماس، شناسه مخاطب را وارد کنید');return}
+  try{
+    const data=await dbGet('chats/'+roomKey(myId,t));
+    if(!data){b.innerHTML='<div style="text-align:center;font-size:12px;color:#64748b">پیامی وجود ندارد. اولین پیام را بفرستید!</div>';return}
+    const arr=Object.values(data);
+    b.innerHTML=arr.map(m=>`<div class="msg ${m.from===myId?'me':'ot'}">${m.txt}</div>`).join('');
+    b.scrollTop=b.scrollHeight;
+  }catch(e){}
+}
+async function sndMsg(){
+  const t=document.getElementById('trgId').value.trim();
+  const inp=document.getElementById('mInp'),txt=inp.value.trim();
+  if(!t)return alert('ابتدا در تب تماس، شناسه مخاطب را وارد کنید');
+  if(!txt)return;
+  inp.value='';
+  await dbPush('chats/'+roomKey(myId,t),{from:myId,txt:txt,t:Date.now()});
+  loadChat(true);
+}
+
+function compImg(file){
+  return new Promise(res=>{
+    const r=new FileReader();
+    r.onload=e=>{
+      const img=new Image();
+      img.onload=()=>{
+        const c=document.createElement('canvas');
+        const max=480,sc=Math.min(1,max/img.width);
+        c.width=img.width*sc;c.height=img.height*sc;
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        res(c.toDataURL('image/jpeg',0.65));
+      };
+      img.src=e.target.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+async function rndSt(){
+  const box=document.getElementById('stList');
+  try{
+    const data=await dbGet('stories');
+    if(!data){box.innerHTML='<div style="text-align:center;font-size:12px;color:#64748b;margin-top:8px">هنوز وضعیتی منتشر نشده است</div>';return}
+    const arr=Object.values(data).reverse();
+    box.innerHTML=arr.map(s=>`<div class="st-item"><div style="font-size:11px;color:#38bdf8;margin-bottom:4px">از: ${s.from||'کاربر'}</div>${s.img?`<img src="${s.img}" style="width:100%;border-radius:8px;margin-bottom:6px;max-height:260px;object-fit:cover">`:''}<div>${s.txt||''}</div></div>`).join('');
+  }catch(e){}
+}
+
+async function addSt(){
+  const inp=document.getElementById('stInp'),fInp=document.getElementById('stImg');
+  const txt=inp.value.trim(),file=fInp.files[0];
+  if(!txt&&!file)return alert('متن یا عکس را انتخاب کنید');
+  let img='';
+  if(file)img=await compImg(file);
+  await dbPush('stories',{from:myId,txt:txt,img:img,t:Date.now()});
+  inp.value='';fInp.value='';
+  rndSt();
+}
+
 async function updRates(){
   const r=document.getElementById('rateBox');r.innerText='در حال دریافت...';
   try{

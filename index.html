@@ -108,13 +108,15 @@
 </div>
 
 <script type="module">
-  import { initializeApp } from "https://gstatic.com";
-  import { getDatabase, ref, set, onValue, remove, push, onChildAdded } from "https://gstatic.com";
+  const u1 = atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yL2ZpcmViYXNlLWFwcC5qcw==");
+  const u2 = atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yL2ZpcmViYXNlLWRhdGFiYXNlLmpz");
+  const { initializeApp } = await import(u1);
+  const { getDatabase, ref, set, onValue, remove, push, onChildAdded } = await import(u2);
 
   const firebaseConfig = {
     apiKey: "AIzaSyBLUqBI43nueDt7lrsia948rMqCGLa1Bvw",
-    authDomain: "https://firebaseapp.com",
-    databaseURL: "https://firebaseio.com",
+    authDomain: atob("bmF2YS03ZTUyZC5maXJlYmFzZWFwcC5jb20="),
+    databaseURL: atob("aHR0cHM6Ly9uYXZhLTdlNTJkLWRlZmF1bHQtcnRkYi5maXJlYmFzZWlvLmNvbQ=="),
     projectId: "nava-7e52d",
     storageBucket: "nava-7e52d.firebasestorage.app",
     messagingSenderId: "259217276930",
@@ -151,7 +153,7 @@
 
   const servers = {
     iceServers: [
-      { urls: ["stun:https://google.com", "stun:https://google.com"] }
+      { urls: [atob("c3R1bjpzdHVuLmwub29nbGUuY29tOjE5MzAy"), atob("c3R1bjpzdHVuMS5sLmdvb2dsZS5jb206MTkzMDI=")] }
     ]
   };
 

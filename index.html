@@ -173,7 +173,8 @@ function addCnt(){let n=document.getElementById('cName').value.trim(),i=document
 async function pickPhoneContact(){if('contacts' in navigator){try{const c=await navigator.contacts.select(['name','tel'],{multiple:false});if(c.length){document.getElementById('cName').value=c[0].name[0]||'';document.getElementById('cId').value=(c[0].tel[0]||'').replace(/\s+/g,'');}}catch(e){}}else{alert('مرورگر شما اجازه دسترسی مستقیم به دفترچه تلفن را نمی‌دهد؛ لطفاً نام و شماره را دستی وارد کنید.');}}
 
 let strm=null,fCam=true,mut=false,flsh=false,pc=null,ringInt=null,incCall=null,ansPoll=null;
-const ICE={iceServers:[{urls:'stun:'+'stun.l.'+'google.com:19302'}]};
+  const ICE={iceServers:[{urls:'stun:'+'stun.l.'+'google.com:19302'},{urls:'turn:'+'openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},{urls:'turn:'+'openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'}]};
+
 function cSp(id){document.getElementById('trgId').value=id;goCall(true);}
 async function initM(v){if(strm)strm.getTracks().forEach(t=>t.stop());let vidOpt=false;if(v){const devs=await navigator.mediaDevices.enumerateDevices();const cams=devs.filter(d=>d.kind==='videoinput');if(cams.length>1&&!fCam){const back=cams.find(c=>/back|rear|environment/i.test(c.label))||cams[cams.length-1];vidOpt={deviceId:{exact:back.deviceId}};}else{vidOpt={facingMode:fCam?'user':'environment'};}}try{strm=await navigator.mediaDevices.getUserMedia({audio:true,video:vidOpt});document.getElementById('localVid').srcObject=strm;if(pc)strm.getTracks().forEach(t=>{const s=pc.getSenders().find(x=>x.track&&x.track.kind===t.kind);if(s)s.replaceTrack(t);});}catch(e){document.getElementById('cStat').innerText='خطای دسترسی دوربین/میکروفون';}}
 

@@ -1,15 +1,16 @@
 {
   "name": "Nava - نوا",
   "short_name": "Nava",
-  "start_url": "./İndex.html",
+  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "image_27d6ac0.jpg",
+      "src": "image_88d37ce4.jpg",
       "sizes": "512x512",
-      "type": "image/jpeg"
+      "type": "image/jpeg",
+      "purpose": "any maskable"
     }
   ]
 }

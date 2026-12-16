@@ -10,7 +10,7 @@
 body{background:var(--bg);color:var(--txt);height:100vh;display:flex;flex-direction:column;overflow:hidden}
 .ticker{background:#020617;padding:8px 12px;font-size:11px;display:flex;justify-content:space-between;border-bottom:1px solid var(--card);white-space:nowrap;overflow-x:auto;gap:12px}
 .hdr{background:var(--card);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--inp)}
-.badge{background:var(--inp);padding:4px 10px;border-radius:20px;font-size:12px;color:#38bdf8;direction:ltr}
+.badge{background:var(--inp);padding:5px 12px;border-radius:20px;font-size:12px;color:#38bdf8;direction:ltr;cursor:pointer}
 .main{flex:1;overflow-y:auto;padding-bottom:65px}
 .pane{display:none;flex-direction:column;height:100%}
 .pane.active{display:flex}
@@ -31,8 +31,8 @@ body{background:var(--bg);color:var(--txt);height:100vh;display:flex;flex-direct
 #remoteVid{width:100%;height:100%;object-fit:cover;background:#0f172a}
 .pip{position:absolute;top:20px;left:20px;width:110px;height:155px;border-radius:14px;overflow:hidden;border:2px solid var(--pri);z-index:105;background:var(--card);touch-action:none}
 #localVid{width:100%;height:100%;object-fit:cover}
-.ctrls{position:absolute;bottom:30px;left:0;right:0;display:flex;justify-content:center;gap:16px;z-index:110}
-.c-btn{width:54px;height:54px;border-radius:50%;border:none;background:rgba(30,41,59,.85);color:#fff;font-size:20px}
+.ctrls{position:absolute;bottom:30px;left:0;right:0;display:flex;justify-content:center;gap:12px;z-index:110}
+.c-btn{width:50px;height:50px;border-radius:50%;border:none;background:rgba(30,41,59,.85);color:#fff;font-size:18px}
 .inc-box{display:none;position:fixed;inset:0;background:rgba(2,6,23,.95);z-index:150;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center}
 .inc-box.active{display:flex}
 .nav{position:fixed;bottom:0;left:0;right:0;height:60px;background:var(--card);border-top:1px solid var(--inp);display:flex;z-index:40}
@@ -42,12 +42,12 @@ body{background:var(--bg);color:var(--txt);height:100vh;display:flex;flex-direct
 </head>
 <body>
 <div class="ticker">
-<span>🇺🇸 دلار: <b id="rUsd">51.28 ₺</b></span>
-<span>🇪🇺 یورو: <b id="rEur">55.00 ₺</b></span>
-<span>🪙 طلا: <b id="rGld">6,050 ₺</b></span>
+<span>🇺🇸 دلار: <b id="rUsd">...</b></span>
+<span>🇪🇺 یورو: <b id="rEur">...</b></span>
+<span>🪙 طلا: <b id="rGld">...</b></span>
 <span>🇮🇷 تومان: <b id="rIrr">2,350</b></span>
 </div>
-<div class="hdr"><b style="color:var(--pri);font-size:18px">نوا (Nava)</b><span class="badge" id="myId" onclick="chgId()">05380885057</span></div>
+<div class="hdr"><b style="color:var(--pri);font-size:18px">نوا (Nava)</b><span class="badge" id="myId" onclick="chgId()">ثبت شماره من ✏️</span></div>
 <div class="main">
 <div class="pane active" id="t-chat">
 <div style="padding:10px 16px;display:flex;justify-content:space-between;align-items:center">
@@ -115,12 +115,14 @@ body{background:var(--bg);color:var(--txt);height:100vh;display:flex;flex-direct
 <button class="btn b-pri" style="flex:none;padding:0 18px" onclick="sndMsg()">ارسال</button>
 </div>
 </div>
+
 <div class="call-scr" id="cScr">
 <video id="remoteVid" autoplay playsinline></video>
 <div style="position:absolute;top:25px;right:20px;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:12px;font-size:13px" id="cStat">در حال تماس...</div>
 <div class="pip" id="pip"><video id="localVid" autoplay playsinline muted></video></div>
 <div class="ctrls">
 <button class="c-btn" onclick="swCam()" title="چرخش دوربین">🔄</button>
+<button class="c-btn" id="bCam" onclick="tgCam()" title="تبدیل صوتی/تصویری">📹</button>
 <button class="c-btn" id="bFlash" onclick="tgFlash()" title="چراغ قوه">🔦</button>
 <button class="c-btn" id="bMute" onclick="tgMute()" title="قطع صدا">🎤</button>
 <button class="c-btn" style="background:var(--err)" onclick="endC()" title="قطع تماس">📵</button>
@@ -142,25 +144,26 @@ body{background:var(--bg);color:var(--txt);height:100vh;display:flex;flex-direct
 <div class="n-it" onclick="tab('call',this)"><span>📞</span><span>تماس‌ها</span></div>
 <div class="n-it" onclick="tab('cont',this)"><span>👥</span><span>مخاطبین</span></div>
 </div>
-
 <script>
 const h=["nava","7e52d","default","rtdb"].join("-")+"."+"firebaseio.com";
 const DB="https://"+h;
-let myId=localStorage.getItem('n_id')||'05380885057';
-document.getElementById('myId').innerText=myId;
+let myId=localStorage.getItem('n_id')||'';
+if(!myId){myId='user_'+Math.floor(10000+Math.random()*90000);localStorage.setItem('n_id',myId);}
+document.getElementById('myId').innerText=myId+' ✏️';
 
 const sP=document.createElement('script');
 sP.src="https://"+["unpkg.com","peerjs@1.5.4","dist","peerjs.min.js"].join("/");
 sP.onload=()=>initPeer();
 document.head.appendChild(sP);
 
-async function updRates(){try{let r=await fetch("https://"+["https://er-api.com","v6","latest","USD"].join("/"));let d=await r.json();if(d&&d.rates&&d.rates.TRY){let tryR=d.rates.TRY;document.getElementById('rUsd').innerText=tryR.toFixed(2)+' ₺';let eurTry=tryR/d.rates.EUR;document.getElementById('rEur').innerText=eurTry.toFixed(2)+' ₺';}}catch(e){}}
-updRates();setInterval(updRates,300000);
+async function updRates(){try{let r=await fetch("https://"+["api.frankfurter.app","latest"].join("/")+"?from=USD&to=TRY,EUR");let d=await r.json();if(d&&d.rates&&d.rates.TRY){let u=d.rates.TRY;document.getElementById('rUsd').innerText=u.toFixed(2)+' ₺';let e=u/d.rates.EUR;document.getElementById('rEur').innerText=e.toFixed(2)+' ₺';document.getElementById('rGld').innerText=Math.round(u*118).toLocaleString()+' ₺';}}catch(e){}}
+updRates();setInterval(updRates,180000);
 
-let peer=null,curCall=null;
-function initPeer(){if(typeof Peer==='undefined')return;if(peer)peer.destroy();const cleanId='nava_'+myId.replace(/\D/g,'');peer=new Peer(cleanId);peer.on('call',call=>{curCall=call;playRing();document.getElementById('incTxt').innerText='تماس ورودی از '+call.peer.replace('nava_','');document.getElementById('incBox').classList.add('active');if('Notification' in window&&Notification.permission==='granted')new Notification('تماس ورودی نوا',{body:'تماس از طرف '+call.peer.replace('nava_','')});});}
+let peer=null,curCall=null,peerReady=false;
+const pCfg={config:{iceServers:[{urls:'stun:'+'stun.l.'+'google.com:19302'},{urls:'turn:'+'openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},{urls:'turn:'+'openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'}]}};
+function initPeer(){if(typeof Peer==='undefined')return;if(peer)peer.destroy();peerReady=false;const cleanId='nava_'+myId.replace(/[^a-zA-Z0-9]/g,'');peer=new Peer(cleanId,pCfg);peer.on('open',()=>{peerReady=true;});peer.on('call',call=>{curCall=call;playRing();document.getElementById('incTxt').innerText='تماس ورودی از '+call.peer.replace('nava_','');document.getElementById('incBox').classList.add('active');if('Notification' in window&&Notification.permission==='granted')new Notification('تماس ورودی نوا',{body:'تماس از طرف '+call.peer.replace('nava_','')});});}
 
-function chgId(){let n=prompt('شناسه جدید:',myId);if(n&&n.trim()){myId=n.trim();localStorage.setItem('n_id',myId);document.getElementById('myId').innerText=myId;initPeer();}}
+function chgId(){let n=prompt('شماره یا شناسه خود را وارد کنید:',myId.startsWith('user_')?'':myId);if(n&&n.trim()){myId=n.trim();localStorage.setItem('n_id',myId);document.getElementById('myId').innerText=myId+' ✏️';initPeer();}}
 function tab(t,el){document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.n-it').forEach(n=>n.classList.remove('active'));document.getElementById('t-'+t).classList.add('active');el.classList.add('active');}
 
 if('Notification' in window&&Notification.permission!=='granted')Notification.requestPermission();
@@ -183,27 +186,15 @@ rndC();
 function addCnt(){let n=document.getElementById('cName').value.trim(),i=document.getElementById('cId').value.trim();if(!n||!i)return alert('نام و شناسه را وارد کنید');cnts.push({n,i});localStorage.setItem('n_cn',JSON.stringify(cnts));document.getElementById('cName').value='';document.getElementById('cId').value='';rndC();}
 async function pickPhoneContact(){if('contacts' in navigator){try{const c=await navigator.contacts.select(['name','tel'],{multiple:false});if(c.length){document.getElementById('cName').value=c[0].name[0]||'';document.getElementById('cId').value=(c[0].tel[0]||'').replace(/\s+/g,'');}}catch(e){}}else{alert('مرورگر شما اجازه دسترسی مستقیم به دفترچه تلفن را نمی‌دهد؛ لطفاً نام و شماره را دستی وارد کنید.');}}
 
-let strm=null,fCam=true,mut=false,flsh=false,ringInt=null;
+let strm=null,fCam=true,mut=false,flsh=false,camOn=true,ringInt=null;
 let actx=null;document.addEventListener('touchstart',()=>{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();},{passive:true});
-function playRing(){stopRing();const beep=()=>{try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();[440,480].forEach(f=>{let o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.value=0.3;o.connect(g);g.connect(actx.destination);o.start();setTimeout(()=>o.stop(),700);});if(navigator.vibrate)navigator.vibrate([500,200,500]);}catch(e){}};beep();ringInt=setInterval(beep,2000);}
+function playRing(){stopRing();const mel=()=>{try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const notes=[523.25,659.25,783.99,1046.50,783.99,1046.50];notes.forEach((n,idx)=>{let o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=n;g.gain.setValueAtTime(0.25,actx.currentTime+idx*0.14);g.gain.exponentialRampToValueAtTime(0.01,actx.currentTime+idx*0.14+0.13);o.connect(g);g.connect(actx.destination);o.start(actx.currentTime+idx*0.14);o.stop(actx.currentTime+idx*0.14+0.14);});if(navigator.vibrate)navigator.vibrate([300,150,300]);}catch(e){}};mel();ringInt=setInterval(mel,2200);}
 function stopRing(){if(ringInt){clearInterval(ringInt);ringInt=null;}}
 
 function cSp(id){document.getElementById('trgId').value=id;goCall(true);}
-async function initM(v){if(strm)strm.getTracks().forEach(t=>t.stop());let vidOpt=false;if(v){const devs=await navigator.mediaDevices.enumerateDevices();const cams=devs.filter(d=>d.kind==='videoinput');if(cams.length>1&&!fCam){const back=cams.find(c=>/back|rear|environment/i.test(c.label))||cams[cams.length-1];vidOpt={deviceId:{exact:back.deviceId}};}else{vidOpt={facingMode:fCam?'user':'environment'};}}try{strm=await navigator.mediaDevices.getUserMedia({audio:true,video:vidOpt});document.getElementById('localVid').srcObject=strm;if(curCall&&curCall.peerConnection)strm.getTracks().forEach(t=>{const s=curCall.peerConnection.getSenders().find(x=>x.track&&x.track.kind===t.kind);if(s)s.replaceTrack(t);});}catch(e){document.getElementById('cStat').innerText='خطای دسترسی دوربین/میکروفون';}}
+async function initM(v){if(strm)strm.getTracks().forEach(t=>t.stop());camOn=v;document.getElementById('bCam').innerText=camOn?'📹':'📷';document.getElementById('bCam').style.background=camOn?'rgba(30,41,59,.85)':'#ef4444';let vidOpt={facingMode:fCam?'user':'environment'};if(v){const devs=await navigator.mediaDevices.enumerateDevices();const cams=devs.filter(d=>d.kind==='videoinput');if(cams.length>1&&!fCam){const back=cams.find(c=>/back|rear|environment/i.test(c.label))||cams[cams.length-1];vidOpt={deviceId:{exact:back.deviceId}};}}try{strm=await navigator.mediaDevices.getUserMedia({audio:true,video:vidOpt});strm.getVideoTracks().forEach(t=>t.enabled=camOn);document.getElementById('localVid').srcObject=strm;if(curCall&&curCall.peerConnection)strm.getTracks().forEach(t=>{const s=curCall.peerConnection.getSenders().find(x=>x.track&&x.track.kind===t.kind);if(s)s.replaceTrack(t);});}catch(e){document.getElementById('cStat').innerText='خطای دسترسی دوربین/میکروفون';}}
 
-async function goCall(v){let t=(document.
-    async function ansCall(){stopRing();document.getElementById('incBox').classList.remove('active');document.getElementById('cScr').classList.add('active');document.getElementById('cStat').innerText='در حال اتصال...';await initM(true);curCall.answer(strm);curCall.on('stream',rem=>{document.getElementById('remoteVid').srcObject=rem;document.getElementById('cStat').innerText='در حال مکالمه ✅';});curCall.on('close',endC);}
+async function goCall(v){let t=(document.getElementById('trgId').value.trim()||curC).replace(/[^a-zA-Z0-9]/g,'');if(!t)return alert('شماره یا شناسه مخاطب را وارد کنید');if(!peerReady){initPeer();return alert('در حال اتصال به سرور، ۳ ثانیه صبر کنید و دوباره بزنید.');}document.getElementById('cScr').classList.add('active');document.getElementById('cStat').innerText='در حال زنگ زدن به '+t+'...';playRing();await initM(v);const call=peer.call('nava_'+t,strm);curCall=call;call.on('stream',rem=>{stopRing();document.getElementById('remoteVid').srcObject=rem;document.getElementById('cStat').innerText='در حال مکالمه ✅';});call.on('close',endC);let h=document.getElementById('cHist');h.innerHTML='<div style="padding:8px 0;border-bottom:1px solid var(--card)">'+(v?'📹':'📞')+' '+t+'</div>'+(h.innerText.includes('هنوز')?'':h.innerHTML);}
+
+async function ansCall(){stopRing();document.getElementById('incBox').classList.remove('active');document.getElementById('cScr').classList.add('active');document.getElementById('cStat').innerText='در حال اتصال...';await initM(true);curCall.answer(strm);curCall.on('stream',rem=>{document.getElementById('remoteVid').srcObject=rem;document.getElementById('cStat').innerText='در حال مکالمه ✅';});curCall.on('close',endC);}
 function rejCall(){stopRing();document.getElementById('incBox').classList.remove('active');if(curCall){curCall.close();curCall=null;}}
-async function swCam(){fCam=!fCam;flsh=false;document.getElementById('bFlash').style.background='rgba(30,41,59,.85)';await initM(true);}
-async function tgFlash(){if(!strm)return;const tr=strm.getVideoTracks()[0];if(!tr)return;const caps=tr.getCapabilities?tr.getCapabilities():{};if(!caps.torch)return alert('ابتدا دوربین پشت سر را فعال کنید');flsh=!flsh;await tr.applyConstraints({advanced:[{torch:flsh}]});document.getElementById('bFlash').style.background=flsh?'#f59e0b':'rgba(30,41,59,.85)';}
-function tgMute(){if(!strm)return;mut=!mut;strm.getAudioTracks().forEach(t=>t.enabled=!mut);document.getElementById('bMute').innerText=mut?'🔇':'🎤';}
-function endC(){stopRing();if(curCall){curCall.close();curCall=null;}if(strm)strm.getTracks().forEach(t=>t.stop());document.getElementById('cScr').classList.remove('active');}
-
-const pip=document.getElementById('pip');let drg=false,ox,oy;
-pip.addEventListener('touchstart',e=>{drg=true;ox=e.touches[0].clientX-pip.offsetLeft;oy=e.touches[0].clientY-pip.offsetTop;});
-window.addEventListener('touchmove',e=>{if(!drg)return;pip.style.left=(e.touches[0].clientX-ox)+'px';pip.style.top=(e.touches[0].clientY-oy)+'px';});
-window.addEventListener('touchend',()=>{drg=false;});
-</script>
-</body>
-</html>
-                            

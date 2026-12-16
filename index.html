@@ -101,11 +101,40 @@ function startPoller(){
   },1200);
 }
 
+  document.addEventListener('touchstart',()=>{if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume()},{passive:true});
+
 function startRing(){
   stopRing();
-  try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();ringTmr=setInterval(()=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=580;g.gain.value=0.2;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.4)},1400)}catch(e){}
+  if(navigator.vibrate)navigator.vibrate([500,300,500,300,500]);
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    audioCtx=new AC();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    const playTone=()=>{
+      if(!audioCtx)return;
+      const now=audioCtx.currentTime;
+      [660,880].forEach((freq,i)=>{
+        const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+        o.type='triangle';
+        o.frequency.setValueAtTime(freq,now+i*0.2);
+        g.gain.setValueAtTime(0.4,now+i*0.2);
+        g.gain.exponentialRampToValueAtTime(0.01,now+i*0.2+0.35);
+        o.connect(g);g.connect(audioCtx.destination);
+        o.start(now+i*0.2);o.stop(now+i*0.2+0.35);
+      });
+      if(navigator.vibrate)navigator.vibrate([400,200,400]);
+    };
+    playTone();
+    ringTmr=setInterval(playTone,1600);
+  }catch(e){}
 }
-function stopRing(){if(ringTmr){clearInterval(ringTmr);ringTmr=null}if(audioCtx){audioCtx.close().catch(()=>{});audioCtx=null}}
+
+function stopRing(){
+  if(ringTmr){clearInterval(ringTmr);ringTmr=null}
+  if(navigator.vibrate)navigator.vibrate(0);
+  if(audioCtx){audioCtx.close().catch(()=>{});audioCtx=null}
+}
+
 function chgId(){let n=prompt('شناسه جدید:',myId);if(n&&n.trim()){dbDel('calls/'+myId);myId=n.trim();localStorage.setItem('nava_id',myId);document.getElementById('myId').innerText=myId;startPoller()}}
 
 async function initM(v){

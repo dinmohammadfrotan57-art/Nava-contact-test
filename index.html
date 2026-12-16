@@ -34,6 +34,7 @@
   </div>
 
   <script>
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js'); }
     function getRoom() {
       let r = document.getElementById('room-name').value.trim().replace(/[^a-zA-Z0-9]/g, '');
       return r ? 'NavaConnect_' + r : 'NavaConnect_General';

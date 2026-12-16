@@ -1,6 +1,7 @@
 {
   "name": "Nava - نوا",
   "short_name": "Nava",
+  "description": "اپلیکیشن تماس صوتی و تصویری مستقیم نوا",
   "start_url": "/Nava-contact/",
   "scope": "/Nava-contact/",
   "display": "standalone",
@@ -10,12 +11,14 @@
     {
       "src": "image_88d37ce4.jpg",
       "sizes": "192x192",
-      "type": "image/jpeg"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "image_88d37ce4.jpg",
       "sizes": "512x512",
-      "type": "image/jpeg"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

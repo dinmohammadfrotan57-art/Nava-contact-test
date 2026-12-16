@@ -1,16 +1,21 @@
 {
   "name": "Nava - نوا",
   "short_name": "Nava",
-  "start_url": "./index.html",
+  "start_url": "/Nava-contact/",
+  "scope": "/Nava-contact/",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "icons": [
     {
       "src": "image_88d37ce4.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "image_88d37ce4.jpg",
       "sizes": "512x512",
-      "type": "image/jpeg",
-      "purpose": "any maskable"
+      "type": "image/jpeg"
     }
   ]
 }

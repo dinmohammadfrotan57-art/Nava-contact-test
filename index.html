@@ -114,7 +114,8 @@ button:active{transform:scale(0.96)}
   <span style="background:#0284c7;padding:5px 10px;border-radius:8px;font-weight:bold">مشاهده</span>
 </div>
 
-<div id="t-chats" class="tab-p act">
+<div id="adBan" class="ad-ban" onclick="openAd()"><div><b id="adTit" style="color:#38bdf8">📢 فضای تبلیغاتی ویژه نوا</b><div id="adSub" style="color:#cbd5e1;font-size:11px;margin-top:2px">برای درج تبلیغ صرافی و کسب‌وکار خود کلیک کنید</div></div><span style="background:#0284c7;padding:5px 10px;border-radius:8px;font-weight:bold">اطلاعات</span></div>
+
   <div class="box glass">
     <div class="row" style="margin-bottom:8px"><b>گفت‌وگوها و مخاطبین</b><button class="btn-g" onclick="tab('t-prof',document.querySelectorAll('.nav button')[2])">➕ افزودن دوست</button></div>
     <div id="chatList"></div>
@@ -501,10 +502,24 @@ async function updRates(){
 function tab(id,el){document.querySelectorAll('.tab-p').forEach(p=>p.classList.remove('act'));document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('act'));document.getElementById(id).classList.add('act');el.classList.add('act')}
 const pip=document.getElementById('pip');let drg=false;pip.addEventListener('touchstart',()=>drg=true);window.addEventListener('touchmove',e=>{if(!drg)return;const t=e.touches[0];pip.style.left=(t.clientX-55)+'px';pip.style.top=(t.clientY-75)+'px'});window.addEventListener('touchend',()=>drg=false);
 
+  let adLink='https://github.io';
+function openAd(){if(adLink)window.open(adLink,'_blank')}
+async function loadAd(){
+  try{
+    const ad=await dbGet('ads/banner');
+    if(ad&&ad.title){
+      document.getElementById('adTit').innerText=ad.title;
+      document.getElementById('adSub').innerText=ad.sub||'';
+      if(ad.link)adLink=ad.link;
+    }
+  }catch(e){}
+}
 function bootApp(){
   showScr(null);
   document.getElementById('myId').innerText=localStorage.getItem('nava_raw')||myId;
   document.getElementById('myNameTxt').innerText=myName;
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  loadAd();
   startPoller();
 }
 if(myId){bootApp()}else{showScr('scr-ob1')}

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>نوا | تماس صوتی و تصویری</title>
-    <link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="manifest.json" />
   <style>
     * { box-sizing: border-box; font-family: Tahoma, -apple-system, BlinkMacSystemFont, sans-serif; }
     body { margin: 0; background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; min-height: 100vh; }
@@ -53,7 +53,7 @@
 
   <div id="loginCard" class="card">
     <label>شماره موبایل یا نام کاربری خود را وارد کنید:</label>
-    <input type="text" id="myUserIdInput" placeholder="مثلاً: 09123456789 یا ali" />
+    <input type="text" id="myUserIdInput" placeholder="مثلاً: 05380885057 یا ali" />
     <button class="btn btn-primary" onclick="registerUser()">ورود و فعال‌سازی خط من</button>
   </div>
 
@@ -108,38 +108,8 @@
   </div>
 </div>
 
-<script type="module">
-  const u1 = atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yL2ZpcmViYXNlLWFwcC5qcw==");
-  const u2 = atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yL2ZpcmViYXNlLWRhdGFiYXNlLmpz");
-  const { initializeApp } = await import(u1);
-  const { getDatabase, ref, set, onValue, remove, push, onChildAdded } = await import(u2);
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyBLUqBI43nueDt7lrsia948rMqCGLa1Bvw",
-    authDomain: atob("bmF2YS03ZTUyZC5maXJlYmFzZWFwcC5jb20="),
-    databaseURL: atob("aHR0cHM6Ly9uYXZhLTdlNTJkLWRlZmF1bHQtcnRkYi5maXJlYmFzZWlvLmNvbQ=="),
-    projectId: "nava-7e52d",
-    storageBucket: "nava-7e52d.firebasestorage.app",
-    messagingSenderId: "259217276930",
-    appId: "1:259217276930:web:271427b6c8eed6a90fe71b"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const db = getDatabase(app);
-
-  onValue(ref(db, ".info/connected"), (snap) => {
-    const badge = document.getElementById("connectionStatus");
-    if (snap.val() === true) {
-      badge.textContent = "آنلاین و آماده تماس 🟢";
-      badge.style.background = "#064e3b";
-      badge.style.color = "#34d399";
-    } else {
-      badge.textContent = "در حال اتصال مجدد...";
-      badge.style.background = "#7f1d1d";
-      badge.style.color = "#fca5a5";
-    }
-  });
-
+<script>
+  let db = null, ref = null, set = null, onValue = null, remove = null, push = null, onChildAdded = null;
   let myId = localStorage.getItem("nava_user_id") || "";
   let contacts = JSON.parse(localStorage.getItem("nava_contacts") || "[]");
   let peerConnection = null;
@@ -158,53 +128,23 @@
     ]
   };
 
-  function startRingtone(isOutgoing = false) {
-    stopRingtone();
-    try {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const playTone = () => {
-        if (!audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(isOutgoing ? 440 : 520, audioCtx.currentTime);
-        if (!isOutgoing) {
-          osc.frequency.setValueAtTime(660, audioCtx.currentTime + 0.2);
-        }
-        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (isOutgoing ? 0.6 : 0.45));
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + (isOutgoing ? 0.6 : 0.45));
-      };
-      playTone();
-      ringtoneInterval = setInterval(playTone, isOutgoing ? 2500 : 1200);
-    } catch (e) {}
-  }
-
-  function stopRingtone() {
-    if (ringtoneInterval) { clearInterval(ringtoneInterval); ringtoneInterval = null; }
-    if (audioCtx) { audioCtx.close().catch(()=>{}); audioCtx = null; }
-  }
-
   function sanitizeId(str) {
     return str.trim().toLowerCase().replace(/[.#$/[\]]/g, "_");
   }
 
-  window.registerUser = function() {
+  function registerUser() {
     const raw = document.getElementById("myUserIdInput").value;
     const clean = sanitizeId(raw);
     if (!clean) return alert("لطفاً شماره یا نام کاربری خود را وارد کنید.");
     myId = clean;
     localStorage.setItem("nava_user_id", myId);
     initAppUI();
-  };
+  }
 
-  window.logoutUser = function() {
+  function logoutUser() {
     localStorage.removeItem("nava_user_id");
     location.reload();
-  };
+  }
 
   function initAppUI() {
     if (!myId) return;
@@ -212,10 +152,10 @@
     document.getElementById("mainApp").classList.remove("hidden");
     document.getElementById("displayMyId").textContent = myId;
     renderContacts();
-    listenForIncomingCalls();
+    if (db) listenForIncomingCalls();
   }
 
-  window.addContact = function() {
+  function addContact() {
     const name = document.getElementById("contactNameInput").value.trim();
     const id = sanitizeId(document.getElementById("contactIdInput").value);
     if (!name || !id) return alert("نام و شناسه مخاطب را وارد کنید.");
@@ -224,13 +164,13 @@
     document.getElementById("contactNameInput").value = "";
     document.getElementById("contactIdInput").value = "";
     renderContacts();
-  };
+  }
 
-  window.deleteContact = function(index) {
+  function deleteContact(index) {
     contacts.splice(index, 1);
     localStorage.setItem("nava_contacts", JSON.stringify(contacts));
     renderContacts();
-  };
+  }
 
   function renderContacts() {
     const list = document.getElementById("contactsList");
@@ -253,12 +193,41 @@
     `).join("");
   }
 
-  window.callContact = function(targetId, video) {
+  function callContact(targetId, video) {
     document.getElementById("targetIdInput").value = targetId;
     startCall(video);
-  };
+  }
+
+  function startRingtone(isOutgoing = false) {
+    stopRingtone();
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const playTone = () => {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(isOutgoing ? 440 : 520, audioCtx.currentTime);
+        if (!isOutgoing) osc.frequency.setValueAtTime(660, audioCtx.currentTime + 0.2);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (isOutgoing ? 0.6 : 0.45));
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + (isOutgoing ? 0.6 : 0.45));
+      };
+      playTone();
+      ringtoneInterval = setInterval(playTone, isOutgoing ? 2500 : 1200);
+    } catch (e) {}
+  }
+
+  function stopRingtone() {
+    if (ringtoneInterval) { clearInterval(ringtoneInterval); ringtoneInterval = null; }
+    if (audioCtx) { audioCtx.close().catch(()=>{}); audioCtx = null; }
+  }
 
   function listenForIncomingCalls() {
+    if (!db || !myId) return;
     const incomingRef = ref(db, `incoming/${myId}`);
     onValue(incomingRef, (snapshot) => {
       const data = snapshot.val();
@@ -278,7 +247,8 @@
     });
   }
 
-  window.startCall = async function(video) {
+  async function startCall(video) {
+    if (!db) return alert("هنوز اتصال به سرور برقرار نشده است. لطفاً اینترنت خود را چک کنید.");
     const targetId = sanitizeId(document.getElementById("targetIdInput").value);
     if (!targetId) return alert("شماره یا شناسه مخاطب را وارد کنید.");
     if (targetId === myId) return alert("نمی‌توانید با خودتان تماس بگیرید!");
@@ -314,11 +284,7 @@
     const offerDescription = await peerConnection.createOffer();
     await peerConnection.setLocalDescription(offerDescription);
 
-    await set(ref(db, `calls/${currentCallId}/offer`), {
-      sdp: offerDescription.sdp,
-      type: offerDescription.type
-    });
-
+    await set(ref(db, `calls/${currentCallId}/offer`), { sdp: offerDescription.sdp, type: offerDescription.type });
     await set(ref(db, `incoming/${targetId}`), {
       callId: currentCallId,
       from: myId,
@@ -337,20 +303,17 @@
 
     onChildAdded(ref(db, `calls/${currentCallId}/calleeCandidates`), (snapshot) => {
       const candidate = snapshot.val();
-      if (candidate && peerConnection) {
-        peerConnection.addIceCandidate(new RTCIceCandidate(candidate)).catch(()=>{});
-      }
+      if (candidate && peerConnection) peerConnection.addIceCandidate(new RTCIceCandidate(candidate)).catch(()=>{});
     });
 
     onValue(ref(db, `calls/${currentCallId}/ended`), (snapshot) => {
       if (snapshot.val() === true) cleanupCall();
     });
-  };
+  }
 
-  window.acceptCall = async function() {
+  async function acceptCall() {
     stopRingtone();
     document.getElementById("incomingCallModal").classList.add("hidden");
-
     try {
       localStream = await navigator.mediaDevices.getUserMedia({ video: isVideoCall, audio: true });
     } catch (err) {
@@ -370,87 +333,106 @@
     };
 
     peerConnection.onicecandidate = (event) => {
-      if (event.candidate) {
-        push(ref(db, `calls/${currentCallId}/calleeCandidates`), event.candidate.toJSON());
-      }
+      if (event.candidate) push(ref(db, `calls/${currentCallId}/calleeCandidates`), event.candidate.toJSON());
     };
 
     await peerConnection.setRemoteDescription(new RTCSessionDescription(incomingOfferData.offer));
     const answerDescription = await peerConnection.createAnswer();
     await peerConnection.setLocalDescription(answerDescription);
 
-    await set(ref(db, `calls/${currentCallId}/answer`), {
-      type: answerDescription.type,
-      sdp: answerDescription.sdp
-    });
-
+    await set(ref(db, `calls/${currentCallId}/answer`), { type: answerDescription.type, sdp: answerDescription.sdp });
     await remove(ref(db, `incoming/${myId}`));
 
     onChildAdded(ref(db, `calls/${currentCallId}/callerCandidates`), (snapshot) => {
       const candidate = snapshot.val();
-      if (candidate && peerConnection) {
-        peerConnection.addIceCandidate(new RTCIceCandidate(candidate)).catch(()=>{});
-      }
+      if (candidate && peerConnection) peerConnection.addIceCandidate(new RTCIceCandidate(candidate)).catch(()=>{});
     });
 
     onValue(ref(db, `calls/${currentCallId}/ended`), (snapshot) => {
       if (snapshot.val() === true) cleanupCall();
     });
-  };
+  }
 
-  window.rejectCall = async function() {
+  async function rejectCall() {
     stopRingtone();
     document.getElementById("incomingCallModal").classList.add("hidden");
-    if (currentCallId) {
-      await set(ref(db, `calls/${currentCallId}/ended`), true);
-    }
-    await remove(ref(db, `incoming/${myId}`));
+    if (currentCallId && db) await set(ref(db, `calls/${currentCallId}/ended`), true);
+    if (db) await remove(ref(db, `incoming/${myId}`));
     currentCallId = null;
     incomingOfferData = null;
-  };
+  }
 
-  window.endCall = async function() {
-    if (currentCallId) {
-      await set(ref(db, `calls/${currentCallId}/ended`), true);
-    }
+  async function endCall() {
+    if (currentCallId && db) await set(ref(db, `calls/${currentCallId}/ended`), true);
     const targetId = sanitizeId(document.getElementById("targetIdInput").value);
-    if (targetId) await remove(ref(db, `incoming/${targetId}`));
-    await remove(ref(db, `incoming/${myId}`));
+    if (targetId && db) await remove(ref(db, `incoming/${targetId}`));
+    if (db) await remove(ref(db, `incoming/${myId}`));
     cleanupCall();
-  };
+  }
 
   function cleanupCall() {
     stopRingtone();
-    if (localStream) {
-      localStream.getTracks().forEach(t => t.stop());
-      localStream = null;
-    }
-    if (peerConnection) {
-      peerConnection.close();
-      peerConnection = null;
-    }
+    if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+    if (peerConnection) { peerConnection.close(); peerConnection = null; }
     document.getElementById("activeCallScreen").classList.add("hidden");
     document.getElementById("incomingCallModal").classList.add("hidden");
     currentCallId = null;
     incomingOfferData = null;
   }
 
-  window.toggleMute = function() {
+  function toggleMute() {
     if (!localStream) return;
     isMuted = !isMuted;
     localStream.getAudioTracks().forEach(t => t.enabled = !isMuted);
     document.getElementById("muteBtn").style.background = isMuted ? "#dc2626" : "#334155";
-  };
+  }
 
-  window.toggleCamera = function() {
+  function toggleCamera() {
     if (!localStream) return;
     isCamOff = !isCamOff;
     localStream.getVideoTracks().forEach(t => t.enabled = !isCamOff);
     document.getElementById("camBtn").style.background = isCamOff ? "#dc2626" : "#334155";
-  };
+  }
 
   if (myId) initAppUI();
-  <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
+
+  (async function connectFirebase() {
+    try {
+      const u1 = atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yL2ZpcmViYXNlLWFwcC5qcw==");
+      const u2 = atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yL2ZpcmViYXNlLWRhdGFiYXNlLmpz");
+      const fbApp = await import(u1);
+      const fbDb = await import(u2);
+      ref = fbDb.ref; set = fbDb.set; onValue = fbDb.onValue;
+      remove = fbDb.remove; push = fbDb.push; onChildAdded = fbDb.onChildAdded;
+
+      const app = fbApp.initializeApp({
+        apiKey: "AIzaSyBLUqBI43nueDt7lrsia948rMqCGLa1Bvw",
+        authDomain: atob("bmF2YS03ZTUyZC5maXJlYmFzZWFwcC5jb20="),
+        databaseURL: atob("aHR0cHM6Ly9uYXZhLTdlNTJkLWRlZmF1bHQtcnRkYi5maXJlYmFzZWlvLmNvbQ=="),
+        projectId: "nava-7e52d",
+        storageBucket: "nava-7e52d.firebasestorage.app",
+        messagingSenderId: "259217276930",
+        appId: "1:259217276930:web:271427b6c8eed6a90fe71b"
+      });
+      db = fbDb.getDatabase(app);
+
+      onValue(ref(db, ".info/connected"), (snap) => {
+        const badge = document.getElementById("connectionStatus");
+        if (snap.val() === true) {
+          badge.textContent = "آنلاین و آماده تماس 🟢";
+          badge.style.background = "#064e3b";
+          badge.style.color = "#34d399";
+        }
+      });
+      if (myId) listenForIncomingCalls();
+    } catch (e) {
+      document.getElementById("connectionStatus").textContent = "خطا در اتصال به سرور";
+    }
+  })();
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
 </script>
 </body>
 </html>

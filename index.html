@@ -283,9 +283,7 @@ async function showNotif(t,b){
   if(!('Notification' in window)||Notification.permission!=='granted')return;
   const opts={
     body:b,
-    icon:'https://flaticon.com',
-    badge:'https://flaticon.com',
-    tag:'nava-call',
+      tag:'nava-call',
     renotify:true,
     requireInteraction:true,
     vibrate:[500,300,500]

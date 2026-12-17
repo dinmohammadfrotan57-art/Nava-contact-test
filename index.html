@@ -645,50 +645,88 @@ function createGrp(){
   saveCnts();rndC();
     openRoom(gid);
 }
-/* رفع قطعی صفحه تماس در هر دو گوشی و تماس های متوالی */
-(function(){
-  if(!document.getElementById('callUI')){
-    const cu=document.createElement('div');
-    cu.id='callUI';
-    cu.style.display='none';
-    cu.innerHTML='<video id="remV" autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video><div class="wa-call-top" style="position:fixed;top:0;left:0;right:0;padding:28px 20px;text-align:center;z-index:1000001"><div style="font-size:12px;color:#8696a0">🔒 تماس رمزنگاری‌شده نوا</div><div id="callStTxt" style="font-size:16px;color:#00a884;font-weight:bold">در حال تماس...</div></div><div id="pip" style="position:fixed;bottom:115px;left:18px;width:105px;height:150px;border-radius:16px;overflow:hidden;border:2px solid #00a884;z-index:1000002"><video id="locV" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover"></video></div><div class="c-bar" style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(31,44,52,.95);padding:12px 22px;border-radius:40px;display:flex;gap:18px;z-index:1000003"><button class="c-btn" onclick="minCall()">💬</button><button class="c-btn" onclick="addPeerCall()">➕</button><button class="c-btn" onclick="swCam()">🔄</button><button class="c-btn" onclick="tgMute()">🎙️</button><button class="c-btn end" onclick="endC()">📵</button></div>';
+/* رفع قطعی خطای تماس و نمایش تمام‌صفحه در هر دو گوشی */
+function openFullCallUI() {
+  const cr = document.getElementById('chatRoom');
+  if (cr) cr.style.display = 'none';
+  const inc = document.getElementById('incUI');
+  if (inc) inc.style.display = 'none';
+
+  let cu = document.getElementById('callUI');
+  if (!cu) {
+    cu = document.createElement('div');
+    cu.id = 'callUI';
+    cu.innerHTML = `<video id="remV" autoplay playsinline style="width:100%;height:100%;object-fit:cover;background:#000;"></video>
+      <div class="wa-call-top" style="position:fixed;top:20px;left:0;right:0;text-align:center;z-index:1000001;color:#fff;text-shadow:0 1px 4px #000;">
+        <div style="font-size:12px;color:#8696a0;">تماس رمزنگاری‌شده نوا</div>
+        <div id="callStTxt" style="font-size:16px;font-weight:bold;">در حال برقراری تماس...</div>
+      </div>
+      <div id="pip" style="position:fixed;bottom:100px;right:16px;width:110px;height:155px;border-radius:12px;overflow:hidden;border:2px solid #25d366;z-index:1000002;background:#111;">
+        <video id="locV" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover;"></video>
+      </div>
+      <div class="c-bar" style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:14px;z-index:1000003;background:rgba(15,25,30,0.85);padding:10px 18px;border-radius:40px;">
+        <button class="c-btn" onclick="minCall()">💬</button>
+        <button class="c-btn" onclick="addPeerCall()">➕</button>
+        <button class="c-btn" onclick="swCam()">🔄</button>
+        <button class="c-btn" onclick="tgMute()">🎙️</button>
+        <button class="c-btn end" onclick="endC()">📞</button>
+      </div>`;
     document.body.appendChild(cu);
   }
-})();
-function showCallBox(){
-  const cr=document.getElementById('chatRoom');if(cr)cr.style.display='none';
-  const inc=document.getElementById('incUI');if(inc)inc.style.display='none';
-  const all=document.querySelectorAll('#callUI');
-  if(all.length>1)for(let i=0;i<all.length-1;i++)all[i].remove();
-  const cu=document.getElementById('callUI');
-  if(cu){
-    cu.style.cssText='display:block !important;position:fixed !important;inset:0 !important;width:100vw !important;height:100vh !important;background:#0b141a !important;z-index:999999 !important';
-    const rv=document.getElementById('remV');
-    const lv=document.getElementById('locV');
-    if(rv){rv.style.cssText='display:block !important;width:100% !important;height:100% !important;object-fit:cover !important;background:#000';rv.play().catch(()=>{});}
-    if(lv){lv.style.cssText='display:block !important;width:100% !important;height:100% !important;object-fit:cover !important';lv.play().catch(()=>{});}
-  }
+
+  cu.style.cssText = 'display:block !important; position:fixed !important; inset:0 !important; width:100vw !important; height:100vh !important; background:#0b141a !important; z-index:999999 !important;';
+  const topB = cu.querySelector('.wa-call-top'); if (topB) topB.style.display = 'block';
+  const cBar = cu.querySelector('.c-bar'); if (cBar) cBar.style.display = 'flex';
+  const pipB = document.getElementById('pip'); if (pipB) pipB.style.display = 'block';
 }
-qCall=function(id,v){
-  if(window.event)window.event.stopPropagation();
-  document.getElementById('trgId').value=id;
-  showCallBox();
+
+goCall = async function(v) {
+  if (typeof ensureAudio === 'function') ensureAudio();
+  const raw = document.getElementById('trgId').value;
+  if (!raw) return alert('شماره یا آیدی را وارد کنید');
+  const t = cleanId(raw);
+  remoteId = t;
+  openFullCallUI();
+  const stTxt = document.getElementById('callStTxt');
+  if (stTxt) stTxt.innerText = 'در حال تماس با ' + t + '...';
+  if (typeof startDialTone === 'function') startDialTone();
+  try {
+    await dbDel('calls/' + t);
+    await dbDel('calls/' + myId);
+    await initM(v);
+    createPC(t);
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await dbSet('calls/' + t + '/offer', { sdp: offer.sdp, type: offer.type, from: myId, name: myName || myId, video: !!v });
+  } catch (e) {
+    if (typeof stopDialTone === 'function') stopDialTone();
+    alert('علت خطا: ' + e.message);
+  }
+};
+
+const _prevAnsCall = ansCall;
+ansCall = async function() {
+  openFullCallUI();
+  await _prevAnsCall();
+};
+
+qCall = function(id, v) {
+  if (window.event) window.event.stopPropagation();
+  document.getElementById('trgId').value = id;
   goCall(v);
 };
-const _oldGo=goCall;
-goCall=async function(v){showCallBox();await _oldGo(v);};
-const _oldAns=ansCall;
-ansCall=async function(){showCallBox();await _oldAns();};
-const _oldEnd=endC;
-endC=async function(s){
-  await _oldEnd(s);
-  const cu=document.getElementById('callUI');
-  if(cu)cu.style.setProperty('display','none','important');
-  lastOfferTs=0;
+
+const _prevEndC = endC;
+endC = async function(s) {
+  await _prevEndC(s);
+  const cu = document.getElementById('callUI');
+  if (cu) cu.style.setProperty('display', 'none', 'important');
+  const inc = document.getElementById('incUI');
+  if (inc) inc.style.display = 'none';
 };
+
 rndC();
  
-
 </script>
 </body>
 </html>

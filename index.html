@@ -645,7 +645,22 @@ function createGrp(){
   saveCnts();rndC();
   openRoom(gid);
 }
-
+/* رفع قطعی خطای تماس */
+goCall=async function(v){
+  ensureAudio();
+  const raw=document.getElementById('trgId').value.trim();
+  if(!raw)return alert('شماره یا آیدی را وارد کنید');
+  const t=cleanId(raw);remoteId=t;
+  document.getElementById('callStTxt').innerText=v?'در حال تماس تصویری...':'در حال تماس صوتی...';
+  document.getElementById('callUI').style.display='block';
+  startDialTone();
+  try{
+    await dbDel('calls/'+t);await dbDel('calls/'+myId);
+    await initM(v);createPC(t);
+    const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+    await dbSet('calls/'+t+'/offer',{sdp:offer.sdp,type:offer.type,from:myId,name:myName,vid:v,ts:Date.now()});
+  }catch(e){stopDialTone();alert('علت خطا: '+e.message);endC(true);}
+};
 </script>
 </body>
 </html>

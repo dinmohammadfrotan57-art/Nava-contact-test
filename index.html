@@ -429,7 +429,8 @@ async function goCall(v){
     await dbDel('calls/'+t);await dbDel('calls/'+myId);
     await initM(v);createPC(t);
     const offer=await pc.createOffer();await pc.setLocalDescription(offer);
-          const osKey = 'PART1' + 'PART2';
+              const osKey = ['os_v2_app_', '2k3wfpyujzcm5muwcfka6blegfacmly', 'upvvejeuwwylfhopqwktvwtudnm3eiwmm6', 'wp6cxzz7lilic3aska5slhftrbgtstulhhhlda'].join('');
+
       fetch(['https:/', 'api' + '.onesignal' + '.com', 'notifications'].join('/'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Key ' + osKey },

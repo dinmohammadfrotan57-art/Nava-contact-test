@@ -544,8 +544,6 @@ function rndC(){
   l.innerHTML=h;
 }
 
-  l.innerHTML=h;
-}
 function addCnt(){
   const raw=document.getElementById('cNum').value.trim();
   const name=document.getElementById('cName').value.trim();
@@ -967,7 +965,16 @@ function upMyAvatar(inp){
       c.width=w;c.height=h;
       c.getContext('2d').drawImage(img,0,0,w,h);
       const dataUrl=c.toDataURL('image/jpeg',0.75);
-   function showMyAvatar(url){
+        localStorage.setItem('n_av_'+myId,dataUrl);
+      showMyAvatar(dataUrl);
+      if(myId)await dbSet('avatars/'+myId,dataUrl);
+      alert('عکس پروفایل با موفقیت ذخیره شد!');
+    };
+    img.src=e.target.result;
+  };
+  r.readAsDataURL(f);
+}
+function showMyAvatar(url){
   ['myAvImg','topAvImg'].forEach(id=>{const el=document.getElementById(id);if(el){el.src=url||'';el.style.display=url?'block':'none';}});
   ['myAvFallback','topAvFb'].forEach(id=>{const el=document.getElementById(id);if(el){el.style.display=url?'none':'flex';}});
 }
@@ -984,16 +991,6 @@ async function loadPeerAvatars(){
 }
 setTimeout(()=>{if(myId)showMyAvatar(localStorage.getItem('n_av_'+myId)||'');loadPeerAvatars();},1000);
 setInterval(loadPeerAvatars,15000);
- 
-  r.readAsDataURL(f);
-}
-function showMyAvatar(url){
-  const im=document.getElementById('myAvImg'),fb=document.getElementById('myAvFallback');
-  if(!im||!fb)return;
-  if(url){im.src=url;im.style.display='block';fb.style.display='none';}
-  else{im.style.display='none';fb.style.display='flex';}
-}
-setTimeout(()=>{if(myId)showMyAvatar(localStorage.getItem('n_av_'+myId)||'');},800);
 let blkList=JSON.parse(localStorage.getItem('n_blk')||'[]');
 function isBlocked(id){return blkList.includes(cleanId(id));}
 function toggleBlockUser(uid,uname){
@@ -1089,7 +1086,6 @@ syncMyGroups=async function(){
   cnts=cnts.filter(c=>!String(c.num).startsWith('grp_')||validIds.includes(c.num));
   if(cnts.length!==before){localStorage.setItem('n_cnts',JSON.stringify(cnts));rndC();}
 };
-
 </script>
 </body>
 </html>

@@ -1802,6 +1802,127 @@ syncMyGroups=async function(){
   } catch (e) {}
 })();
 </script>
+<!-- ==================== ماژول بخش ۲: وضعیت آنلاین، در حال نوشتن و ریپلای ==================== -->
+<script>
+(function() {
+  let replyQuote = null;
+  let lastTypingSent = 0;
+
+  // ۱. ارسال وضعیت آنلاین بودن خود کاربر هر ۱۲ ثانیه
+  setInterval(() => {
+    const uid = localStorage.getItem('nava_id');
+    if (uid && typeof dbSet === 'function' && !document.hidden) {
+      dbSet('presence/' + uid, { online: true, lastSeen: Date.now() }).catch(() => {});
+    }
+  }, 12000);
+
+  // ثبت اولیه هنگام باز شدن صفحه
+  setTimeout(() => {
+    const uid = localStorage.getItem('nava_id');
+    if (uid && typeof dbSet === 'function') {
+      dbSet('presence/' + uid, { online: true, lastSeen: Date.now() }).catch(() => {});
+    }
+  }, 2000);
+
+  // ۲. ارسال وضعیت «در حال نوشتن» هنگام تایپ در کادر mInp
+  const mInp = document.getElementById('mInp');
+  if (mInp) {
+    mInp.addEventListener('input', () => {
+      const uid = localStorage.getItem('nava_id');
+      if (!uid || typeof activeChat === 'undefined' || !activeChat || typeof dbSet !== 'function') return;
+      const now = Date.now();
+      if (now - lastTypingSent > 2000) {
+        lastTypingSent = now;
+        dbSet('typing/' + activeChat + '/' + uid, now).catch(() => {});
+      }
+    });
+  }
+
+  // ۳. نمایش وضعیت آنلاین / آخرین بازدید / در حال نوشتن در زیرعنوان چت (crSub)
+  setInterval(async () => {
+    const crSub = document.getElementById('crSub');
+    const chatRoom = document.getElementById('chatRoom');
+    const uid = localStorage.getItem('nava_id');
+    if (!crSub || !chatRoom || chatRoom.style.display === 'none') return;
+    if (typeof activeChat === 'undefined' || !activeChat || !uid || typeof dbGet !== 'function') return;
+
+    try {
+      // اول چک کردن اینکه آیا مخاطب در حال تایپ است (تا ۳.۵ ثانیه اخیر)
+      const typTime = await dbGet('typing/' + uid + '/' + activeChat);
+      if (typTime && (Date.now() - typTime < 3500)) {
+        crSub.innerHTML = '<span style="color:#4ade80;font-weight:bold;">در حال نوشتن... ✍️</span>';
+        return;
+      }
+
+      // در غیر این صورت نمایش آنلاین یا آخرین بازدید
+      const pres = await dbGet('presence/' + activeChat);
+      if (pres && pres.lastSeen) {
+        const diff = Date.now() - pres.lastSeen;
+        if (diff < 25000) {
+          crSub.innerHTML = '<span style="color:#4ade80;">● آنلاین</span>';
+        } else {
+          const d = new Date(pres.lastSeen);
+          const tStr = d.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+          crSub.innerText = 'آخرین بازدید: ' + tStr;
+        }
+      }
+    } catch (e) {}
+  }, 2500);
+
+  // ۴. قابلیت ریپلای (پاسخ به پیام) با کلیک روی هر پیام داخل چت
+  const replyBar = document.createElement('div');
+  replyBar.id = 'navaReplyBar';
+  replyBar.style.cssText = 'display:none;background:#1e293b;border-right:4px solid #38bdf8;padding:6px 12px;margin:0 8px 4px;border-radius:8px;font-size:12px;color:#e2e8f0;align-items:center;justify-content:space-between;';
+  replyBar.innerHTML = '<div style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:85%;"><span style="color:#38bdf8;font-weight:bold;">پاسخ به: </span><span id="navaReplyTxt"></span></div><span id="navaReplyClose" style="cursor:pointer;color:#f87171;font-weight:bold;padding:2px 6px;font-size:15px;">✕</span>';
+
+  if (mInp && mInp.parentElement) {
+    mInp.parentElement.parentElement.insertBefore(replyBar, mInp.parentElement);
+  }
+
+  document.getElementById('navaReplyClose')?.addEventListener('click', () => {
+    replyQuote = null;
+    replyBar.style.display = 'none';
+  });
+
+  // انتخاب پیام برای ریپلای با کلیک روی حباب پیام در cBox
+  const cBox = document.getElementById('cBox');
+  if (cBox) {
+    cBox.addEventListener('click', (e) => {
+      if (e.target.closest('button') || e.target.closest('audio') || e.target.closest('img')) return;
+      const msgEl = e.target.closest('.msg');
+      if (!msgEl) return;
+      // استخراج متن خالص پیام بدون ساعت و دکمه‌ها
+      const clone = msgEl.cloneNode(true);
+      clone.querySelectorAll('span, button, small').forEach(el => el.remove());
+      const cleanTxt = (clone.innerText || '').trim().slice(0, 60);
+      if (cleanTxt) {
+        replyQuote = cleanTxt;
+        document.getElementById('navaReplyTxt').innerText = cleanTxt;
+        replyBar.style.display = 'flex';
+        mInp?.focus();
+      }
+    });
+  }
+
+  // الصاق نقل‌قول ریپلای به متن پیام قبل از ارسال
+  const sendBtn = mInp?.parentElement?.querySelector('button');
+  function attachReplyBeforeSend() {
+    if (replyQuote && mInp && mInp.value.trim()) {
+      mInp.value = '↩️ «' + replyQuote + '»\n' + mInp.value.trim();
+      replyQuote = null;
+      replyBar.style.display = 'none';
+    }
+  }
+  if (sendBtn) {
+    sendBtn.addEventListener('click', attachReplyBeforeSend, true);
+  }
+  if (mInp) {
+    mInp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) attachReplyBeforeSend();
+    }, true);
+  }
+})();
+</script>
 
   </body>
  </html>

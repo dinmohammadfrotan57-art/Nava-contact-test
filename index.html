@@ -527,7 +527,7 @@ const _oldEndC=endC;
 endC=async function(s){if(isMinCall){isMinCall=false;const u=document.getElementById('callUI');if(u)u.removeAttribute('style');}await _oldEndC(s);};
  let peerAvatars={};
 function rndC(){
-    const l=document.getElementById('cntList');
+  const l=document.getElementById('chatList');
   if(!l)return;
   if(!cnts.length){l.innerHTML='<div style="text-align:center;color:#94a3b8;font-size:13px;padding:24px">هنوز مخاطبی ندارید؛ دکمه «+ افزودن دوست» را بزنید</div>';return;}
   let h='';

@@ -1508,6 +1508,74 @@ syncMyGroups=async function(){
 
   setInterval(injectChatMediaTools, 800);
 })();
+/* === رفع مشکل قطع شدن پخش ویس و بریده شدن انتهای ضبط صدا === */
+(function fixVoicePlaybackAndRecording() {
+  // ۱. جلوگیری از رفرش شدن صفحه چت هنگام پخش صدا یا ویدیو (رفع چشمک زدن و قطع پخش)
+  const _origLoadChatFix = typeof loadChat === 'function' ? loadChat : null;
+  if (_origLoadChatFix) {
+    loadChat = async function(silent) {
+      if (silent) {
+        const playingMedia = Array.from(document.querySelectorAll('#cBox audio, #cBox video')).some(m => !m.paused && !m.ended);
+        if (playingMedia) return; // تا پایان پخش ویس یا ویدیو، چت را بازسازی نکن
+      }
+      await _origLoadChatFix(silent);
+    };
+  }
+
+  // ۲. بهبود ضبط صدا برای جلوگیری از بریده شدن انتهای ویس در موبایل
+  setInterval(() => {
+    const bar = document.getElementById('navaMediaBar');
+    if (!bar || bar.dataset.voiceFixed) return;
+    const btns = bar.querySelectorAll('button');
+    const btnVoice = btns[1];
+    if (!btnVoice) return;
+    bar.dataset.voiceFixed = '1';
+
+    let rec = null, chunks = [], recording = false, activeStream = null;
+    btnVoice.onclick = async () => {
+      if (!recording) {
+        try {
+          activeStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+          chunks = [];
+          const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' :
+                       (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
+          rec = mime ? new MediaRecorder(activeStream, { mimeType: mime }) : new MediaRecorder(activeStream);
+          rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+          rec.onstop = () => {
+            if (activeStream) activeStream.getTracks().forEach(t => t.stop());
+            const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
+            if (blob.size < 500) return alert('صدایی ضبط نشد، دوباره تلاش کنید.');
+            const reader = new FileReader();
+            reader.onload = async e => {
+              await dbPush('chats/' + roomKey(myId, activeChat), {
+                from: cleanId(myId),
+                txt: '[NAVA_AUD]' + e.target.result,
+                t: Date.now(),
+                seen: false
+              });
+              if (typeof loadChat === 'function') loadChat();
+            };
+            reader.readAsDataURL(blob);
+          };
+          rec.start(250); // ضبط پیوسته هر ۲۵۰ میلی‌ثانیه
+          recording = true;
+          btnVoice.style.background = '#e53935';
+          btnVoice.innerHTML = '⏹️';
+        } catch (err) {
+          alert('دسترسی به میکروفون مجاز نیست.');
+        }
+      } else {
+        btnVoice.style.background = '#202c33';
+        btnVoice.innerHTML = '🎙️';
+        recording = false;
+        // ۴۵۰ میلی‌ثانیه صبر قبل از توقف تا کلمه آخر کامل ضبط شود
+        setTimeout(() => {
+          if (rec && rec.state !== 'inactive') rec.stop();
+        }, 450);
+      }
+    };
+  }, 800);
+})();
 
 </script>
 </body>

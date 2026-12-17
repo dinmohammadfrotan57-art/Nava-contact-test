@@ -1629,5 +1629,138 @@ syncMyGroups=async function(){
 })();
 
 </script>
+ <!-- ==================== ماژول تقویت صدا، بوق انتظار و اتصال پس‌زمینه ==================== -->
+<script>
+(function() {
+  let audioCtx = null;
+  let ringtoneTimer = null;
+  let ringbackTimer = null;
+  let vibTimer = null;
+  let wakeLock = null;
+
+  // ۱. آماده‌سازی موتور صوتی قدرتمند با اولین لمس کاربر
+  function initAudioEngine() {
+    if (!audioCtx) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    keepAppAwakeInBackground();
+  }
+  document.addEventListener('touchstart', initAudioEngine, { passive: true });
+  document.addEventListener('click', initAudioEngine, { passive: true });
+
+  // ۲. جلوگیری از خوابیدن برنامه و قطع شدن تماس در پس‌زمینه
+  async function keepAppAwakeInBackground() {
+    try {
+      if ('wakeLock' in navigator && !wakeLock) {
+        wakeLock = await navigator.wakeLock.request('screen');
+      }
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      initAudioEngine();
+    }
+  });
+
+  // ۳. پخش صدای زنگ خور بلند، شفاف و ملودیک (بدون نیاز به فایل خارجی)
+  function playLoudRingtoneCycle() {
+    initAudioEngine();
+    if (!audioCtx) return;
+
+    const now = audioCtx.currentTime;
+    // نت‌های زنگ شبیه گوشی‌های مدرن (فرکانس‌های بالا و واضح برای اسپیکر موبایل)
+    const notes = [
+      { freq: 880, start: 0.0, dur: 0.18 },   // A5
+      { freq: 1108.73, start: 0.20, dur: 0.18 }, // C#6
+      { freq: 1318.51, start: 0.40, dur: 0.25 }, // E6
+      { freq: 1108.73, start: 0.70, dur: 0.18 }, // C#6
+      { freq: 1318.51, start: 0.90, dur: 0.35 }  // E6
+    ];
+
+    notes.forEach(n => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle'; // صدای پرحجم و واضح روی اسپیکر گوشی
+      osc.frequency.setValueAtTime(n.freq, now + n.start);
+
+      gain.gain.setValueAtTime(0.01, now + n.start);
+      gain.gain.exponentialRampToValueAtTime(0.95, now + n.start + 0.03); // حداکثر بلندی صدا
+      gain.gain.exponentialRampToValueAtTime(0.01, now + n.start + n.dur);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now + n.start);
+      osc.stop(now + n.start + n.dur + 0.02);
+    });
+  }
+
+  // ۴. پخش صدای بوق انتظار بلند و استاندارد هنگام زنگ زدن به مخاطب
+  function playLoudRingbackCycle() {
+    initAudioEngine();
+    if (!audioCtx) return;
+
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(425, now); // فرکانس استاندارد بوق تماس
+
+    gain.gain.setValueAtTime(0.01, now);
+    gain.gain.linearRampToValueAtTime(0.85, now + 0.05); // صدای بوق قوی و واضح
+    gain.gain.setValueAtTime(0.85, now + 0.95);
+    gain.gain.linearRampToValueAtTime(0.01, now + 1.05);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start(now);
+    osc.stop(now + 1.1);
+  }
+
+  // توابع عمومی برای شروع و توقف زنگ و بوق (قابل فراخوانی از همه‌جا)
+  window.NavaAudio = {
+    startIncoming: function() {
+      this.stopAll();
+      playLoudRingtoneCycle();
+      ringtoneTimer = setInterval(playLoudRingtoneCycle, 2200);
+      if ('vibrate' in navigator) {
+        navigator.vibrate([700, 400, 700]);
+        vibTimer = setInterval(() => navigator.vibrate([700, 400, 700]), 2200);
+      }
+      // نمایش نوتیفیکیشن سیستمی اگر برنامه در پس‌زمینه است
+      if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+        new Notification('تماس ورودی در نوا 📞', {
+          body: 'یک تماس جدید دارید، برای پاسخ کلیک کنید',
+          tag: 'nava-incoming-call',
+          requireInteraction: true
+        });
+      }
+    },
+    startOutgoing: function() {
+      this.stopAll();
+      playLoudRingbackCycle();
+      ringbackTimer = setInterval(playLoudRingbackCycle, 3500);
+    },
+    stopAll: function() {
+      if (ringtoneTimer) { clearInterval(ringtoneTimer); ringtoneTimer = null; }
+      if (ringbackTimer) { clearInterval(ringbackTimer); ringbackTimer = null; }
+      if (vibTimer) { clearInterval(vibTimer); vibTimer = null; }
+      if ('vibrate' in navigator) { navigator.vibrate(0); }
+    }
+  };
+
+  // درخواست مجوز نوتیفیکیشن برای اطلاع‌رسانی تماس در پس‌زمینه
+  if ('Notification' in window && Notification.permission === 'default') {
+    document.addEventListener('click', () => Notification.requestPermission(), { once: true });
+  }
+})();
+</script>
+ 
 </body>
 </html>

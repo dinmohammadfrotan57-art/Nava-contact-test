@@ -783,8 +783,6 @@ roomKey=function(a,b){
   if(String(b).startsWith('grp_'))return b;
   return _origRoomKey(a,b);
 };
-async function startGrpCall(gid,title,vid){
-  try{
   function fixGrpLayout(){
   const g=document.getElementById('grpGrid');
   if(!g)return;

@@ -6,52 +6,61 @@
 <title>نوا (Nava)</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b141a">
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,sans-serif}
-body{background:#0b141a;color:#e9edef;min-height:100vh;padding-bottom:70px;overflow-x:hidden}
-.hdr{background:#1f2c34;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
-.brand{font-weight:bold;font-size:18px;color:#00a884}
-.st{display:inline-flex;align-items:center;gap:5px;background:rgba(0,168,132,.15);color:#00a884;padding:4px 10px;border-radius:20px;font-size:11px}
+ <style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,system-ui,sans-serif}
+body{background:#0b141a;color:#e9edef;min-height:100vh;padding-bottom:74px;overflow-x:hidden}
+.hdr{background:#1f2c34;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.brand{font-weight:bold;font-size:19px;color:#00a884;display:flex;align-items:center;gap:8px}
+.st{display:inline-flex;align-items:center;gap:5px;background:rgba(0,168,132,.14);color:#00a884;padding:4px 10px;border-radius:20px;font-size:11px}
 .dot{width:7px;height:7px;border-radius:50%;background:#00a884}
-.st-bar{display:flex;gap:12px;overflow-x:auto;padding:10px 14px;background:#111b21;border-bottom:1px solid #202c33}
+.st-bar{display:flex;gap:14px;overflow-x:auto;padding:12px 16px;background:#111b21;border-bottom:1px solid #202c33}
 .st-bar::-webkit-scrollbar{display:none}
-.st-cir{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;flex:0 0 auto}
-.st-ring{width:56px;height:56px;border-radius:50%;padding:2px;background:#00a884;display:flex;align-items:center;justify-content:center}
+.st-cir{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;flex:0 0 auto}
+.st-ring{width:58px;height:58px;border-radius:50%;padding:2.5px;background:#00a884;display:flex;align-items:center;justify-content:center}
 .st-ring.add{background:none;border:2px dashed #00a884}
-.st-img,.st-av{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#202c33;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#00a884}
-.st-lbl{font-size:11px;color:#8696a0;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.box{margin:10px 12px;padding:14px;border-radius:14px;background:#111b21;border:1px solid #202c33}
+.st-img,.st-av{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#202c33;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#00a884;font-size:18px}
+.st-lbl{font-size:11.5px;color:#8696a0;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.box{margin:10px 12px;padding:14px;border-radius:16px;background:#111b21;border:1px solid #202c33}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-input{width:100%;background:#202c33;border:1px solid #2a3942;color:#e9edef;padding:11px;border-radius:10px;font-size:14px;outline:none}
-button{border:none;border-radius:10px;padding:10px 13px;color:#fff;font-weight:bold;font-size:13px;cursor:pointer}
+input{width:100%;background:#202c33;border:1px solid #2a3942;color:#e9edef;padding:12px;border-radius:12px;font-size:14px;outline:none}
+button{border:none;border-radius:12px;padding:10px 14px;color:#fff;font-weight:bold;font-size:13px;cursor:pointer;transition:.15s}
+button:active{transform:scale(.96)}
 .btn-g{background:#202c33;color:#e9edef}.btn-b{background:#0284c7}.btn-gr{background:#00a884;color:#0b141a}.btn-r{background:#ef4444}
 .btns{display:flex;gap:8px;margin-top:10px}
 .ad-ban{margin:10px 12px;padding:10px 14px;border-radius:12px;background:#182229;border:1px solid #2a3942;display:flex;justify-content:space-between;align-items:center}
-.dial{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;direction:ltr}
-.dial button{background:#202c33;font-size:18px;padding:13px}
-.cnt-item{display:flex;justify-content:space-between;align-items:center;padding:11px 4px;border-bottom:1px solid #202c33;cursor:pointer}
-.cnt-av{width:42px;height:42px;border-radius:50%;background:#00a884;color:#0b141a;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:16px}
+.dial{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px auto;max-width:290px;direction:ltr}
+.dial button{background:#1f2c34;font-size:21px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+.cnt-item{display:flex;justify-content:space-between;align-items:center;padding:12px 6px;border-bottom:1px solid #202c33;cursor:pointer}
+.cnt-item:last-child{border-bottom:none}
+.cnt-av{width:46px;height:46px;border-radius:50%;background:#00a884;color:#0b141a;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:18px;flex:none}
 .tab-p{display:none}.tab-p.act{display:block}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#1f2c34;display:flex;border-top:1px solid #2a3942;z-index:25}
 .nav button{flex:1;background:none;border-radius:0;padding:13px 4px;color:#8696a0;font-size:12px}
-.nav button.act{color:#00a884;border-top:3px solid #00a884}
+.nav button.act{color:#00a884;border-top:3px solid #00a884;background:rgba(0,168,132,.07)}
 .screen{position:fixed;inset:0;background:#0b141a;z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
 #chatRoom{display:none;position:fixed;inset:0;background:#0b141a;z-index:60;flex-direction:column}
-.cr-hdr{background:#1f2c34;padding:10px 12px;display:flex;justify-content:space-between;align-items:center}
-.cr-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-.msg{max-width:78%;padding:8px 12px;border-radius:12px;font-size:13.5px;line-height:1.5;word-break:break-word}
-.me{background:#005c4b;align-self:flex-start}.ot{background:#202c33;align-self:flex-end}
+.cr-hdr{background:#1f2c34;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.cr-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background-image:radial-gradient(#202c33 1px,transparent 1px);background-size:18px 18px}
+.msg{max-width:78%;padding:8px 12px;border-radius:12px;font-size:14px;line-height:1.5;word-break:break-word;box-shadow:0 1px 1px rgba(0,0,0,.35)}
+.me{background:#005c4b;align-self:flex-start;border-top-right-radius:2px}
+.ot{background:#202c33;align-self:flex-end;border-top-left-radius:2px}
 .m-tm{font-size:10px;color:#8696a0;margin-top:3px;text-align:left}
-.cr-inp{background:#1f2c34;padding:8px;display:flex;gap:8px}
-#callUI{display:none;position:fixed;inset:0;background:#000;z-index:80}
+.cr-inp{background:#1f2c34;padding:8px 10px;display:flex;gap:8px;align-items:center}
+.cr-inp input{border-radius:24px;padding:11px 16px}
+.cr-inp button{border-radius:50%;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+#callUI{display:none;position:fixed;inset:0;background:#0b141a;z-index:80}
 #remV{width:100%;height:100%;object-fit:cover}
-#pip{position:fixed;top:20px;left:20px;width:100px;height:145px;border-radius:12px;overflow:hidden;border:2px solid #00a884;z-index:85}
+.wa-call-top{position:fixed;top:0;left:0;right:0;padding:28px 20px 40px;background:linear-gradient(to bottom,rgba(0,0,0,.75),transparent);text-align:center;z-index:84}
+#pip{position:fixed;bottom:115px;left:18px;width:105px;height:150px;border-radius:16px;overflow:hidden;border:2px solid rgba(255,255,255,.25);box-shadow:0 8px 20px rgba(0,0,0,.6);z-index:85;background:#1f2c34}
 #locV{width:100%;height:100%;object-fit:cover}
-.c-bar{position:fixed;bottom:25px;left:0;right:0;display:flex;justify-content:center;gap:12px;z-index:86}
-#incUI{display:none;position:fixed;inset:0;background:rgba(11,20,26,.97);z-index:88;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.c-bar{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(31,44,52,.92);backdrop-filter:blur(10px);padding:12px 22px;border-radius:40px;display:flex;align-items:center;gap:18px;z-index:86;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.c-btn{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;padding:0}
+.c-btn.end{background:#ef4444;width:56px;height:56px;font-size:22px}
+#incUI{display:none;position:fixed;inset:0;background:radial-gradient(circle at top,#1f2c34,#0b141a);z-index:88;flex-direction:column;align-items:center;justify-content:space-between;padding:70px 24px 60px}
+.inc-btn{width:66px;height:66px;border-radius:50%;font-size:26px;display:flex;align-items:center;justify-content:center;padding:0}
 #stView,#stPost{display:none;position:fixed;inset:0;background:rgba(5,10,14,.97);z-index:75;flex-direction:column;align-items:center;justify-content:space-between;padding:20px}
 #stVImg{max-width:100%;max-height:60vh;border-radius:12px}
-</style>
+</style> 
 </head>
 <body>
 <div id="scr-login" class="screen">
@@ -183,22 +192,31 @@ button{border:none;border-radius:10px;padding:10px 13px;color:#fff;font-weight:b
 </div>
 
 <div id="incUI">
-  <div style="width:86px;height:86px;border-radius:50%;background:#00a884;display:flex;align-items:center;justify-content:center;font-size:36px">📞</div>
-  <div id="incTypeTxt" style="font-size:20px;color:#00a884;font-weight:bold">تماس ورودی نوا</div>
-  <div id="incFrom" style="font-size:18px;color:#fff"></div>
-  <div class="btns"><button class="btn-gr" style="padding:13px 26px" onclick="ansCall()">✅ پاسخ</button><button class="btn-r" style="padding:13px 26px" onclick="rejCall()">❌ رد تماس</button></div>
+  <div style="text-align:center">
+    <div style="width:92px;height:92px;border-radius:50%;background:#00a884;color:#0b141a;display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto 16px">👤</div>
+    <div id="incFrom" style="font-size:24px;font-weight:bold;margin-bottom:6px"></div>
+    <div id="incTypeTxt" style="font-size:14px;color:#00a884">تماس صوتی / تصویری نوا</div>
+  </div>
+  <div style="display:flex;gap:64px">
+    <div style="text-align:center"><button class="inc-btn btn-r" onclick="rejCall()">📵</button><div style="font-size:12px;color:#8696a0;margin-top:8px">رد تماس</div></div>
+    <div style="text-align:center"><button class="inc-btn btn-gr" onclick="ansCall()">📞</button><div style="font-size:12px;color:#8696a0;margin-top:8px">پاسخ</div></div>
+  </div>
 </div>
 
 <div id="callUI">
   <video id="remV" autoplay playsinline></video>
-  <div id="callStTxt" style="position:fixed;top:24px;right:20px;background:rgba(17,27,33,.85);padding:6px 12px;border-radius:10px;font-size:12px;color:#00a884;z-index:86">در حال تماس...</div>
+  <div class="wa-call-top">
+    <div style="font-size:12px;color:#8696a0;margin-bottom:4px">🔒 تماس رمزنگاری‌شده نوا</div>
+    <div id="callStTxt" style="font-size:16px;color:#00a884;font-weight:bold">در حال تماس...</div>
+  </div>
   <div id="pip"><video id="locV" autoplay muted playsinline></video></div>
   <div class="c-bar">
-    <button class="btn-g" onclick="tgMute()">🎙️ صدا</button>
-    <button class="btn-g" onclick="swCam()">🔄 دوربین</button>
-    <button class="btn-r" onclick="endC()">پایان</button>
+    <button class="c-btn" onclick="swCam()" title="چرخش دوربین">🔄</button>
+    <button class="c-btn" onclick="tgMute()" title="قطع صدا">🎙️</button>
+    <button class="c-btn end" onclick="endC()" title="پایان تماس">📵</button>
   </div>
 </div>
+
 
 <script>
 const DB='https://nava-7e52d-default-rtdb'+'.firebaseio.com';

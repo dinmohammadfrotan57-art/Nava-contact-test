@@ -1629,118 +1629,132 @@ syncMyGroups=async function(){
 })();
 
 </script>
-<!-- ==================== ماژول خودکار زنگ بلند، بوق قوی و تماس پس‌زمینه ==================== -->
+<!-- ==================== ماژول نهایی زنگ واقعی، بوق استاندارد و اتصال پس‌زمینه کروم ==================== -->
 <script>
 (function() {
   let audioCtx = null;
+  let streamDest = null;
+  let bgAudioPlayer = null;
   let ringtoneTimer = null;
   let ringbackTimer = null;
   let vibTimer = null;
   let isRingingIn = false;
   let isRingingOut = false;
-  let silentKeepAliveAudio = null;
 
-  // ۱. فعال‌سازی موتور صوتی و جلوگیری از خوابیدن مرورگر در پس‌زمینه
-  function unlockAndKeepAwake() {
+  // ۱. راه‌اندازی خروجی صوتی سازگار با پس‌زمینه کروم (MediaStream)
+  function initChromeBackgroundAudio() {
     if (!audioCtx) {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       audioCtx = new AudioContext();
+      streamDest = audioCtx.createMediaStreamDestination();
+
+      // اتصال خروجی به یک تگ Audio واقعی تا کروم در پس‌زمینه آن را نبندد
+      bgAudioPlayer = new Audio();
+      bgAudioPlayer.srcObject = streamDest.stream;
+      bgAudioPlayer.play().catch(() => {});
+
+      // پخش یک موج فوق‌العاده ضعیف و غیرقابل شنیدن برای زنده نگه داشتن اتصال در پس‌زمینه
+      const keepAliveOsc = audioCtx.createOscillator();
+      const keepAliveGain = audioCtx.createGain();
+      keepAliveOsc.frequency.value = 100;
+      keepAliveGain.gain.value = 0.0001; // کاملاً بی‌صدا برای گوش انسان
+      keepAliveOsc.connect(keepAliveGain);
+      keepAliveGain.connect(streamDest);
+      keepAliveOsc.start();
     }
     if (audioCtx.state === 'suspended') {
       audioCtx.resume();
     }
-    // پخش یک فایل صوتی کاملاً بی‌صدا در پس‌زمینه تا گوشی برنامه را نبندد
-    if (!silentKeepAliveAudio) {
-      try {
-        // WAV 1 ثانیه‌ای کاملاً بی‌صدا (Base64)
-        silentKeepAliveAudio = new Audio("data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA");
-        silentKeepAliveAudio.loop = true;
-        silentKeepAliveAudio.volume = 0.01;
-        silentKeepAliveAudio.play().catch(() => {});
-      } catch (e) {}
-    }
-    if ('wakeLock' in navigator) {
-      navigator.wakeLock.request('screen').catch(() => {});
+    if (bgAudioPlayer && bgAudioPlayer.paused) {
+      bgAudioPlayer.play().catch(() => {});
     }
   }
 
-  document.addEventListener('touchstart', unlockAndKeepAwake, { passive: true });
-  document.addEventListener('click', unlockAndKeepAwake, { passive: true });
+  document.addEventListener('touchstart', initChromeBackgroundAudio, { passive: true });
+  document.addEventListener('click', initChromeBackgroundAudio, { passive: true });
 
-  // ۲. قطع کردن هرگونه صدای زنگ/بوق ضعیف قبلی در صفحه
-  function muteOldRingtones() {
-    document.querySelectorAll('audio').forEach(a => {
-      if (a !== silentKeepAliveAudio && !a.closest('.msg')) {
-        a.pause();
-        a.muted = true;
-      }
-    });
+  // اتصال خروجی صدا هم به اسپیکر مستقیم و هم به استریم پس‌زمینه کروم
+  function connectToOutputs(gainNode) {
+    gainNode.connect(audioCtx.destination);
+    if (streamDest) gainNode.connect(streamDest);
   }
 
-  // ۳. تولید زنگ ورودی بسیار بلند و شفاف (ملودی مدرن گوشی)
-  function playLoudIncomingTone() {
-    unlockAndKeepAwake();
+  // ۲. صدای زنگ ورودی واقعی و بم (زنگ تلفن دوگانه - بدون صدای زیر و گنجشکی)
+  function playRealPhoneRing() {
+    initChromeBackgroundAudio();
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
-    const notes = [
-      { f: 987.77, t: 0.00, d: 0.16 }, // B5
-      { f: 1318.51, t: 0.18, d: 0.16 }, // E6
-      { f: 1567.98, t: 0.36, d: 0.24 }, // G6
-      { f: 1318.51, t: 0.65, d: 0.16 }, // E6
-      { f: 1567.98, t: 0.83, d: 0.35 }  // G6
-    ];
-    notes.forEach(n => {
-      const osc = audioCtx.createOscillator();
+
+    // دو زنگ پشت سر هم (ترررینگ - ترررینگ)
+    [0, 0.45].forEach(offset => {
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = 'sawtooth'; // پرقدرت‌ترین موج برای بلندگوی گوشی
-      osc.frequency.setValueAtTime(n.f, now + n.t);
-      gain.gain.setValueAtTime(0.01, now + n.t);
-      gain.gain.linearRampToValueAtTime(1.0, now + n.t + 0.02); // حداکثر صدا
-      gain.gain.exponentialRampToValueAtTime(0.01, now + n.t + n.d);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now + n.t);
-      osc.stop(now + n.t + n.d + 0.02);
+
+      osc1.type = 'sine';
+      osc2.type = 'triangle';
+      osc1.frequency.setValueAtTime(440, now + offset);
+      osc2.frequency.setValueAtTime(480, now + offset);
+
+      // افکت لرزش زنگ تلفن (Modulation)
+      gain.gain.setValueAtTime(0.01, now + offset);
+      gain.gain.linearRampToValueAtTime(0.95, now + offset + 0.04);
+      gain.gain.setValueAtTime(0.95, now + offset + 0.30);
+      gain.gain.linearRampToValueAtTime(0.01, now + offset + 0.35);
+
+      osc1.connect(gain);
+      osc2.connect(gain);
+      connectToOutputs(gain);
+
+      osc1.start(now + offset);
+      osc2.start(now + offset);
+      osc1.stop(now + offset + 0.36);
+      osc2.stop(now + offset + 0.36);
     });
   }
 
-  // ۴. تولید بوق انتظار بسیار بلند هنگام تماس گرفتن
-  function playLoudOutgoingBeep() {
-    unlockAndKeepAwake();
+  // ۳. صدای بوق انتظار استاندارد مخابراتی (هنگام زنگ زدن به طرف مقابل)
+  function playRealRingbackBeep() {
+    initChromeBackgroundAudio();
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
+
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(440, now);
+
+    osc.type = 'sine'; // صدای صاف و بم بدون خش‌خش
+    osc.frequency.setValueAtTime(400, now);
+
     gain.gain.setValueAtTime(0.01, now);
-    gain.gain.linearRampToValueAtTime(1.0, now + 0.04); // حداکثر صدا
-    gain.gain.setValueAtTime(1.0, now + 1.0);
-    gain.gain.linearRampToValueAtTime(0.01, now + 1.1);
+    gain.gain.linearRampToValueAtTime(0.85, now + 0.05);
+    gain.gain.setValueAtTime(0.85, now + 0.95);
+    gain.gain.linearRampToValueAtTime(0.01, now + 1.05);
+
     osc.connect(gain);
-    gain.connect(audioCtx.destination);
+    connectToOutputs(gain);
+
     osc.start(now);
-    osc.stop(now + 1.15);
+    osc.stop(now + 1.1);
   }
 
   function startIncoming() {
     if (isRingingIn) return;
     stopAll();
     isRingingIn = true;
-    muteOldRingtones();
-    playLoudIncomingTone();
-    ringtoneTimer = setInterval(() => {
-      muteOldRingtones();
-      playLoudIncomingTone();
-    }, 2000);
+    playRealPhoneRing();
+    ringtoneTimer = setInterval(playRealPhoneRing, 2200);
+
     if ('vibrate' in navigator) {
       navigator.vibrate([800, 400, 800]);
-      vibTimer = setInterval(() => navigator.vibrate([800, 400, 800]), 2100);
+      vibTimer = setInterval(() => navigator.vibrate([800, 400, 800]), 2200);
     }
-    if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+
+    // نوتیفیکیشن سیستمی روی نوار بالای گوشی در پس‌زمینه
+    if ('Notification' in window && Notification.permission === 'granted') {
       new Notification('تماس ورودی در نوا 📞', {
-        body: 'گوشی در حال زنگ خوردن است...',
-        tag: 'nava-call',
+        body: 'برای پاسخ دادن به تماس کلیک کنید',
+        tag: 'nava-incoming-call',
+        renotify: true,
         requireInteraction: true
       });
     }
@@ -1750,12 +1764,8 @@ syncMyGroups=async function(){
     if (isRingingOut) return;
     stopAll();
     isRingingOut = true;
-    muteOldRingtones();
-    playLoudOutgoingBeep();
-    ringbackTimer = setInterval(() => {
-      muteOldRingtones();
-      playLoudOutgoingBeep();
-    }, 3200);
+    playRealRingbackBeep();
+    ringbackTimer = setInterval(playRealRingbackBeep, 3500);
   }
 
   function stopAll() {
@@ -1767,19 +1777,21 @@ syncMyGroups=async function(){
     if ('vibrate' in navigator) { navigator.vibrate(0); }
   }
 
-  // ۵. پایش خودکار صفحه هر ۴۰۰ میلی‌ثانیه برای تشخیص تماس ورودی یا در حال شماره‌گیری
+  // ۴. تشخیص دقیق تماس ورودی و خروجی از روی دکمه‌ها و پنجره‌های فعال صفحه
   setInterval(() => {
-    const bodyText = document.body.innerText || '';
-    // تشخیص تماس ورودی از روی متن‌های رایج مودال تماس
-    const hasIncoming = /تماس ورودی|در حال زنگ خوردن|پاسخ|Incoming/i.test(bodyText) &&
-                        document.querySelector('[id*="call" i], [class*="call" i]');
-    // تشخیص تماس خروجی (در حال زنگ زدن به مخاطب)
-    const hasOutgoing = /در حال زنگ زدن|در حال تماس|Calling|Ringing/i.test(bodyText) &&
-                        !hasIncoming;
+    // بررسی اینکه آیا دکمه «پاسخ» یا «قبول» تماس روی صفحه دیده می‌شود (فقط تماس ورودی این دکمه را دارد)
+    const buttons = Array.from(document.querySelectorAll('button, div[role="button"]'));
+    const acceptBtn = buttons.find(b => 
+      b.offsetParent !== null && /پاسخ|قبول|Answer|Accept/i.test(b.innerText || '')
+    );
 
-    if (hasIncoming) {
+    // بررسی اینکه آیا پنجره تماس در حال شماره‌گیری باز است (دکمه قطع تماس هست ولی دکمه پاسخ نیست)
+    const visibleText = document.body.innerText || '';
+    const isCallingOut = !acceptBtn && /در حال زنگ زدن|در حال برقراری|Calling|Ringing/i.test(visibleText);
+
+    if (acceptBtn) {
       startIncoming();
-    } else if (hasOutgoing) {
+    } else if (isCallingOut) {
       startOutgoing();
     } else if (isRingingIn || isRingingOut) {
       stopAll();
@@ -1791,6 +1803,7 @@ syncMyGroups=async function(){
   }
 })();
 </script>
+
 
  
 </body>

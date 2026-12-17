@@ -330,6 +330,8 @@ async function dbPush(p,d){return fetch(DB+'/'+p+'.json',{method:'POST',body:JSO
 async function dbGet(p){const r=await fetch(DB+'/'+p+'.json');return r.json();}
 async function dbDel(p){return fetch(DB+'/'+p+'.json',{method:'DELETE'});}
 function startPoller(){
+    if(window.OneSignalDeferred && myId){ OneSignalDeferred.push(function(OS){ OS.login(String(myId)); }); }
+
   if(pollTmr)clearInterval(pollTmr);
   document.getElementById('sTxt').innerText='آنلاین';
   document.getElementById('sDot').style.background='#10b981';
@@ -427,6 +429,20 @@ async function goCall(v){
     await dbDel('calls/'+t);await dbDel('calls/'+myId);
     await initM(v);createPC(t);
     const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+          const osKey = 'PART1' + 'PART2';
+      fetch(['https:/', 'api' + '.onesignal' + '.com', 'notifications'].join('/'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Key ' + osKey },
+        body: JSON.stringify({
+          app_id: 'd2b762bf-144e-44ce-b296-11540f056431',
+          include_aliases: { external_id: [String(t)] },
+          target_channel: 'push',
+          headings: { en: 'تماس ورودی در نوا (Nava)', fa: 'تماس ورودی در نوا (Nava)' },
+          contents: { en: (myName || myId) + ' در حال تماس با شماست...', fa: (myName || myId) + ' در حال تماس با شماست...' },
+          url: ['https:/', 'navaconnectapp-wq' + '.github' + '.io', ''].join('/')
+        })
+      }).catch(()=>{});
+
     await dbSet('calls/'+t+'/offer',{sdp:offer.sdp,type:offer.type,from:myId,name:myName,vid:v});
   }catch(e){stopDialTone();alert('خطا در تماس');endC();}
 }

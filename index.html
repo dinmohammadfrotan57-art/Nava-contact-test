@@ -1777,19 +1777,6 @@ syncMyGroups=async function(){
     const target = (typeof remoteId !== 'undefined' && remoteId)
       ? remoteId
       : (document.getElementById('trgId')?.value || '');
-    if (target) {
-      activeOutgoingTarget = target;
-      callWasAnswered = false;
-      if (outCallTimer) clearTimeout(outCallTimer);
-      outCallTimer = setTimeout(async () => {
-        if (activeOutgoingTarget && !callWasAnswered) {
-          const missed = activeOutgoingTarget;
-          activeOutgoingTarget = null;
-          if (typeof window.endC === 'function') await window.endC(false);
-          await logMissedCall(missed);
-        }
-      }, 25000);
-    }
 
     const playLongBeep = () => {
       unlockNavaAudio();

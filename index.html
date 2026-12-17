@@ -98,6 +98,7 @@ button:active{transform:scale(.96)}
     <div class="row" style="margin-bottom:8px">
       <b style="font-size:15px">گفت‌وگوها و مخاطبین</b>
       <button class="btn-gr" style="font-size:12px;padding:6px 10px" onclick="tab('t-prof',document.querySelectorAll('.nav button')[2])">➕ مخاطب جدید</button>
+           <button class="btn-b" style="font-size:12px;padding:6px 10px" onclick="createGrp()">👥 گروه جدید</button>
     </div>
     <div id="chatList"></div>
   </div>
@@ -143,12 +144,29 @@ button:active{transform:scale(.96)}
     </div>
     <button class="btn-gr" style="width:100%;margin-top:10px" onclick="addCnt()">💾 ذخیره در مخاطبین</button>
   </div>
-  <div class="box">
-    <div class="row">
-      <div><div style="font-size:13px;font-weight:bold;color:#00a884;margin-bottom:4px">💱 نرخ لحظه‌ای ارز</div><div id="rateBox" style="font-size:13px;line-height:1.8">در حال دریافت...</div></div>
-      <button class="btn-g" onclick="updRates()">به‌روزرسانی</button>
+   <div class="box">
+    <div class="row" style="margin-bottom:8px">
+      <div style="font-size:14px;font-weight:bold;color:#00a884">💱 صرافی و نرخ لحظه‌ای ارز به افغانی</div>
+      <button class="btn-g" style="padding:5px 10px;font-size:11px" onclick="updRates(true)">🔄 بروزرسانی</button>
+    </div>
+    <div id="rateBox" style="font-size:13px;line-height:2;background:#182229;padding:10px;border-radius:10px">در حال دریافت نرخ...</div>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid #202c33">
+      <div style="font-size:12px;color:#8696a0;margin-bottom:6px">تبدیل سریع دوطرفه (ارز خارجی ⇄ افغانی):</div>
+      <div style="display:flex;gap:6px;margin-bottom:6px">
+        <input id="convAmt" type="number" placeholder="مبلغ را وارد کنید" oninput="calcConv()" style="flex:1">
+        <select id="convCur" onchange="calcConv()" style="width:110px;background:#202c33;color:#fff;border:1px solid #2a3942;border-radius:10px;padding:8px">
+          <option value="USD">دلار (USD)</option>
+          <option value="EUR">یورو (EUR)</option>
+          <option value="TRY">لیر (TRY)</option>
+          <option value="IRR">تومان (IRT)</option>
+          <option value="SAR">ریال (SAR)</option>
+          <option value="AED">درهم (AED)</option>
+        </select>
+      </div>
+      <div id="convRes" style="font-size:13px;color:#00a884;font-weight:bold;text-align:center;padding:6px">مبلغ را وارد کنید تا هر دو جهت محاسبه شود</div>
     </div>
   </div>
+ 
 </div>
 
 <div class="nav">
@@ -156,19 +174,25 @@ button:active{transform:scale(.96)}
   <button onclick="tab('t-call',this)">📞 شماره‌گیر</button>
   <button onclick="tab('t-prof',this)">👤 پروفایل و صرافی</button>
 </div>
-
 <div id="chatRoom">
   <div class="cr-hdr">
     <div style="display:flex;align-items:center;gap:10px">
       <button class="btn-g" onclick="closeRoom()">→</button>
-      <div><b id="crTitle" style="font-size:15px"></b><div id="crSub" style="font-size:11px;color:#8696a0;direction:ltr;text-align:right"></div></div>
+      <div id="crAv" class="cnt-av" style="width:38px;height:38px;font-size:15px">؟</div>
+      <div>
+        <b id="crTitle" style="font-size:15px"></b>
+        <div id="crSub" style="font-size:11px;color:#8696a0;direction:ltr;text-align:right"></div>
+      </div>
     </div>
-    <div style="display:flex;gap:6px">
-      <button class="btn-b" style="padding:7px 10px" onclick="qCall(activeChat,false)">📞</button>
-      <button class="btn-gr" style="padding:7px 10px" onclick="qCall(activeChat,true)">📹</button>
+    <div style="display:flex;gap:5px">
+      <button class="btn-g" style="padding:7px 9px" onclick="saveChatCnt()" title="ذخیره مخاطب">💾</button>
+      <button id="blkBtn" class="btn-g" style="padding:7px 9px;color:#ef4444" onclick="tgBlock()" title="مسدود / رفع مسدودیت">🚫</button>
+      <button class="btn-b" style="padding:7px 9px" onclick="qCall(activeChat,false)">📞</button>
+      <button class="btn-gr" style="padding:7px 9px" onclick="qCall(activeChat,true)">📹</button>
     </div>
   </div>
   <div class="cr-msgs" id="cBox"></div>
+
   <div class="cr-inp">
     <input id="mInp" placeholder="پیام بنویسید..." onkeydown="if(event.key==='Enter')sndMsg()">
     <button class="btn-gr" style="flex:0 0 68px" onclick="sndMsg()">ارسال</button>
@@ -517,6 +541,111 @@ async function bootApp(){
   startPoller();
 }
 if(myId)bootApp();else document.getElementById('scr-login').style.display='flex';
+ /* مسدود کردن و خارج کردن از محدودیت */
+let blks=[];
+try{blks=JSON.parse(localStorage.getItem('n_blks')||'[]');}catch(e){blks=[];}
+function saveBlks(){localStorage.setItem('n_blks',JSON.stringify(blks));}
+function isBlocked(id){return blks.includes(cleanId(id));}
+
+function tgBlock(){
+  if(!activeChat)return;
+  if(isBlocked(activeChat)){
+    blks=blks.filter(x=>x!==activeChat);
+    alert('✅ کاربر از حالت مسدود خارج شد');
+  }else{
+    if(!confirm('این کاربر مسدود شود؟ دیگر پیام و تماس او را دریافت نمی‌کنید.'))return;
+    blks.push(activeChat);
+    alert('🚫 کاربر مسدود شد');
+  }
+  saveBlks();
+  updBlkBtn();
+}
+function updBlkBtn(){
+  const b=document.getElementById('blkBtn');
+  if(!b||!activeChat)return;
+  if(isBlocked(activeChat)){b.innerText='🔓';b.style.color='#00a884';}
+  else{b.innerText='🚫';b.style.color='#ef4444';}
+}
+
+/* ذخیره یا ویرایش نام مخاطب مستقیماً از داخل چت */
+function saveChatCnt(){
+  if(!activeChat)return;
+  const old=cnts.find(c=>c.num===activeChat);
+  const nm=prompt('نام دلخواه برای ذخیره این مخاطب را وارد کنید:',old?old.name:activeChat);
+  if(!nm||!nm.trim())return;
+  const idx=cnts.findIndex(c=>c.num===activeChat);
+  if(idx>-1)cnts[idx].name=nm.trim();
+  else cnts.unshift({name:nm.trim(),num:activeChat,raw:activeChat});
+  saveCnts();rndC();
+  document.getElementById('crTitle').innerText=nm.trim();
+  document.getElementById('crAv').innerText=nm.trim()[0];
+  alert('✅ مخاطب در دفترچه تلفن ذخیره شد');
+}
+
+/* بروزرسانی نمایش اتاق چت و جلوگیری از پیام افراد مسدود */
+const _origOpenRoom=openRoom;
+openRoom=function(id){
+  _origOpenRoom(id);
+  const f=cnts.find(c=>c.num===activeChat);
+  document.getElementById('crAv').innerText=(f?f.name:id)[0]||'؟';
+  updBlkBtn();
+};
+const _origSndMsg=sndMsg;
+sndMsg=async function(){
+  if(isBlocked(activeChat))return alert('این کاربر در لیست مسدود است. ابتدا از مسدودی خارج کنید.');
+  await _origSndMsg();
+};
+/* صرافی لحظه ای دوطرفه (ارز خارجی به افغانی و برعکس) */
+let afnRates={USD:70,EUR:76,TRY:2.0,IRR:0.001,SAR:18.6,AED:19.0};
+async function updRates(manual){
+  const box=document.getElementById('rateBox');
+  if(manual&&box)box.innerText='در حال دریافت نرخ لحظه‌ای...';
+  try{
+    const r=await fetch('https://open.er-api'+'.com/v6/latest/AFN');
+    const d=await r.json();
+    if(d&&d.rates){
+      afnRates.USD=+(1/(d.rates.USD||0.0142)).toFixed(2);
+      afnRates.EUR=+(1/(d.rates.EUR||0.0131)).toFixed(2);
+      afnRates.TRY=+(1/(d.rates.TRY||0.50)).toFixed(2);
+      afnRates.SAR=+(1/(d.rates.SAR||0.053)).toFixed(2);
+      afnRates.AED=+(1/(d.rates.AED||0.052)).toFixed(2);
+      afnRates.IRR=+((1/(d.rates.IRR||1000))*10).toFixed(4);
+    }
+  }catch(e){}
+  if(box){
+    box.innerHTML=`🇺🇸 ۱ دلار آمریکا = <b>${afnRates.USD}</b> افغانی<br>`+
+      `🇪🇺 ۱ یورو اروپا = <b>${afnRates.EUR}</b> افغانی<br>`+
+      `🇹🇷 ۱ لیر ترکیه = <b>${afnRates.TRY}</b> افغانی<br>`+
+      `🇸🇦 ۱ ریال عربستان = <b>${afnRates.SAR}</b> افغانی<br>`+
+      `🇦🇪 ۱ درهم امارات = <b>${afnRates.AED}</b> افغانی<br>`+
+      `🇮🇷 ۱۰۰۰ تومان ایران = <b>${(afnRates.IRR*1000).toFixed(2)}</b> افغانی`;
+  }
+  calcConv();
+}
+function calcConv(){
+  const amt=parseFloat(document.getElementById('convAmt')?.value);
+  const cur=document.getElementById('convCur')?.value||'USD';
+  const out=document.getElementById('convRes');
+  if(!out)return;
+  if(!amt||amt<=0){out.innerText='مبلغ را وارد کنید تا هر دو جهت محاسبه شود';return;}
+  const r=afnRates[cur]||1;
+  const toAfn=(amt*r).toFixed(2);
+  const fromAfn=(amt/r).toFixed(3);
+  out.innerHTML=`${amt} ${cur} = <b>${toAfn}</b> افغانی<br>${amt} افغانی = <b>${fromAfn}</b> ${cur}`;
+}
+setInterval(()=>updRates(false),60000);
+
+/* ایجاد گروه و تماس گروهی */
+function createGrp(){
+  const gName=prompt('نام گروه جدید را وارد کنید:');
+  if(!gName||!gName.trim())return;
+  const mems=prompt('شماره یا آیدی اعضا را با ویرگول (,) جدا کنید:');
+  const gid='grp_'+Date.now().toString(36);
+  cnts.unshift({name:'👥 '+gName.trim(),num:gid,raw:'گروه: '+(mems||'عمومی'),isGrp:true,members:mems||''});
+  saveCnts();rndC();
+  openRoom(gid);
+}
+
 </script>
 </body>
 </html>

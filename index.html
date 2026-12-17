@@ -657,8 +657,17 @@ function createGrp(){
 })();
 function showCallBox(){
   const cr=document.getElementById('chatRoom');if(cr)cr.style.display='none';
+  const inc=document.getElementById('incUI');if(inc)inc.style.display='none';
+  const all=document.querySelectorAll('#callUI');
+  if(all.length>1)for(let i=0;i<all.length-1;i++)all[i].remove();
   const cu=document.getElementById('callUI');
-  cu.style.cssText='display:block !important;position:fixed !important;inset:0 !important;width:100vw !important;height:100vh !important;background:#0b141a !important;z-index:999999 !important';
+  if(cu){
+    cu.style.cssText='display:block !important;position:fixed !important;inset:0 !important;width:100vw !important;height:100vh !important;background:#0b141a !important;z-index:999999 !important';
+    const rv=document.getElementById('remV');
+    const lv=document.getElementById('locV');
+    if(rv){rv.style.cssText='display:block !important;width:100% !important;height:100% !important;object-fit:cover !important;background:#000';rv.play().catch(()=>{});}
+    if(lv){lv.style.cssText='display:block !important;width:100% !important;height:100% !important;object-fit:cover !important';lv.play().catch(()=>{});}
+  }
 }
 qCall=function(id,v){
   if(window.event)window.event.stopPropagation();

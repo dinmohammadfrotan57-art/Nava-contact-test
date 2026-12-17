@@ -885,7 +885,8 @@ function openAddCallPeer(inGrp){
   let m=document.getElementById('addPeerM');
   if(!m){
     m=document.createElement('div');m.id='addPeerM';
-    m.style.cssText='position:fixed;inset:0;background:rgba(9,15,29,.95);z-index:10000;display:flex;flex-direction:column;padding:16px';
+        m.style.cssText='position:fixed;inset:0;background:rgba(9,15,29,.97);z-index:999999;display:flex;flex-direction:column;padding:16px';
+
     document.body.appendChild(m);
   }
   let h='';

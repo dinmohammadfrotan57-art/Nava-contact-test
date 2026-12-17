@@ -661,6 +661,26 @@ goCall=async function(v){
     await dbSet('calls/'+t+'/offer',{sdp:offer.sdp,type:offer.type,from:myId,name:myName,vid:v,ts:Date.now()});
   }catch(e){stopDialTone();alert('علت خطا: '+e.message);endC(true);}
 };
+ /* آوردن تصویر تماس به روی صفحه (تمام صفحه) */
+const _fixGoCall=goCall;
+goCall=async function(v){
+  const cu=document.getElementById('callUI');
+  cu.style.cssText='display:block;position:fixed;inset:0;width:100%;height:100%;background:#0b141a;z-index:9999';
+  cu.querySelector('.wa-call-top').style.display='block';
+  cu.querySelector('.c-bar').style.display='flex';
+  document.getElementById('pip').style.display='block';
+  await _fixGoCall(v);
+};
+ const _fixAnsCall=ansCall;
+ansCall=async function(){
+  const cu=document.getElementById('callUI');
+  cu.style.cssText='display:block;position:fixed;inset:0;width:100%;height:100%;background:#0b141a;z-index:9999';
+  cu.querySelector('.wa-call-top').style.display='block';
+  cu.querySelector('.c-bar').style.display='flex';
+  document.getElementById('pip').style.display='block';
+  await _fixAnsCall();
+};
+
 </script>
 </body>
 </html>

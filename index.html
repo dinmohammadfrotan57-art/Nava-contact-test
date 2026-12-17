@@ -244,6 +244,8 @@ button:active{transform:scale(0.96)}
   <video id="remV" autoplay playsinline></video>
   <div id="callStTxt" style="position:fixed;top:24px;right:20px;background:rgba(15,23,42,0.8);padding:6px 12px;border-radius:12px;font-size:12px;color:#38bdf8;z-index:86">در حال برقراری تماس...</div>
   <div id="pip"><video id="locV" autoplay muted playsinline></video></div>
+    <button id="minBtn" onclick="tgMinCall()" style="position:fixed;top:14px;left:14px;z-index:20;background:rgba(15,23,42,.85);color:#fff;border:1px solid #334155;border-radius:12px;padding:8px 12px;font-size:13px">💬 برگشت به چت</button>
+
   <div class="c-bar">
     <button class="btn-g" onclick="tgMute()">🎙️ صدا</button>
     <button class="btn-g" onclick="swCam()">🔄 دوربین</button>
@@ -480,6 +482,30 @@ async function endC(silent){
   if(!silent&&target){
     await dbDel('calls/'+target);
     await dbSet('calls/'+target+'/bye',true);
+    let isMinCall=false;
+function tgMinCall(){
+  const u=document.getElementById('callUI'),b=document.getElementById('minBtn');
+  if(!u||!pc)return;
+  isMinCall=!isMinCall;
+  if(isMinCall){
+    u.style.cssText='display:flex!important;position:fixed;top:8px;left:8px;right:8px;height:54px;border-radius:14px;background:#064e3b;border:1px solid #10b981;z-index:9999;flex-direction:row;align-items:center;justify-content:space-between;padding:0 12px;box-shadow:0 4px 15px rgba(0,0,0,.5)';
+    document.getElementById('pip').style.display='none';
+    document.querySelector('.c-bar').style.display='none';
+    document.getElementById('callStTxt').style.cssText='position:static;font-size:13px;color:#fff;font-weight:bold';
+    b.innerText='⛶ باز کردن تماس';b.style.cssText='position:static;background:#10b981;color:#fff;border:none;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:bold';
+    history.pushState({inCall:true},'');
+  }else{
+    u.removeAttribute('style');u.style.display='flex';
+    document.getElementById('pip').removeAttribute('style');
+    document.querySelector('.c-bar').removeAttribute('style');
+    document.getElementById('callStTxt').style.cssText='position:fixed;top:24px;left:0;right:0;text-align:center;z-index:10;color:#fff;text-shadow:0 1px 4px #000';
+    b.innerText='💬 برگشت به چت';b.style.cssText='position:fixed;top:14px;left:14px;z-index:20;background:rgba(15,23,42,.85);color:#fff;border:1px solid #334155;border-radius:12px;padding:8px 12px;font-size:13px';
+  }
+}
+window.addEventListener('popstate',()=>{if(pc&&!isMinCall)tgMinCall();});
+const _oldEndC=endC;
+endC=async function(s){if(isMinCall){isMinCall=false;const u=document.getElementById('callUI');if(u)u.removeAttribute('style');}await _oldEndC(s);};
+
   }
 }
 

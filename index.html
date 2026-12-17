@@ -583,6 +583,29 @@ async function updRates(showMore){
     if(showMore)ex.style.display=ex.style.display==='block'?'none':'block';
   }catch(e){r.innerText='خطا در دریافت نرخ ارز';}
 }
+  function tab(id,el){document.querySelectorAll('.tab-p').forEach(p=>p.classList.remove('act'));document.getElementById(id).classList.add('act');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('act'));if(el)el.classList.add('act');}
+let adLink='https://github.io';
+function openAd(){if(adLink)window.open(adLink,'_blank');}
+async function loadAd(){
+  try{
+    const ad=await dbGet('ads/banner');
+    if(ad&&ad.title){
+      document.getElementById('adTit').innerText=ad.title;
+      document.getElementById('adSub').innerText=ad.sub||'';
+      if(ad.link)adLink=ad.link;
+    }
+  }catch(e){}
+}
+function bootApp(){
+  showScr(null);
+  document.getElementById('myId').innerText=localStorage.getItem('nava_raw')||myId;
+  document.getElementById('myNameTxt').innerText=myName;
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  loadAd();
+  startPoller();
+}
+if(myId){bootApp();}else{showScr('scr-ob1');}
+
 </script>
 </body>
 </html>

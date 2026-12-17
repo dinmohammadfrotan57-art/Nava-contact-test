@@ -597,6 +597,38 @@ async function updRates(showMore){
     '🇸🇦 دلار به ریال عربستان: <b style="color:#38bdf8">'+j.rates.SAR.toFixed(2)+'</b><br>'+
     '🇹🇷 ۱ لیر به افغانی: <b style="color:#34d399">'+(afn/tryR).toFixed(2)+'</b><br>'+
     '🇹🇷 ۱ لیر به تومان: <b style="color:#34d399">'+Math.round(irr/tryR).toLocaleString('fa-IR')+'</b>';
+    let wakeLock = null;
+async function keepAwake() {
+  try {
+    if ('wakeLock' in navigator && !wakeLock) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') keepAwake();
+});
+
+function bootApp() {
+  showScr(null);
+  document.getElementById('myId').innerText = localStorage.getItem('nava_raw') || myId;
+  document.getElementById('myNameTxt').innerText = myName;
+  keepAwake();
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      const sendId = () => {
+        const sw = reg.active || navigator.serviceWorker.controller;
+        if (sw) sw.postMessage({ type: 'SET_ID', id: myId });
+      };
+      sendId();
+      setInterval(sendId, 10000);
+    }).catch(() => {});
+  }
+  loadAd();
+  startPoller();
+}
+
     if(showMore)ex.style.display=ex.style.display==='block'?'none':'block';
   }catch(e){r.innerText='خطا در دریافت نرخ ارز';}
 }

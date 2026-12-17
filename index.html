@@ -973,6 +973,101 @@ function showMyAvatar(url){
   else{im.style.display='none';fb.style.display='flex';}
 }
 setTimeout(()=>{if(myId)showMyAvatar(localStorage.getItem('n_av_'+myId)||'');},800);
+let blkList=JSON.parse(localStorage.getItem('n_blk')||'[]');
+function isBlocked(id){return blkList.includes(cleanId(id));}
+function toggleBlockUser(uid,uname){
+  const cid=cleanId(uid);
+  if(isBlocked(cid)){
+    blkList=blkList.filter(x=>x!==cid);
+    alert(uname+' از لیست بلاک خارج شد.');
+  }else{
+    if(!confirm('آیا مطمئن هستید که می‌خواهید '+uname+' را بلاک کنید؟'))return;
+    blkList.push(cid);
+    alert(uname+' بلاک شد و دیگر نمی‌تواند پیام دهد یا تماس بگیرد.');
+  }
+  localStorage.setItem('n_blk',JSON.stringify(blkList));
+  updChatHeaderTools(cid,uname);
+}
+function updChatHeaderTools(id,title){
+  const hdr=document.querySelector('#chatRoom .cr-hdr');
+  if(!hdr)return;
+  let old=document.getElementById('extraChatBtn');
+  if(old)old.remove();
+  const btn=document.createElement('button');
+  btn.id='extraChatBtn';
+  if(String(id).startsWith('grp_')){
+    btn.className='btn-g';
+    btn.style.cssText='padding:6px 8px;font-size:11px;margin-right:4px';
+    btn.innerText='⚙️ اعضا';
+    btn.onclick=()=>openGrpMembers(id);
+  }else{
+    const blk=isBlocked(id);
+    btn.className=blk?'btn-gr':'btn-r';
+    btn.style.cssText='padding:6px 8px;font-size:11px;margin-right:4px';
+    btn.innerText=blk?'✓ رفع بلاک':'🚫 بلاک';
+    btn.onclick=()=>toggleBlockUser(id,title);
+  }
+  hdr.appendChild(btn);
+}
+const _origOpenRoom2=openRoom;
+openRoom=function(rawNum,name){
+  _origOpenRoom2(rawNum,name);
+  setTimeout(()=>updChatHeaderTools(rawNum,name),50);
+};
+async function openGrpMembers(gid){
+  const g=await dbGet('groups/'+gid);
+  if(!g||!g.members)return alert('اطلاعات گروه یافت نشد.');
+  let m=document.getElementById('grpMemM');
+  if(!m){
+    m=document.createElement('div');m.id='grpMemM';
+    m.style.cssText='position:fixed;inset:0;background:rgba(9,15,29,.96);z-index:999999;display:flex;flex-direction:column;padding:16px';
+    document.body.appendChild(m);
+  }
+  const isAdm=cleanId(g.admin)===cleanId(myId);
+  let h='';
+  g.members.forEach(memId=>{
+    const cObj=cnts.find(c=>cleanId(c.num)===cleanId(memId));
+    const mName=cleanId(memId)===cleanId(myId)?(myName+' (شما)'):(cObj?cObj.name:memId);
+    const kickBtn=(isAdm&&cleanId(memId)!==cleanId(myId))?'<button class="btn-r" style="padding:4px 10px;font-size:12px" onclick="kickGrpMember(\''+gid+'\',\''+memId+'\')">اخراج</button>':(cleanId(memId)===cleanId(g.admin)?'<span style="color:#38bdf8;font-size:11px">مدیر گروه</span>':'');
+    h+='<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:#1e293b;border-radius:10px;margin-bottom:8px"><span style="color:#fff;font-size:14px">👤 '+mName+'</span>'+kickBtn+'</div>';
+  });
+  m.style.display='flex';
+  m.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="color:#38bdf8">👥 اعضای گروه: '+g.title+'</b><button class="btn-r" style="padding:6px 12px" onclick="document.getElementById(\'grpMemM\').style.display=\'none\'">بستن</button></div><div style="flex:1;overflow:auto">'+h+'</div><button class="btn-r" style="width:100%;margin-top:10px" onclick="leaveGrp(\''+gid+'\')">🚪 خروج از گروه</button>';
+}
+async function kickGrpMember(gid,targetUid){
+  if(!confirm('آیا این عضو از گروه اخراج شود؟'))return;
+  const g=await dbGet('groups/'+gid);
+  if(!g||!g.members)return;
+  g.members=g.members.filter(x=>cleanId(x)!==cleanId(targetUid));
+  await dbSet('groups/'+gid,g);
+  await dbDel('user_groups/'+cleanId(targetUid)+'/'+gid);
+  alert('کاربر از گروه اخراج شد.');
+  openGrpMembers(gid);
+}
+async function leaveGrp(gid){
+  if(!confirm('آیا از گروه خارج می‌شوید؟'))return;
+  const g=await dbGet('groups/'+gid);
+  if(g&&g.members){
+    g.members=g.members.filter(x=>cleanId(x)!==cleanId(myId));
+    await dbSet('groups/'+gid,g);
+  }
+  await dbDel('user_groups/'+cleanId(myId)+'/'+gid);
+  cnts=cnts.filter(c=>c.num!==gid);
+  localStorage.setItem('n_cnts',JSON.stringify(cnts));
+  rndC();
+  document.getElementById('grpMemM').style.display='none';
+  closeRoom();
+}
+const _origSyncGrps=syncMyGroups;
+syncMyGroups=async function(){
+  await _origSyncGrps();
+  if(!myId)return;
+  const ug=await dbGet('user_groups/'+myId)||{};
+  const validIds=Object.keys(ug);
+  const before=cnts.length;
+  cnts=cnts.filter(c=>!String(c.num).startsWith('grp_')||validIds.includes(c.num));
+  if(cnts.length!==before){localStorage.setItem('n_cnts',JSON.stringify(cnts));rndC();}
+};
 
 </script>
 </body>

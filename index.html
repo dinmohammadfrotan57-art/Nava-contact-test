@@ -424,14 +424,31 @@ async function ansCall(){
     await dbSet('calls/'+remoteId+'/answer',{type:ans.type,sdp:ans.sdp});
   }catch(e){alert('خطای پاسخ');endC();}
 }
-function rejCall(){stopRing();document.getElementById('incUI').style.display='none';if(remoteId)dbSet('calls/'+remoteId+'/bye',true);incData=null;remoteId=null;}
+async function rejCall(){
+  stopRing();
+  document.getElementById('incUI').style.display='none';
+  const target=remoteId;
+  incData=null;remoteId=null;
+  await dbDel('calls/'+myId);
+  if(target)await dbSet('calls/'+target+'/bye',true);
+}
 function tgMute(){if(!strm)return;mut=!mut;strm.getAudioTracks().forEach(t=>t.enabled=!mut);}
 async function swCam(){if(!strm||!pc)return;fCam=!fCam;await initM(true);const vt=strm.getVideoTracks()[0];const s=pc.getSenders().find(x=>x.track&&x.track.kind==='video');if(s&&vt)s.replaceTrack(vt);}
-function endC(silent){
-  stopRing();stopDialTone();if(!silent&&remoteId)dbSet('calls/'+remoteId+'/bye',true);
-  if(pc){pc.close();pc=null;}if(strm){strm.getTracks().forEach(t=>t.stop());strm=null;}
-  incData=null;remoteId=null;document.getElementById('callUI').style.display='none';document.getElementById('incUI').style.display='none';
+async function endC(silent){
+  stopRing();stopDialTone();
+  const target=remoteId;
+  if(pc){pc.close();pc=null;}
+  if(strm){strm.getTracks().forEach(t=>t.stop());strm=null;}
+  incData=null;remoteId=null;
+  document.getElementById('callUI').style.display='none';
+  document.getElementById('incUI').style.display='none';
+  await dbDel('calls/'+myId);
+  if(!silent&&target){
+    await dbDel('calls/'+target);
+    await dbSet('calls/'+target+'/bye',true);
+  }
 }
+
 let cnts=[];try{cnts=JSON.parse(localStorage.getItem('n_cnts')||'[]');}catch(e){}
 function rndC(){
   const l=document.getElementById('chatList');

@@ -700,6 +700,28 @@ qCall=function(id,v){
 };
 /* اجبار به بازسازی لیست مخاطبین با دکمه تماس تمام صفحه */
 rndC();
+/* ساخت خودکار صفحه تماس تمام صفحه در صورت نبود یا پنهان بودن */
+(function(){
+  if(!document.getElementById('callUI')){
+    const d=document.createElement('div');
+    d.id='callUI';
+    d.innerHTML=`<video id="remV" autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video>
+    <div class="wa-call-top" style="position:fixed;top:0;left:0;right:0;padding:28px 20px;text-align:center;z-index:1000001">
+      <div style="font-size:12px;color:#8696a0">🔒 تماس رمزنگاری‌شده نوا</div>
+      <div id="callStTxt" style="font-size:16px;color:#00a884;font-weight:bold">در حال مکالمه...</div>
+    </div>
+    <div id="pip" style="position:fixed;bottom:115px;left:18px;width:105px;height:150px;border-radius:16px;overflow:hidden;border:2px solid #00a884;z-index:1000002"><video id="locV" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover"></video></div>
+    <div class="c-bar" style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(31,44,52,.95);padding:12px 22px;border-radius:40px;display:flex;gap:18px;z-index:1000003">
+      <button class="c-btn" onclick="minCall()">💬</button>
+      <button class="c-btn" onclick="addPeerCall()">➕</button>
+      <button class="c-btn" onclick="swCam()">🔄</button>
+      <button class="c-btn" onclick="tgMute()">🎙️</button>
+      <button class="c-btn end" onclick="endC()">📵</button>
+    </div>`;
+    document.body.appendChild(d);
+  }
+})();
+
 
 </script>
 </body>

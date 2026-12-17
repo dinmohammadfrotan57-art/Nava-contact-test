@@ -1629,7 +1629,7 @@ syncMyGroups=async function(){
 })();
 
 </script>
-<!-- ==================== ماژول یکپارچه بخش ۱: زنگ آیفون، بوق کشیده و بلند، پس‌زمینه و تماس بی‌پاسخ ==================== -->
+<!-- ==================== ماژول نهایی بخش ۱: زنگ آیفون، بوق بلند و اتصال پس‌زمینه ==================== -->
 <script>
 (function() {
   let navaCtx = null;
@@ -1639,11 +1639,7 @@ syncMyGroups=async function(){
   let dTmr = null;
   let vTmr = null;
   let bgLock = false;
-  let outCallTimer = null;
-  let activeOutgoingTarget = null;
-  let callWasAnswered = false;
 
-  // ۱. موتور صوتی بلند و قفل ضدخواب پس‌زمینه
   function unlockNavaAudio() {
     if (!navaCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -1682,24 +1678,6 @@ syncMyGroups=async function(){
     if (streamDest) gainNode.connect(streamDest);
   }
 
-  // ۲. ثبت پیام تماس بی‌پاسخ در چت
-  async function logMissedCall(targetId) {
-    const uid = localStorage.getItem('nava_id');
-    if (!uid || !targetId || typeof dbPush !== 'function') return;
-    const x = String(uid).replace(/\D/g, '');
-    const y = String(targetId).replace(/\D/g, '');
-    const rk = typeof roomKey === 'function' ? roomKey(uid, targetId) : [x, y].sort().join('_');
-    const timeStr = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
-    await dbPush('chats/' + rk, {
-      from: uid,
-      txt: '📞 تماس بی‌پاسخ (' + timeStr + ')',
-      t: Date.now(),
-      seen: false
-    });
-    if (typeof loadChat === 'function') loadChat(true);
-  }
-
-  // ۳. زنگ ورودی شبیه آیفون (ملودی ماریمبا بسیار بلند و شفاف)
   window.startRing = function() {
     window.stopRing();
     unlockNavaAudio();
@@ -1708,43 +1686,39 @@ syncMyGroups=async function(){
       unlockNavaAudio();
       if (!navaCtx) return;
       const now = navaCtx.currentTime;
-
-      // نت‌های ملودی معروف آیفون (Marimba / Opening)
       const iphoneNotes = [
-        { f: 659.25, t: 0.00, d: 0.14 }, // E5
-        { f: 523.25, t: 0.15, d: 0.14 }, // C5
-        { f: 659.25, t: 0.30, d: 0.14 }, // E5
-        { f: 523.25, t: 0.45, d: 0.14 }, // C5
-        { f: 783.99, t: 0.60, d: 0.16 }, // G5
-        { f: 659.25, t: 0.78, d: 0.14 }, // E5
-        { f: 523.25, t: 0.94, d: 0.14 }, // C5
-        { f: 587.33, t: 1.10, d: 0.14 }, // D5
-        { f: 659.25, t: 1.26, d: 0.28 }, // E5
-        { f: 523.25, t: 1.56, d: 0.32 }  // C5
+        { f: 659.25, t: 0.00, d: 0.14 },
+        { f: 523.25, t: 0.15, d: 0.14 },
+        { f: 659.25, t: 0.30, d: 0.14 },
+        { f: 523.25, t: 0.45, d: 0.14 },
+        { f: 783.99, t: 0.60, d: 0.16 },
+        { f: 659.25, t: 0.78, d: 0.14 },
+        { f: 523.25, t: 0.94, d: 0.14 },
+        { f: 587.33, t: 1.10, d: 0.14 },
+        { f: 659.25, t: 1.26, d: 0.28 },
+        { f: 523.25, t: 1.56, d: 0.32 }
       ];
 
       iphoneNotes.forEach(n => {
         const o1 = navaCtx.createOscillator();
         const o2 = navaCtx.createOscillator();
         const g = navaCtx.createGain();
-
-        o1.type = 'triangle'; // صدای زنگ‌دار و زلال شبیه ماریمبای آیفون
+        o1.type = 'triangle';
         o2.type = 'sine';
         o1.frequency.setValueAtTime(n.f, now + n.t);
-        o2.frequency.setValueAtTime(n.f * 2, now + n.t); // هارمونیک دوم برای بلندی و وضوح روی اسپیکر گوشی
+        o2.frequency.setValueAtTime(n.f * 2, now + n.t);
 
         const g2 = navaCtx.createGain();
         g2.gain.value = 0.25;
         o2.connect(g2);
 
         g.gain.setValueAtTime(0.01, now + n.t);
-        g.gain.linearRampToValueAtTime(1.0, now + n.t + 0.015); // حداکثر بلندی صدا
+        g.gain.linearRampToValueAtTime(1.0, now + n.t + 0.015);
         g.gain.exponentialRampToValueAtTime(0.01, now + n.t + n.d);
 
         o1.connect(g);
         g2.connect(g);
         out(g);
-
         o1.start(now + n.t);
         o2.start(now + n.t);
         o1.stop(now + n.t + n.d + 0.02);
@@ -1769,14 +1743,9 @@ syncMyGroups=async function(){
     if (typeof ringTmr !== 'undefined' && ringTmr) clearInterval(ringTmr);
   };
 
-  // ۴. بوق انتظار دراز (۱.۸ ثانیه کشیده) و بلند هنگام زنگ زدن + تایمر تماس بی‌پاسخ
   window.startDialTone = function() {
     window.stopDialTone();
     unlockNavaAudio();
-
-    const target = (typeof remoteId !== 'undefined' && remoteId)
-      ? remoteId
-      : (document.getElementById('trgId')?.value || '');
 
     const playLongBeep = () => {
       unlockNavaAudio();
@@ -1785,9 +1754,8 @@ syncMyGroups=async function(){
       const o = navaCtx.createOscillator();
       const g = navaCtx.createGain();
       o.type = 'sine';
-      o.frequency.setValueAtTime(425, now); // فرکانس استاندارد بوق تماس
+      o.frequency.setValueAtTime(425, now);
 
-      // بوق دراز و کشیده به مدت ۱.۸ ثانیه با حداکثر صدا
       g.gain.setValueAtTime(0.01, now);
       g.gain.linearRampToValueAtTime(1.0, now + 0.05);
       g.gain.setValueAtTime(1.0, now + 1.75);
@@ -1800,33 +1768,14 @@ syncMyGroups=async function(){
     };
 
     playLongBeep();
-    dTmr = setInterval(playLongBeep, 3800); // ۱.۸ ثانیه بوق دراز + ۲ ثانیه سکوت
+    dTmr = setInterval(playLongBeep, 3800);
   };
 
   window.stopDialTone = function() {
     if (dTmr) { clearInterval(dTmr); dTmr = null; }
     if (typeof dialTmr !== 'undefined' && dialTmr) clearInterval(dialTmr);
-    const callUI = document.getElementById('callUI');
-    if (callUI && callUI.style.display === 'flex' && activeOutgoingTarget) {
-      callWasAnswered = true;
-      if (outCallTimer) { clearTimeout(outCallTimer); outCallTimer = null; }
-    }
   };
 
-  // ۵. شنود قطع تماس برای ثبت تماس بی‌پاسخ
-  const _origEndC = window.endC;
-  window.endC = async function(silent) {
-    if (outCallTimer) { clearTimeout(outCallTimer); outCallTimer = null; }
-    const missed = (!callWasAnswered && activeOutgoingTarget) ? activeOutgoingTarget : null;
-    activeOutgoingTarget = null;
-    callWasAnswered = false;
-    let res;
-    if (typeof _origEndC === 'function') res = await _origEndC.apply(this, arguments);
-    if (missed) await logMissedCall(missed);
-    return res;
-  };
-
-  // ۶. موتور پس‌زمینه ضدخواب
   try {
     const blob = new Blob([`setInterval(() => postMessage('tick'), 1500);`], { type: 'application/javascript' });
     const bgWorker = new Worker(URL.createObjectURL(blob));
@@ -1853,5 +1802,6 @@ syncMyGroups=async function(){
   } catch (e) {}
 })();
 </script>
+
   </body>
  </html>

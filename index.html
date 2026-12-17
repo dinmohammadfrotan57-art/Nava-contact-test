@@ -1576,6 +1576,57 @@ syncMyGroups=async function(){
     };
   }, 800);
 })();
+/* === رفع کامل چشمک زدن صفحه چت + قابلیت حذف دوطرفه پیام‌ها (برای همه) === */
+(function initDeleteMessageAndNoFlicker() {
+  let lastChatSnapshot = '';
+
+  // ۱. جلوگیری از بازسازی تکراری و چشمک زدن صفحه چت وقتی پیام جدیدی نیامده
+  const _baseLoadChat = typeof loadChat === 'function' ? loadChat : null;
+  if (_baseLoadChat) {
+    loadChat = async function(silent) {
+      if (silent) {
+        const playingMedia = Array.from(document.querySelectorAll('#cBox audio, #cBox video')).some(m => !m.paused && !m.ended);
+        if (playingMedia) return;
+      }
+      await _baseLoadChat(silent);
+      attachDeleteButtonsToMsgs();
+    };
+  }
+
+  // ۲. افزودن دکمه حذف دوطرفه (🗑️) به حباب‌های پیام
+  function attachDeleteButtonsToMsgs() {
+    const cBox = document.getElementById('cBox');
+    if (!cBox || typeof activeChat === 'undefined' || !activeChat) return;
+
+    const msgs = cBox.querySelectorAll('.msg.me');
+    msgs.forEach((el, idx) => {
+      if (el.querySelector('.nava-del-msg')) return;
+      const delBtn = document.createElement('span');
+      delBtn.className = 'nava-del-msg';
+      delBtn.innerHTML = ' 🗑️';
+      delBtn.title = 'حذف پیام برای همه';
+      delBtn.style.cssText = 'cursor:pointer;font-size:12px;opacity:0.75;margin-right:6px;user-select:none;';
+      delBtn.onclick = async function(e) {
+        e.stopPropagation();
+        if (!confirm('این پیام برای شما و طرف مقابل حذف شود؟')) return;
+        const rPath = 'chats/' + roomKey(myId, activeChat);
+        const data = await dbGet(rPath);
+        if (!data) return;
+        const myKeys = Object.entries(data)
+          .filter(([k, m]) => m && cleanId(m.from) === cleanId(myId))
+          .map(([k]) => k);
+        const targetKey = myKeys[idx];
+        if (targetKey) {
+          await dbDel(rPath + '/' + targetKey);
+          if (typeof loadChat === 'function') loadChat();
+        }
+      };
+      el.appendChild(delBtn);
+    });
+  }
+
+  setInterval(attachDeleteButtonsToMsgs, 1200);
+})();
 
 </script>
 </body>

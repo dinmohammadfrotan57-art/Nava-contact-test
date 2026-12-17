@@ -1794,6 +1794,90 @@ syncMyGroups=async function(){
   } catch (e) {}
 })();
 </script>
+<!-- ==================== ماژول ثبت خودکار تماس بی‌پاسخ (Missed Call) ==================== -->
+<script>
+(function() {
+  let outCallTimer = null;
+  let currentCallee = null;
+  let callWasAnswered = false;
+
+  // تابع کمکی برای ساخت کلید چت دو نفره (دقیقاً مطابق ساختار نوا)
+  function getNavaRoomKey(a, b) {
+    if (typeof roomKey === 'function') return roomKey(a, b);
+    return [String(a), String(b)].sort().join('_');
+  }
+
+  // ثبت پیام تماس بی‌پاسخ در دیتابیس چت
+  async function logMissedCall(targetId) {
+    const uid = localStorage.getItem('nava_id');
+    if (!uid || !targetId || typeof dbPush !== 'function') return;
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+    await dbPush('chats/' + getNavaRoomKey(uid, targetId), {
+      from: uid,
+      txt: '📞 تماس بی‌پاسخ (' + timeStr + ')',
+      t: Date.now(),
+      seen: false
+    });
+    if (typeof loadChat === 'function') loadChat(true);
+  }
+
+  // ۱. شنود شروع تماس خروجی (goCall)
+  if (typeof window.goCall === 'function') {
+    const _origGoCall = window.goCall;
+    window.goCall = async function(v) {
+      const raw = document.getElementById('trgId')?.value || '';
+      const t = typeof cleanId === 'function' ? cleanId(raw) : raw.trim();
+      if (t) {
+        currentCallee = t;
+        callWasAnswered = false;
+        if (outCallTimer) clearTimeout(outCallTimer);
+
+        // اگر تا ۲۵ ثانیه جواب نداد، قطع خودکار و ثبت تماس بی‌پاسخ
+        outCallTimer = setTimeout(async () => {
+          if (currentCallee && !callWasAnswered) {
+            const missedTarget = currentCallee;
+            currentCallee = null;
+            if (typeof window.endC === 'function') await window.endC(false);
+            await logMissedCall(missedTarget);
+          }
+        }, 25000);
+      }
+      return _origGoCall.apply(this, arguments);
+    };
+  }
+
+  // ۲. شنود وصل شدن تماس (پایان بوق انتظار یعنی تماس جواب داده شده است)
+  if (typeof window.stopDialTone === 'function') {
+    const _origStopDial = window.stopDialTone;
+    window.stopDialTone = function() {
+      // اگر پنجره تماس باز است و بوق قطع شد، یعنی مخاطب جواب داده است
+      const callUI = document.getElementById('callUI');
+      if (callUI && callUI.style.display !== 'none' && currentCallee) {
+        callWasAnswered = true;
+        if (outCallTimer) { clearTimeout(outCallTimer); outCallTimer = null; }
+      }
+      return _origStopDial.apply(this, arguments);
+    };
+  }
+
+  // ۳. شنود قطع تماس (endC) قبل از پاسخ دادن مخاطب
+  if (typeof window.endC === 'function') {
+    const _origEndC = window.endC;
+    window.endC = async function(silent) {
+      if (outCallTimer) { clearTimeout(outCallTimer); outCallTimer = null; }
+      const missedTarget = (!callWasAnswered && currentCallee) ? currentCallee : null;
+      currentCallee = null;
+      callWasAnswered = false;
+      const res = await _origEndC.apply(this, arguments);
+      if (missedTarget) {
+        await logMissedCall(missedTarget);
+      }
+      return res;
+    };
+  }
+})();
+</script>
  
 
  

@@ -877,16 +877,15 @@ async function endGrpCall(){
   if(grpName){await dbDel('gcalls/'+grpName+'/members/'+myId);grpName='';}
   const ui=document.getElementById('grpUI');if(ui)ui.style.display='none';
 }
-function openAddCallPeer(inGrp){
-  if(!inGrp&&(!pc||!target))return;
-  const activeIds=[cleanId(myId),cleanId(target||''),...Object.keys(grpPeers).map(cleanId)];
+ function openAddCallPeer(inGrp){
+  if(!inGrp&&!pc)return;
+  const activeIds=[cleanId(myId),cleanId(target||''),...Object.keys(grpPeers).map(cleanId)].filter(Boolean);
   const avail=cnts.filter(c=>!String(c.num).startsWith('grp_')&&c.num!=='nava_bot'&&!activeIds.includes(cleanId(c.num)));
   if(!avail.length)return alert('مخاطب دیگری برای افزودن به تماس وجود ندارد.');
   let m=document.getElementById('addPeerM');
   if(!m){
     m=document.createElement('div');m.id='addPeerM';
-        m.style.cssText='position:fixed;inset:0;background:rgba(9,15,29,.97);z-index:999999;display:flex;flex-direction:column;padding:16px';
-
+    m.style.cssText='position:fixed;inset:0;background:rgba(9,15,29,.97);z-index:999999;display:flex;flex-direction:column;padding:16px';
     document.body.appendChild(m);
   }
   let h='';
@@ -906,11 +905,13 @@ async function inviteToCurrentCall(newId,newName,inGrp){
   }
   const gid='grp_live_'+Date.now();
   const isVid=locStrm&&locStrm.getVideoTracks().length>0;
-  await dbSet('calls/'+target+'/switch_grp',{gid:gid,title:'تماس گروهی',vid:isVid});
+  const peerT=cleanId(target||document.getElementById('incFrom')?.innerText||'');
+  if(peerT)await dbSet('calls/'+peerT+'/switch_grp',{gid:gid,title:'تماس گروهی',vid:isVid});
   await dbSet('calls/'+newId+'/grp_invite',{gid:gid,from:myName||myId,vid:isVid,t:Date.now()});
   await endC(true);
   startGrpCall(gid,'تماس گروهی',isVid);
 }
+ 
 setInterval(async()=>{
   if(!myId)return;
   if(pc&&target){

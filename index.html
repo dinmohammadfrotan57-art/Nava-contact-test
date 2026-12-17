@@ -680,6 +680,24 @@ ansCall=async function(){
   document.getElementById('pip').style.display='block';
   await _fixAnsCall();
 };
+/* جلوگیری از باز شدن چت روی صفحه تماس و آوردن تصویر به جلو */
+function showFullCall(){
+  const cr=document.getElementById('chatRoom');
+  if(cr)cr.style.display='none';
+  const cu=document.getElementById('callUI');
+  cu.style.setProperty('display','block','important');
+  cu.style.setProperty('position','fixed','important');
+  cu.style.setProperty('inset','0','important');
+  cu.style.setProperty('width','100vw','important');
+  cu.style.setProperty('height','100vh','important');
+  cu.style.setProperty('z-index','999999','important');
+}
+qCall=function(id,v){
+  if(window.event)window.event.stopPropagation();
+  document.getElementById('trgId').value=id;
+  showFullCall();
+  goCall(v);
+};
 
 </script>
 </body>

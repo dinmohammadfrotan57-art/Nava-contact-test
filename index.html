@@ -1298,6 +1298,216 @@ syncMyGroups=async function(){
     if (hasNew && typeof rndC === 'function') rndC();
   }, 2500);
 })();
+/* === افزودن ارسال عکس، ویدیو، ویس و تبدیل گفتار به متن (نسخه غیرمخرب) === */
+(function initRichMediaAndSpeech() {
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let isRecordingVoice = false;
+  let speechRec = null;
+  let isSpeechActive = false;
+
+  // ۱. تبدیل خودکار پیام‌های رسانه (عکس، ویدیو، ویس) به المان‌های گرافیکی در صفحه چت
+  const _origLoadChat = typeof loadChat === 'function' ? loadChat : null;
+  if (_origLoadChat) {
+    loadChat = async function(silent) {
+      await _origLoadChat(silent);
+      const cBox = document.getElementById('cBox');
+      if (!cBox) return;
+      const msgs = cBox.querySelectorAll('.msg');
+      msgs.forEach(el => {
+        const html = el.innerHTML;
+        if (html.includes('[NAVA_IMG]')) {
+          el.innerHTML = html.replace(/\[NAVA_IMG\](data:image\/[^<\s]+)/g, 
+            '<img src="$1" onclick="window.open(this.src)" style="max-width:220px;max-height:260px;border-radius:10px;display:block;margin:4px 0;cursor:pointer;">');
+        }
+        if (html.includes('[NAVA_VID]')) {
+          el.innerHTML = html.replace(/\[NAVA_VID\](data:video\/[^<\s]+)/g, 
+            '<video src="$1" controls playsinline style="max-width:230px;max-height:260px;border-radius:10px;display:block;margin:4px 0;background:#000;"></video>');
+        }
+        if (html.includes('[NAVA_AUD]')) {
+          el.innerHTML = html.replace(/\[NAVA_AUD\](data:audio\/[^<\s]+)/g, 
+            '<audio src="$1" controls style="width:210px;height:36px;display:block;margin:4px 0;"></audio>');
+        }
+      });
+    };
+  }
+
+  // ۲. تابع ارسال مستقیم محتوای رسانه به چت و صندوق ورودی گیرنده
+  async function sendMediaPayload(payloadText, previewLabel) {
+    if (typeof activeChat === 'undefined' || !activeChat || typeof myId === 'undefined' || !myId) {
+      return alert('ابتدا یک مخاطب یا گروه را باز کنید');
+    }
+    await dbPush('chats/' + roomKey(myId, activeChat), {
+      from: cleanId(myId),
+      txt: payloadText,
+      t: Date.now(),
+      seen: false
+    });
+    if (!String(activeChat).startsWith('grp_')) {
+      await dbSet('inbox/' + cleanId(activeChat) + '/' + cleanId(myId), {
+        from: cleanId(myId),
+        name: (typeof myName !== 'undefined' && myName) ? myName : cleanId(myId),
+        txt: previewLabel,
+        t: Date.now()
+      });
+    }
+    if (typeof loadChat === 'function') loadChat();
+  }
+
+  // ۳. فشرده‌سازی عکس قبل از ارسال برای سرعت بالا
+  function compressImageForChat(file) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxDim = 800;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.72));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ۴. ساخت دکمه‌های ضمیمه (عکس/ویدیو)، ویس و تبدیل صدا به متن کنار کادر پیام
+  function injectChatMediaTools() {
+    const inp = document.getElementById('mInp');
+    if (!inp || document.getElementById('navaMediaBar')) return;
+
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/*,video/*';
+    fileInput.style.display = 'none';
+    fileInput.onchange = async function() {
+      const file = this.files[0];
+      if (!file) return;
+      if (file.type.startsWith('image/')) {
+        const compressed = await compressImageForChat(file);
+        await sendMediaPayload('[NAVA_IMG]' + compressed, '📷 تصویر');
+      } else if (file.type.startsWith('video/')) {
+        if (file.size > 4.5 * 1024 * 1024) {
+          alert('حجم ویدیو نباید بیشتر از ۴.۵ مگابایت باشد (ویدیوی کوتاه‌تر انتخاب کنید).');
+        } else {
+          const reader = new FileReader();
+          reader.onload = async e => {
+            await sendMediaPayload('[NAVA_VID]' + e.target.result, '🎥 ویدیو');
+          };
+          reader.readAsDataURL(file);
+        }
+      }
+      this.value = '';
+    };
+    document.body.appendChild(fileInput);
+
+    const bar = document.createElement('div');
+    bar.id = 'navaMediaBar';
+    bar.style.cssText = 'display:flex;align-items:center;gap:5px;margin-left:5px;';
+
+    // دکمه عکس و ویدیو
+    const btnAttach = document.createElement('button');
+    btnAttach.type = 'button';
+    btnAttach.innerHTML = '📎';
+    btnAttach.title = 'ارسال عکس یا ویدیو';
+    btnAttach.style.cssText = 'background:#202c33;border:1px solid #2a3942;color:#e9edef;border-radius:50%;width:36px;height:36px;font-size:16px;cursor:pointer;flex-shrink:0;';
+    btnAttach.onclick = () => fileInput.click();
+
+    // دکمه ضبط ویس
+    const btnVoice = document.createElement('button');
+    btnVoice.type = 'button';
+    btnVoice.innerHTML = '🎙️';
+    btnVoice.title = 'ضبط پیام صوتی (ویس)';
+    btnVoice.style.cssText = 'background:#202c33;border:1px solid #2a3942;color:#e9edef;border-radius:50%;width:36px;height:36px;font-size:16px;cursor:pointer;flex-shrink:0;';
+    btnVoice.onclick = async () => {
+      if (!isRecordingVoice) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+          mediaRecorder.onstop = () => {
+            stream.getTracks().forEach(t => t.stop());
+            const blob = new Blob(audioChunks, { type: 'audio/webm' });
+            const reader = new FileReader();
+            reader.onload = async e => {
+              await sendMediaPayload('[NAVA_AUD]' + e.target.result, '🎤 پیام صوتی');
+            };
+            reader.readAsDataURL(blob);
+          };
+          mediaRecorder.start();
+          isRecordingVoice = true;
+          btnVoice.style.background = '#e53935';
+          btnVoice.innerHTML = '⏹️';
+        } catch (err) {
+          alert('دسترسی به میکروفون برای ضبط صدا مجاز نیست.');
+        }
+      } else {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+        isRecordingVoice = false;
+        btnVoice.style.background = '#202c33';
+        btnVoice.innerHTML = '🎙️';
+      }
+    };
+
+    // دکمه تبدیل گفتار به متن فارسی
+    const btnSpeech = document.createElement('button');
+    btnSpeech.type = 'button';
+    btnSpeech.innerHTML = '🗣️';
+    btnSpeech.title = 'تبدیل صدا به متن فارسی';
+    btnSpeech.style.cssText = 'background:#202c33;border:1px solid #2a3942;color:#e9edef;border-radius:50%;width:36px;height:36px;font-size:15px;cursor:pointer;flex-shrink:0;';
+    btnSpeech.onclick = () => {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        return alert('مرورگر شما از تبدیل گفتار به متن پشتیبانی نمی‌کند (از کروم استفاده کنید).');
+      }
+      if (!isSpeechActive) {
+        speechRec = new SpeechRecognition();
+        speechRec.lang = 'fa-IR';
+        speechRec.continuous = true;
+        speechRec.interimResults = false;
+        speechRec.onresult = (event) => {
+          let transcript = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            if (event.results[i].isFinal) transcript += event.results[i][0].transcript + ' ';
+          }
+          if (transcript.trim()) {
+            inp.value = (inp.value ? inp.value + ' ' : '') + transcript.trim();
+          }
+        };
+        speechRec.onerror = () => {
+          isSpeechActive = false;
+          btnSpeech.style.background = '#202c33';
+        };
+        speechRec.onend = () => {
+          isSpeechActive = false;
+          btnSpeech.style.background = '#202c33';
+        };
+        speechRec.start();
+        isSpeechActive = true;
+        btnSpeech.style.background = '#00a884';
+      } else {
+        if (speechRec) speechRec.stop();
+        isSpeechActive = false;
+        btnSpeech.style.background = '#202c33';
+      }
+    };
+
+    bar.appendChild(btnAttach);
+    bar.appendChild(btnVoice);
+    bar.appendChild(btnSpeech);
+    inp.parentNode.insertBefore(bar, inp);
+  }
+
+  setInterval(injectChatMediaTools, 800);
+})();
 
 </script>
 </body>

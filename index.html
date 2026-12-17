@@ -1867,13 +1867,14 @@ syncMyGroups=async function(){
   } catch (e) {}
 })();
 </script>
-<!-- ==================== ناظر قطعی قطع خودکار ۲۵ ثانیه و ثبت تماس بی‌پاسخ ==================== -->
+<!-- ==================== ناظر قطعی قطع خودکار ۲۵ ثانیه و ثبت تماس بی‌پاسخ (بدون تکرار) ==================== -->
 <script>
 (function() {
   let missedTimer = null;
   let callStartedAt = 0;
   let lastDialedTarget = '';
   let wasConnected = false;
+  let isLoggingMissed = false;
 
   setInterval(async () => {
     const callUI = document.getElementById('callUI');
@@ -1882,17 +1883,16 @@ syncMyGroups=async function(){
 
     // ۱. وقتی پنجره تماس باز است
     if (isCallVisible) {
+      isLoggingMissed = false;
       const currentTarget = (typeof remoteId !== 'undefined' && remoteId)
         ? remoteId
         : (document.getElementById('trgId')?.value || lastDialedTarget);
       if (currentTarget) lastDialedTarget = currentTarget;
 
-      // اگر تماس وصل شد (تایمر مکالمه شروع شد)، شمارش تماس بی‌پاسخ متوقف می‌شود
       if (/متصل|برقرار|00:|Connected/i.test(statusText)) {
         wasConnected = true;
         if (missedTimer) { clearTimeout(missedTimer); missedTimer = null; }
       } else if (!callStartedAt && lastDialedTarget) {
-        // شروع شمارش ۲۵ ثانیه از لحظه زنگ زدن
         callStartedAt = Date.now();
         wasConnected = false;
         missedTimer = setTimeout(async () => {
@@ -1902,8 +1902,9 @@ syncMyGroups=async function(){
         }, 25000);
       }
     } 
-    // ۲. وقتی پنجره تماس بسته شد
-    else if (callStartedAt > 0) {
+    // ۲. وقتی پنجره تماس بسته شد (با قفل جلوگیری از ثبت تکراری)
+    else if (callStartedAt > 0 && !isLoggingMissed) {
+      isLoggingMissed = true;
       const targetToLog = lastDialedTarget;
       const connectedFlag = wasConnected;
       callStartedAt = 0;
@@ -1911,7 +1912,6 @@ syncMyGroups=async function(){
       wasConnected = false;
       if (missedTimer) { clearTimeout(missedTimer); missedTimer = null; }
 
-      // اگر تماس وصل نشده بود، پیام تماس بی‌پاسخ در چت ثبت می‌شود
       if (!connectedFlag && targetToLog) {
         const uid = localStorage.getItem('nava_id');
         if (uid && typeof dbPush === 'function') {
@@ -1923,6 +1923,16 @@ syncMyGroups=async function(){
             from: uid,
             txt: '📞 تماس بی‌پاسخ (' + timeStr + ')',
             t: Date.now(),
+            seen: false
+          });
+          if (typeof loadChat === 'function') loadChat(true);
+        }
+      }
+    }
+  }, 500);
+})();
+</script>
+
             seen: false
           });
           if (typeof loadChat === 'function') loadChat(true);

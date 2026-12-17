@@ -1867,6 +1867,71 @@ syncMyGroups=async function(){
   } catch (e) {}
 })();
 </script>
+<!-- ==================== ناظر قطعی قطع خودکار ۲۵ ثانیه و ثبت تماس بی‌پاسخ ==================== -->
+<script>
+(function() {
+  let missedTimer = null;
+  let callStartedAt = 0;
+  let lastDialedTarget = '';
+  let wasConnected = false;
+
+  setInterval(async () => {
+    const callUI = document.getElementById('callUI');
+    const isCallVisible = callUI && getComputedStyle(callUI).display !== 'none';
+    const statusText = (document.getElementById('cStat')?.innerText || callUI?.innerText || '');
+
+    // ۱. وقتی پنجره تماس باز است
+    if (isCallVisible) {
+      const currentTarget = (typeof remoteId !== 'undefined' && remoteId)
+        ? remoteId
+        : (document.getElementById('trgId')?.value || lastDialedTarget);
+      if (currentTarget) lastDialedTarget = currentTarget;
+
+      // اگر تماس وصل شد (تایمر مکالمه شروع شد)، شمارش تماس بی‌پاسخ متوقف می‌شود
+      if (/متصل|برقرار|00:|Connected/i.test(statusText)) {
+        wasConnected = true;
+        if (missedTimer) { clearTimeout(missedTimer); missedTimer = null; }
+      } else if (!callStartedAt && lastDialedTarget) {
+        // شروع شمارش ۲۵ ثانیه از لحظه زنگ زدن
+        callStartedAt = Date.now();
+        wasConnected = false;
+        missedTimer = setTimeout(async () => {
+          if (!wasConnected && lastDialedTarget) {
+            if (typeof endC === 'function') await endC(false);
+          }
+        }, 25000);
+      }
+    } 
+    // ۲. وقتی پنجره تماس بسته شد
+    else if (callStartedAt > 0) {
+      const targetToLog = lastDialedTarget;
+      const connectedFlag = wasConnected;
+      callStartedAt = 0;
+      lastDialedTarget = '';
+      wasConnected = false;
+      if (missedTimer) { clearTimeout(missedTimer); missedTimer = null; }
+
+      // اگر تماس وصل نشده بود، پیام تماس بی‌پاسخ در چت ثبت می‌شود
+      if (!connectedFlag && targetToLog) {
+        const uid = localStorage.getItem('nava_id');
+        if (uid && typeof dbPush === 'function') {
+          const x = String(uid).replace(/\D/g, '');
+          const y = String(targetToLog).replace(/\D/g, '');
+          const rk = typeof roomKey === 'function' ? roomKey(uid, targetToLog) : [x, y].sort().join('_');
+          const timeStr = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+          await dbPush('chats/' + rk, {
+            from: uid,
+            txt: '📞 تماس بی‌پاسخ (' + timeStr + ')',
+            t: Date.now(),
+            seen: false
+          });
+          if (typeof loadChat === 'function') loadChat(true);
+        }
+      }
+    }
+  }, 500);
+})();
+</script>
 
 </body>
 </html>

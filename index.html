@@ -330,7 +330,8 @@ async function dbPush(p,d){return fetch(DB+'/'+p+'.json',{method:'POST',body:JSO
 async function dbGet(p){const r=await fetch(DB+'/'+p+'.json');return r.json();}
 async function dbDel(p){return fetch(DB+'/'+p+'.json',{method:'DELETE'});}
 function startPoller(){
-    if(window.OneSignalDeferred && myId){ OneSignalDeferred.push(function(OS){ OS.login(String(myId)); }); }
+  if(window.OneSignalDeferred && myId){ OneSignalDeferred.push(async function(OS){ await OS.Notifications.requestPermission(); await OS.login(String(myId)); }); }
+
 
   if(pollTmr)clearInterval(pollTmr);
   document.getElementById('sTxt').innerText='آنلاین';

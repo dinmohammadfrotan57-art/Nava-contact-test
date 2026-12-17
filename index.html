@@ -1867,52 +1867,42 @@ syncMyGroups=async function(){
   } catch (e) {}
 })();
 </script>
-<!-- ==================== ناظر قطعی قطع خودکار ۲۵ ثانیه و ثبت تماس بی‌پاسخ (بدون تکرار) ==================== -->
+ <!-- ==================== ناظر سبک تماس بی‌پاسخ (بدون سیاه شدن صفحه) ==================== -->
 <script>
 (function() {
   let missedTimer = null;
-  let callStartedAt = 0;
-  let lastDialedTarget = '';
-  let wasConnected = false;
-  let isLoggingMissed = false;
+  let activeTarget = '';
+  let isDone = false;
 
-  setInterval(async () => {
-    const callUI = document.getElementById('callUI');
-    const isCallVisible = callUI && getComputedStyle(callUI).display !== 'none';
-    const statusText = (document.getElementById('cStat')?.innerText || callUI?.innerText || '');
+  const callUI = document.getElementById('callUI');
+  if (!callUI) return;
 
-    // ۱. وقتی پنجره تماس باز است
-    if (isCallVisible) {
-      isLoggingMissed = false;
-      const currentTarget = (typeof remoteId !== 'undefined' && remoteId)
+  // مشاهده تغییر وضعیت پنجره تماس فقط در لحظه باز یا بسته شدن (بدون فشار به مرورگر)
+  const obs = new MutationObserver(async () => {
+    const isVisible = callUI.style.display === 'flex';
+
+    if (isVisible) {
+      isDone = false;
+      activeTarget = (typeof remoteId !== 'undefined' && remoteId)
         ? remoteId
-        : (document.getElementById('trgId')?.value || lastDialedTarget);
-      if (currentTarget) lastDialedTarget = currentTarget;
+        : (document.getElementById('trgId')?.value || activeTarget);
 
-      if (/متصل|برقرار|00:|Connected/i.test(statusText)) {
-        wasConnected = true;
-        if (missedTimer) { clearTimeout(missedTimer); missedTimer = null; }
-      } else if (!callStartedAt && lastDialedTarget) {
-        callStartedAt = Date.now();
-        wasConnected = false;
-        missedTimer = setTimeout(async () => {
-          if (!wasConnected && lastDialedTarget) {
-            if (typeof endC === 'function') await endC(false);
+      if (!missedTimer && activeTarget) {
+        missedTimer = setTimeout(() => {
+          if (callUI.style.display === 'flex' && typeof endC === 'function') {
+            endC(false);
           }
         }, 25000);
       }
-    } 
-    // ۲. وقتی پنجره تماس بسته شد (با قفل جلوگیری از ثبت تکراری)
-    else if (callStartedAt > 0 && !isLoggingMissed) {
-      isLoggingMissed = true;
-      const targetToLog = lastDialedTarget;
-      const connectedFlag = wasConnected;
-      callStartedAt = 0;
-      lastDialedTarget = '';
-      wasConnected = false;
+    } else if (activeTarget && !isDone) {
+      isDone = true;
+      const targetToLog = activeTarget;
+      activeTarget = '';
       if (missedTimer) { clearTimeout(missedTimer); missedTimer = null; }
 
-      if (!connectedFlag && targetToLog) {
+      // بررسی اینکه آیا تماس وصل شده بود یا نه (از روی تایمر مکالمه)
+      const stat = document.getElementById('cStat')?.innerText || '';
+      if (!/00:|متصل|Connected/i.test(stat)) {
         const uid = localStorage.getItem('nava_id');
         if (uid && typeof dbPush === 'function') {
           const x = String(uid).replace(/\D/g, '');
@@ -1929,10 +1919,12 @@ syncMyGroups=async function(){
         }
       }
     }
-  }, 500);
+  });
+
+  obs.observe(callUI, { attributes: true, attributeFilter: ['style'] });
 })();
 </script>
-
+ 
             seen: false
           });
           if (typeof loadChat === 'function') loadChat(true);

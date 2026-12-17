@@ -1629,7 +1629,7 @@ syncMyGroups=async function(){
 })();
 
 </script>
-<!-- ==================== ماژول نهایی و مستقیم صدای بلند، بوق قوی و تماس پس‌زمینه کروم ==================== -->
+ <!-- ==================== ماژول نهایی و مستقیم صدای بلند، بوق قوی و تماس پس‌زمینه کروم ==================== -->
 <script>
 (function() {
   let navaCtx = null;
@@ -1638,8 +1638,9 @@ syncMyGroups=async function(){
   let rTmr = null;
   let dTmr = null;
   let vTmr = null;
+  let bgLock = false;
 
-  // ۱. راه‌اندازی موتور صوتی بلند و استریم پس‌زمینه برای کروم
+  // ۱. راه‌اندازی موتور صوتی بلند و قفل ضدخواب اندروید و کروم
   function unlockNavaAudio() {
     if (!navaCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -1647,16 +1648,26 @@ syncMyGroups=async function(){
       streamDest = navaCtx.createMediaStreamDestination();
       bgAudio = new Audio();
       bgAudio.srcObject = streamDest.stream;
+      bgAudio.loop = true;
       bgAudio.play().catch(() => {});
 
-      // موج بسیار ضعیف برای جلوگیری از خوابیدن کروم در پس‌زمینه
+      // موج بسیار ضعیف برای زنده نگه داشتن تب در پس‌زمینه اندروید
       const osc = navaCtx.createOscillator();
       const g = navaCtx.createGain();
       osc.frequency.value = 100;
-      g.gain.value = 0.0001;
+      g.gain.value = 0.0002;
       osc.connect(g);
       g.connect(streamDest);
       osc.start();
+
+      // معرفی به سیستم‌عامل اندروید تا تب کروم در پس‌زمینه بسته نشود
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: 'نوا (Nava) آماده دریافت تماس',
+          artist: 'اتصال پس‌زمینه فعال است'
+        });
+        navigator.mediaSession.playbackState = 'playing';
+      }
     }
     if (navaCtx.state === 'suspended') navaCtx.resume();
     if (bgAudio && bgAudio.paused) bgAudio.play().catch(() => {});
@@ -1670,7 +1681,7 @@ syncMyGroups=async function(){
     if (streamDest) gainNode.connect(streamDest);
   }
 
-  // ۲. جایگزینی مستقیم زنگ ورودی (بسیار بلند، شفاف و زنگ تلفن واقعی)
+  // ۲. زنگ ورودی بلند، شفاف و زنگ تلفن واقعی
   window.startRing = function() {
     window.stopRing();
     unlockNavaAudio();
@@ -1689,7 +1700,7 @@ syncMyGroups=async function(){
         o2.frequency.setValueAtTime(480, now + offset);
 
         g.gain.setValueAtTime(0.01, now + offset);
-        g.gain.linearRampToValueAtTime(1.0, now + offset + 0.03); // حداکثر بلندی صدا
+        g.gain.linearRampToValueAtTime(1.0, now + offset + 0.03);
         g.gain.setValueAtTime(1.0, now + offset + 0.32);
         g.gain.linearRampToValueAtTime(0.01, now + offset + 0.36);
 
@@ -1713,13 +1724,14 @@ syncMyGroups=async function(){
   };
 
   window.stopRing = function() {
+    bgLock = false;
     if (rTmr) { clearInterval(rTmr); rTmr = null; }
     if (vTmr) { clearInterval(vTmr); vTmr = null; }
     if (navigator.vibrate) navigator.vibrate(0);
     if (typeof ringTmr !== 'undefined' && ringTmr) clearInterval(ringTmr);
   };
 
-  // ۳. جایگزینی مستقیم بوق انتظار (بوق استاندارد، کشیده و بلند هنگام زنگ زدن)
+  // ۳. بوق انتظار استاندارد و بلند هنگام زنگ زدن
   window.startDialTone = function() {
     window.stopDialTone();
     unlockNavaAudio();
@@ -1731,10 +1743,10 @@ syncMyGroups=async function(){
       const o = navaCtx.createOscillator();
       const g = navaCtx.createGain();
       o.type = 'sine';
-      o.frequency.setValueAtTime(425, now); // فرکانس استاندارد بوق تماس
+      o.frequency.setValueAtTime(425, now);
 
       g.gain.setValueAtTime(0.01, now);
-      g.gain.linearRampToValueAtTime(0.95, now + 0.04); // صدای بوق بلند و واضح
+      g.gain.linearRampToValueAtTime(0.95, now + 0.04);
       g.gain.setValueAtTime(0.95, now + 1.0);
       g.gain.linearRampToValueAtTime(0.01, now + 1.1);
 
@@ -1753,36 +1765,36 @@ syncMyGroups=async function(){
     if (typeof dialTmr !== 'undefined' && dialTmr) clearInterval(dialTmr);
   };
 
-  // ۴. موتور پس‌زمینه ضدخواب کروم (Web Worker) برای دریافت تماس در پس‌زمینه
+  // ۴. موتور پس‌زمینه ضدخواب کروم (Web Worker) بدون وابستگی به متغیرهای محلی
   try {
     const workerCode = `setInterval(() => postMessage('tick'), 1500);`;
     const blob = new Blob([workerCode], { type: 'application/javascript' });
     const bgWorker = new Worker(URL.createObjectURL(blob));
 
     bgWorker.onmessage = async function() {
-      // فقط زمانی که صفحه در پس‌زمینه است (hidden) این بخش دیتابیس را چک می‌کند
-      if (document.hidden && typeof myId !== 'undefined' && myId && typeof dbGet === 'function') {
-        try {
-          const box = await dbGet('calls/' + myId);
-          if (box && box.offer && (typeof pc === 'undefined' || !pc) && (typeof incData === 'undefined' || !incData)) {
-            window.incData = box.offer;
-            window.remoteId = box.offer.from;
-            const incFromEl = document.getElementById('incFrom');
-            const incUIEl = document.getElementById('incUI');
-            if (incFromEl) incFromEl.innerText = box.offer.name || box.offer.from;
-            if (incUIEl) incUIEl.style.display = 'flex';
-            window.startRing();
-            if (typeof showNotif === 'function') {
-              showNotif('تماس ورودی از نوا 📞', (box.offer.name || box.offer.from) + ' در حال تماس است...');
-            }
+      const uid = localStorage.getItem('nava_id');
+      if (!document.hidden || !uid || bgLock || typeof dbGet !== 'function') return;
+      try {
+        const box = await dbGet('calls/' + uid);
+        if (box && box.offer) {
+          bgLock = true;
+          incData = box.offer;
+          remoteId = box.offer.from;
+          const incFromEl = document.getElementById('incFrom');
+          const incUIEl = document.getElementById('incUI');
+          if (incFromEl) incFromEl.innerText = box.offer.name || box.offer.from;
+          if (incUIEl) incUIEl.style.display = 'flex';
+          window.startRing();
+          if (typeof showNotif === 'function') {
+            showNotif('تماس ورودی از نوا 📞', (box.offer.name || box.offer.from) + ' در حال تماس است...');
           }
-        } catch (e) {}
-      }
+        }
+      } catch (e) {}
     };
   } catch (e) {}
 })();
 </script>
-
+ 
 
  
 </body>

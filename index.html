@@ -1783,28 +1783,19 @@ syncMyGroups=async function(){
           const incFromEl = document.getElementById('incFrom');
           const incUIEl = document.getElementById('incUI');
           if (incFromEl) incFromEl.innerText = box.offer.name || box.offer.from;
-          if (incUIEl) incUIEl.style.display = 'flex';
-          window.startRing();
-          if (typeof showNotif === 'function') {
-            showNotif('تماس ورودی از نوا 📞', (box.offer.name || box.offer.from) + ' در حال تماس است...');
-          }
-        }
-      } catch (e) {}
-    };
-  } catch (e) {}
-})();
-</script>
-<!-- ==================== ماژول ثبت خودکار تماس بی‌پاسخ (Missed Call) ==================== -->
+        <!-- ==================== ماژول اصلاح‌شده ثبت خودکار تماس بی‌پاسخ (Missed Call) ==================== -->
 <script>
 (function() {
   let outCallTimer = null;
-  let currentCallee = null;
+  let activeOutgoingTarget = null;
   let callWasAnswered = false;
 
-  // تابع کمکی برای ساخت کلید چت دو نفره (دقیقاً مطابق ساختار نوا)
+  // ساخت دقیق کلید چت دو نفره
   function getNavaRoomKey(a, b) {
     if (typeof roomKey === 'function') return roomKey(a, b);
-    return [String(a), String(b)].sort().join('_');
+    const x = String(a).replace(/\D/g, '');
+    const y = String(b).replace(/\D/g, '');
+    return [x, y].sort().join('_');
   }
 
   // ثبت پیام تماس بی‌پاسخ در دیتابیس چت
@@ -1813,7 +1804,8 @@ syncMyGroups=async function(){
     if (!uid || !targetId || typeof dbPush !== 'function') return;
     const now = new Date();
     const timeStr = now.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
-    await dbPush('chats/' + getNavaRoomKey(uid, targetId), {
+    const rk = getNavaRoomKey(uid, targetId);
+    await dbPush('chats/' + rk, {
       from: uid,
       txt: '📞 تماس بی‌پاسخ (' + timeStr + ')',
       t: Date.now(),
@@ -1822,63 +1814,63 @@ syncMyGroups=async function(){
     if (typeof loadChat === 'function') loadChat(true);
   }
 
-  // ۱. شنود شروع تماس خروجی (goCall)
-  if (typeof window.goCall === 'function') {
-    const _origGoCall = window.goCall;
-    window.goCall = async function(v) {
-      const raw = document.getElementById('trgId')?.value || '';
-      const t = typeof cleanId === 'function' ? cleanId(raw) : raw.trim();
-      if (t) {
-        currentCallee = t;
-        callWasAnswered = false;
-        if (outCallTimer) clearTimeout(outCallTimer);
+  // ۱. تشخیص شروع تماس خروجی با شنود startDialTone (که در هر نوع تماس خروجی صدا زده می‌شود)
+  const _prevStartDial = window.startDialTone;
+  window.startDialTone = function() {
+    // شماره مخاطب از remoteId یا trgId گرفته می‌شود
+    const target = (typeof remoteId !== 'undefined' && remoteId)
+      ? remoteId
+      : (document.getElementById('trgId')?.value || '');
 
-        // اگر تا ۲۵ ثانیه جواب نداد، قطع خودکار و ثبت تماس بی‌پاسخ
-        outCallTimer = setTimeout(async () => {
-          if (currentCallee && !callWasAnswered) {
-            const missedTarget = currentCallee;
-            currentCallee = null;
-            if (typeof window.endC === 'function') await window.endC(false);
-            await logMissedCall(missedTarget);
-          }
-        }, 25000);
-      }
-      return _origGoCall.apply(this, arguments);
-    };
-  }
-
-  // ۲. شنود وصل شدن تماس (پایان بوق انتظار یعنی تماس جواب داده شده است)
-  if (typeof window.stopDialTone === 'function') {
-    const _origStopDial = window.stopDialTone;
-    window.stopDialTone = function() {
-      // اگر پنجره تماس باز است و بوق قطع شد، یعنی مخاطب جواب داده است
-      const callUI = document.getElementById('callUI');
-      if (callUI && callUI.style.display !== 'none' && currentCallee) {
-        callWasAnswered = true;
-        if (outCallTimer) { clearTimeout(outCallTimer); outCallTimer = null; }
-      }
-      return _origStopDial.apply(this, arguments);
-    };
-  }
-
-  // ۳. شنود قطع تماس (endC) قبل از پاسخ دادن مخاطب
-  if (typeof window.endC === 'function') {
-    const _origEndC = window.endC;
-    window.endC = async function(silent) {
-      if (outCallTimer) { clearTimeout(outCallTimer); outCallTimer = null; }
-      const missedTarget = (!callWasAnswered && currentCallee) ? currentCallee : null;
-      currentCallee = null;
+    if (target) {
+      activeOutgoingTarget = target;
       callWasAnswered = false;
-      const res = await _origEndC.apply(this, arguments);
-      if (missedTarget) {
-        await logMissedCall(missedTarget);
-      }
-      return res;
-    };
-  }
+      if (outCallTimer) clearTimeout(outCallTimer);
+
+      // تایمر ۲۵ ثانیه برای قطع خودکار و ثبت تماس بی‌پاسخ
+      outCallTimer = setTimeout(async () => {
+        if (activeOutgoingTarget && !callWasAnswered) {
+          const missed = activeOutgoingTarget;
+          activeOutgoingTarget = null;
+          if (typeof window.endC === 'function') await window.endC(false);
+          await logMissedCall(missed);
+        }
+      }, 25000);
+    }
+    if (typeof _prevStartDial === 'function') return _prevStartDial.apply(this, arguments);
+  };
+
+  // ۲. تشخیص وصل شدن تماس (وقتی بوق انتظار قطع می‌شود و پنجره تماس هنوز باز است)
+  const _prevStopDial = window.stopDialTone;
+  window.stopDialTone = function() {
+    const callUI = document.getElementById('callUI');
+    if (callUI && callUI.style.display === 'flex' && activeOutgoingTarget) {
+      callWasAnswered = true;
+      if (outCallTimer) { clearTimeout(outCallTimer); outCallTimer = null; }
+    }
+    if (typeof _prevStopDial === 'function') return _prevStopDial.apply(this, arguments);
+  };
+
+  // ۳. شنود قطع تماس (endC) توسط تماس‌گیرنده یا رد تماس توسط طرف مقابل
+  const _prevEndC = window.endC;
+  window.endC = async function(silent) {
+    if (outCallTimer) { clearTimeout(outCallTimer); outCallTimer = null; }
+    const missed = (!callWasAnswered && activeOutgoingTarget) ? activeOutgoingTarget : null;
+    activeOutgoingTarget = null;
+    callWasAnswered = false;
+
+    let res;
+    if (typeof _prevEndC === 'function') {
+      res = await _prevEndC.apply(this, arguments);
+    }
+    if (missed) {
+      await logMissedCall(missed);
+    }
+    return res;
+  };
 })();
 </script>
- 
+
 
  
 </body>

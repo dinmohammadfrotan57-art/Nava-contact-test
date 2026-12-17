@@ -1923,6 +1923,78 @@ syncMyGroups=async function(){
   }
 })();
 </script>
+<!-- ==================== ماژول بخش ۳: استوری ۲۴ ساعته و ثبت بازدیدکنندگان ==================== -->
+<script>
+(function() {
+  const DAY_MS = 24 * 60 * 60 * 1000;
+
+  // ۱. بازنویسی rndSt برای مخفی کردن خودکار استوری‌های قدیمی‌تر از ۲۴ ساعت
+  if (typeof window.rndSt === 'function') {
+    const _origRndSt = window.rndSt;
+    window.rndSt = async function() {
+      await _origRndSt.apply(this, arguments);
+      // بررسی استوری‌های لود شده در stMap و حذف موارد منقضی شده از نوار استوری
+      if (typeof stMap !== 'undefined' && stMap) {
+        const now = Date.now();
+        document.querySelectorAll('#stBar .st-cir').forEach(el => {
+          const onclickAttr = el.getAttribute('onclick') || '';
+          const match = onclickAttr.match(/openSt\(['"]([^'"]+)['"]\)/);
+          if (match && match[1]) {
+            const st = stMap[match[1]];
+            if (st && st.t && (now - st.t > DAY_MS)) {
+              el.remove();
+            }
+          }
+        });
+      }
+    };
+  }
+
+  // ۲. ثبت زمان هنگام افزودن استوری جدید (addSt)
+  if (typeof window.addSt === 'function') {
+    const _origAddSt = window.addSt;
+    window.addSt = async function() {
+      const res = await _origAddSt.apply(this, arguments);
+      // ثبت زمان دقیق برای آخرین استوری ارسال شده
+      if (typeof dbGet === 'function' && typeof dbSet === 'function') {
+        try {
+          const all = await dbGet('stories');
+          if (all) {
+            const entries = Object.entries(all);
+            const last = entries[entries.length - 1];
+            if (last && !last[1].t) {
+              await dbSet('stories/' + last[0] + '/t', Date.now());
+            }
+          }
+        } catch (e) {}
+      }
+      return res;
+    };
+  }
+
+  // ۳. ثبت بازدیدکننده و نمایش تعداد بازدید هنگام باز کردن استوری (openSt)
+  if (typeof window.openSt === 'function') {
+    const _origOpenSt = window.openSt;
+    window.openSt = async function(id) {
+      _origOpenSt.apply(this, arguments);
+      const uid = localStorage.getItem('nava_id');
+      if (!uid || !id || typeof dbGet !== 'function' || typeof dbSet !== 'function') return;
+
+      try {
+        // ثبت بازدید این کاربر در لیست بازدیدهای استوری
+        await dbSet('stories/' + id + '/views/' + uid, Date.now());
+        const views = await dbGet('stories/' + id + '/views');
+        const count = views ? Object.keys(views).length : 1;
+
+        const likesEl = document.getElementById('stVLikes');
+        if (likesEl && !likesEl.innerText.includes('👁')) {
+          likesEl.innerText += '  |  👁 ' + count + ' بازدید';
+        }
+      } catch (e) {}
+    };
+  }
+})();
+</script>
 
   </body>
  </html>

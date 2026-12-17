@@ -201,24 +201,70 @@ button:active{transform:scale(.96)}
     <div style="text-align:center"><button class="inc-btn btn-r" onclick="rejCall()">📵</button><div style="font-size:12px;color:#8696a0;margin-top:8px">رد تماس</div></div>
     <div style="text-align:center"><button class="inc-btn btn-gr" onclick="ansCall()">📞</button><div style="font-size:12px;color:#8696a0;margin-top:8px">پاسخ</div></div>
   </div>
-</div>
-
 <div id="callUI">
   <video id="remV" autoplay playsinline></video>
   <div class="wa-call-top">
     <div style="font-size:12px;color:#8696a0;margin-bottom:4px">🔒 تماس رمزنگاری‌شده نوا</div>
     <div id="callStTxt" style="font-size:16px;color:#00a884;font-weight:bold">در حال تماس...</div>
   </div>
-  <div id="pip"><video id="locV" autoplay muted playsinline></video></div>
+  <div id="pip" style="touch-action:none;cursor:grab"><video id="locV" autoplay muted playsinline></video></div>
   <div class="c-bar">
+    <button class="c-btn" onclick="minCall()" title="رفتن به چت بدون قطع تماس">💬</button>
+    <button class="c-btn" onclick="addPeerCall()" title="افزودن نفر جدید">➕</button>
     <button class="c-btn" onclick="swCam()" title="چرخش دوربین">🔄</button>
-    <button class="c-btn" onclick="tgMute()" title="قطع صدا">🎙️</button>
+    <button class="c-btn" id="mutBtn" onclick="tgMute()" title="قطع صدا">🎙️</button>
     <button class="c-btn end" onclick="endC()" title="پایان تماس">📵</button>
   </div>
 </div>
 
-
 <script>
+/* تصویر کوچک متحرک در حین تماس */
+(function(){
+  const p=document.getElementById('pip');
+  if(!p)return;
+  let ox=0,oy=0,sx=0,sy=0,drag=false;
+
+ p.addEventListener('touchstart',e=>{drag=true;const t=e.touches[0];sx=t.clientX-p.offsetLeft;sy=t.clientY-p.offsetTop;},{passive:true});
+  p.addEventListener('touchmove',e=>{
+    if(!drag)return;const t=e.touches[0];
+    let nx=Math.max(10,Math.min(window.innerWidth-115,t.clientX-sx));
+    let ny=Math.max(50,Math.min(window.innerHeight-210,t.clientY-sy));
+    p.style.left=nx+'px';p.style.top=ny+'px';p.style.bottom='auto';
+  },{passive:true});
+  p.addEventListener('touchend',()=>{drag=false;});
+})();
+
+/* رفتن به چت بدون قطع تماس (حالت شناور) */
+function minCall(){
+  const cu=document.getElementById('callUI');
+  cu.style.inset='auto';cu.style.top='68px';cu.style.right='12px';
+  cu.style.width='120px';cu.style.height='170px';cu.style.borderRadius='16px';
+  cu.style.overflow='hidden';cu.style.border='2px solid #00a884';
+  cu.querySelector('.wa-call-top').style.display='none';
+  cu.querySelector('.c-bar').style.display='none';
+  document.getElementById('pip').style.display='none';
+  cu.onclick=()=>{
+    cu.style.inset='0';cu.style.top='0';cu.style.right='0';
+    cu.style.width='100%';cu.style.height='100%';cu.style.borderRadius='0';cu.style.border='none';
+    cu.querySelector('.wa-call-top').style.display='block';
+    cu.querySelector('.c-bar').style.display='flex';
+    document.getElementById('pip').style.display='block';
+    cu.onclick=null;
+  };
+  if(remoteId)openRoom(remoteId);
+}
+
+/* افزودن نفر جدید در حین مکالمه */
+function addPeerCall(){
+  const p=prompt('شماره یا آیدی نفر جدید را برای افزودن به تماس وارد کنید:');
+  if(!p||!p.trim())return;
+  const tid=cleanId(p);
+  if(tid&&pc&&pc.localDescription){
+    dbSet('calls/'+tid+'/offer',{sdp:pc.localDescription.sdp,type:pc.localDescription.type,from:myId,name:myName+' (تماس گروهی)',vid:true,ts:Date.now()});
+    alert('دعوت‌نامه تماس برای '+p+' ارسال شد');
+  }
+}
+   
 const DB='https://nava-7e52d-default-rtdb'+'.firebaseio.com';
 let myId=localStorage.getItem('nava_id')||'';
 let myName=localStorage.getItem('nava_name')||'کاربر نوا';

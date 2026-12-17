@@ -6,6 +6,23 @@
 <title>نوا (Nava) - صدای شما، بدون مرز</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#090f1d">
+<script>
+  var s = document.createElement('script');
+  s.src = ['https:/', 'cdn' + '.onesignal' + '.com', 'sdks', 'web', 'v16', 'OneSignalSDK.page.js'].join('/');
+  s.defer = true;
+  document.head.appendChild(s);
+
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "d2b762bf-144e-44ce-b296-11540f056431",
+      serviceWorkerParam: { scope: "/Nava-contact/" },
+      serviceWorkerPath: "Nava-contact/OneSignalSDKWorker.js"
+    });
+  });
+</script>
+  
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,system-ui,sans-serif}
 body{background:radial-gradient(circle at top right,#162447,#090f1d 70%);color:#f8fafc;min-height:100vh;padding-bottom:75px;overflow-x:hidden}

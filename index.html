@@ -683,7 +683,8 @@ function bootApp(){
   showScr(null);
   document.getElementById('myId').innerText=localStorage.getItem('nava_raw')||myId;
   document.getElementById('myNameTxt').innerText=myName;
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+    if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(r=>r.forEach(w=>{if(w.active&&w.active.scriptURL.includes('sw.js'))w.unregister();}));}
+
   loadAd();
   startPoller();
 }

@@ -123,6 +123,8 @@ button:active{transform:scale(0.96)}
 <div class="hdr">
   <div class="brand">💠 نوا (Nava)</div>
   <div style="display:flex;gap:8px;align-items:center">
+            <label title="تغییر عکس پروفایل" style="cursor:pointer;position:relative;flex:none"><img id="topAvImg" src="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #38bdf8;display:none"><div id="topAvFb" style="width:36px;height:36px;border-radius:50%;background:#1e293b;border:2px solid #38bdf8;display:flex;align-items:center;justify-content:center;font-size:16px">📷</div><input type="file" accept="image/*" style="display:none" onchange="upMyAvatar(this)"></label>
+
     <button id="ntfBtn" class="btn-g" style="padding:5px 10px;font-size:11px" onclick="askNotif()">🔔 اعلان</button>
     <div class="st"><span id="sDot" class="dot"></span><span id="sTxt">آنلاین</span></div>
   </div>
@@ -524,16 +526,24 @@ window.addEventListener('popstate',()=>{if(pc&&!isMinCall)tgMinCall();});
 const _oldEndC=endC;
 endC=async function(s){if(isMinCall){isMinCall=false;const u=document.getElementById('callUI');if(u)u.removeAttribute('style');}await _oldEndC(s);};
  
-
-let cnts=[];try{cnts=JSON.parse(localStorage.getItem('n_cnts')||'[]');}catch(e){}
+let peerAvatars={};
 function rndC(){
   const l=document.getElementById('chatList');
-  if(!cnts.length){l.innerHTML='<div style="text-align:center;color:#94a3b8;padding:18px;font-size:13px">هنوز مخاطبی ذخیره نکرده‌اید</div>';return;}
+  if(!cnts.length){l.innerHTML='<div style="text-align:center;color:#64748b;font-size:13px;padding:16px">مخاطبی ثبت نشده است</div>';return;}
   let h='';
   for(let i=0;i<cnts.length;i++){
     const c=cnts[i];
-    h+='<div class="cnt-item" onclick="openRoom(\''+c.num+'\',\''+c.name+'\')"><div><b>'+c.name+'</b><div style="font-size:12px;color:#94a3b8;direction:ltr;text-align:right">'+(c.raw||c.num)+'</div></div><div style="display:flex;gap:6px" onclick="event.stopPropagation()"><button class="btn-b" style="padding:7px 10px" onclick="qCall(\''+c.num+'\',false)">📞</button><button class="btn-gr" style="padding:7px 10px" onclick="qCall(\''+c.num+'\',true)">📹</button><button class="btn-r" style="padding:7px 10px" onclick="delCnt('+i+')">🗑️</button></div></div>';
+    const isGrp=String(c.num).startsWith('grp_');
+    const blk=!isGrp&&typeof isBlocked==='function'&&isBlocked(c.num);
+    const avUrl=peerAvatars[cleanId(c.num)]||'';
+    const avHtml=avUrl?'<img src="'+avUrl+'" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1.5px solid #38bdf8;flex:none">':'<div style="width:40px;height:40px;border-radius:50%;background:#1e293b;border:1.5px solid #334155;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none">'+(isGrp?'👥':'👤')+'</div>';
+    const callBtns=isGrp?'':'<button class="btn-b" style="padding:7px 9px;font-size:12px" onclick="event.stopPropagation();qCall(\''+c.num+'\',false)">📞</button><button class="btn-gr" style="padding:7px 9px;font-size:12px" onclick="event.stopPropagation();qCall(\''+c.num+'\',true)">📹</button>';
+    const blkBtn=(isGrp||c.num==='nava_bot')?'':'<button class="'+(blk?'btn-gr':'btn-g')+'" style="padding:7px 8px;font-size:11px;'+(blk?'':'color:#f87171;border-color:#7f1d1d')+'" onclick="event.stopPropagation();toggleBlockUser(\''+c.num+'\',\''+c.name+'\');rndC()">'+(blk?'✓':'🚫')+'</button>';
+    h+='<div class="cnt-item" style="display:flex;align-items:center;gap:8px;padding:10px;background:#0f172a;border:1px solid #1e293b;border-radius:14px;margin-bottom:8px" onclick="openRoom(\''+c.num+'\',\''+c.name+'\')">'+avHtml+'<div style="flex:1;min-width:0;text-align:right"><div style="font-weight:bold;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+c.name+(blk?' <small style="color:#f87171">(مسدود)</small>':'')+'</div><div style="font-size:11px;color:#64748b">'+c.num+'</div></div><div style="display:flex;gap:4px;flex:none"><button class="btn-g" style="padding:7px 9px;font-size:12px;border-color:#38bdf8;color:#38bdf8" onclick="event.stopPropagation();openRoom(\''+c.num+'\',\''+c.name+'\')">💬 پیام</button>'+callBtns+blkBtn+'<button class="btn-r" style="padding:7px 8px;font-size:12px" onclick="event.stopPropagation();delCnt('+i+')">🗑️</button></div></div>';
   }
+  l.innerHTML=h;
+}
+
   l.innerHTML=h;
 }
 function addCnt(){
@@ -957,13 +967,24 @@ function upMyAvatar(inp){
       c.width=w;c.height=h;
       c.getContext('2d').drawImage(img,0,0,w,h);
       const dataUrl=c.toDataURL('image/jpeg',0.75);
-      localStorage.setItem('n_av_'+myId,dataUrl);
-      showMyAvatar(dataUrl);
-      if(myId)await dbSet('avatars/'+myId,dataUrl);
-      alert('عکس پروفایل با موفقیت ذخیره شد!');
-    };
-    img.src=e.target.result;
-  };
+   function showMyAvatar(url){
+  ['myAvImg','topAvImg'].forEach(id=>{const el=document.getElementById(id);if(el){el.src=url||'';el.style.display=url?'block':'none';}});
+  ['myAvFallback','topAvFb'].forEach(id=>{const el=document.getElementById(id);if(el){el.style.display=url?'none':'flex';}});
+}
+async function loadPeerAvatars(){
+  if(!cnts.length)return;
+  let ch=false;
+  for(const c of cnts){
+    const id=cleanId(c.num);
+    if(String(id).startsWith('grp_')||id==='nava_bot')continue;
+    const av=await dbGet('avatars/'+id);
+    if(av&&peerAvatars[id]!==av){peerAvatars[id]=av;ch=true;}
+  }
+  if(ch)rndC();
+}
+setTimeout(()=>{if(myId)showMyAvatar(localStorage.getItem('n_av_'+myId)||'');loadPeerAvatars();},1000);
+setInterval(loadPeerAvatars,15000);
+ 
   r.readAsDataURL(f);
 }
 function showMyAvatar(url){

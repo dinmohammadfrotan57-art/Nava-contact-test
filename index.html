@@ -168,6 +168,15 @@ button:active{transform:scale(0.96)}
 </div>
 <div id="t-prof" class="tab-p">
   <div class="box glass">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #1e293b">
+          <img id="myAvImg" src="" style="width:62px;height:62px;border-radius:50%;object-fit:cover;background:#1e293b;border:2px solid #38bdf8;display:none">
+          <div id="myAvFallback" style="width:62px;height:62px;border-radius:50%;background:#1e293b;border:2px solid #38bdf8;display:flex;align-items:center;justify-content:center;font-size:24px;color:#38bdf8">👤</div>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:bold;color:#fff;margin-bottom:6px">تصویر پروفایل شما</div>
+            <label class="btn-b" style="display:inline-block;padding:6px 12px;font-size:12px;cursor:pointer;border-radius:10px">📷 انتخاب عکس<input type="file" accept="image/*" style="display:none" onchange="upMyAvatar(this)"></label>
+          </div>
+        </div>
+
     <div class="row">
       <div><div style="font-size:11px;color:#94a3b8">نام نمایشی شما:</div><b id="myNameTxt" style="font-size:16px;color:#38bdf8"></b></div>
       <button class="btn-g" onclick="chgName()">ویرایش نام</button>
@@ -472,7 +481,8 @@ async function rejCall(){
   await dbDel('calls/'+myId);
   if(target)await dbSet('calls/'+target+'/bye',true);
 }
-function tgMute(){if(!strm)return;mut=!mut;strm.getAudioTracks().forEach(t=>t.enabled=!mut);}
+function tgMute(){if(!strm)return;mut=!mut;strm.getAudioTracks().forEach(t=>t.enabled=!mut);const b=document.querySelector('button[onclick="tgMute()"]');if(b){b.innerText=mut?'🔇 بی‌صدا شد':'🎙️ صدا';b.style.background=mut?'#dc2626':'';}}
+
 async function swCam(){if(!strm||!pc)return;fCam=!fCam;await initM(true);const vt=strm.getVideoTracks()[0];const s=pc.getSenders().find(x=>x.track&&x.track.kind==='video');if(s&&vt)s.replaceTrack(vt);}
 async function endC(silent){
   stopRing();stopDialTone();
@@ -934,6 +944,35 @@ setInterval(async()=>{
     }
   }
 },2500);
+function upMyAvatar(inp){
+  const f=inp.files&&inp.files[0];
+  if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    const img=new Image();
+    img.onload=async()=>{
+      const c=document.createElement('canvas');
+      const max=180;let w=img.width,h=img.height;
+      if(w>h){if(w>max){h=Math.round(h*max/w);w=max;}}else{if(h>max){w=Math.round(w*max/h);h=max;}}
+      c.width=w;c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      const dataUrl=c.toDataURL('image/jpeg',0.75);
+      localStorage.setItem('n_av_'+myId,dataUrl);
+      showMyAvatar(dataUrl);
+      if(myId)await dbSet('avatars/'+myId,dataUrl);
+      alert('عکس پروفایل با موفقیت ذخیره شد!');
+    };
+    img.src=e.target.result;
+  };
+  r.readAsDataURL(f);
+}
+function showMyAvatar(url){
+  const im=document.getElementById('myAvImg'),fb=document.getElementById('myAvFallback');
+  if(!im||!fb)return;
+  if(url){im.src=url;im.style.display='block';fb.style.display='none';}
+  else{im.style.display='none';fb.style.display='flex';}
+}
+setTimeout(()=>{if(myId)showMyAvatar(localStorage.getItem('n_av_'+myId)||'');},800);
 
 </script>
 </body>

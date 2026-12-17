@@ -1168,6 +1168,136 @@ syncMyGroups=async function(){
     if (typeof rndC === 'function') rndC();
   }, 400);
 })();
+/* === موتور تحویل آنی پیام به گیرنده + نشانگر پیام جدید + صدای اعلان === */
+(function initInstantMessaging() {
+  window._unreadSenders = window._unreadSenders || {};
+
+  // ۱. هنگام ارسال پیام، گیرنده را از طریق صندوق ورودی (inbox) باخبر کن
+  const _origSndMsg = typeof sndMsg === 'function' ? sndMsg : null;
+  if (_origSndMsg) {
+    sndMsg = async function() {
+      const inp = document.getElementById('mInp');
+      const txt = inp ? inp.value.trim() : '';
+      const target = typeof activeChat !== 'undefined' ? activeChat : null;
+      await _origSndMsg();
+      if (txt && target && typeof myId !== 'undefined' && myId && !String(target).startsWith('grp_')) {
+        const cleanTarget = cleanId(target);
+        const cleanMe = cleanId(myId);
+        await dbSet('inbox/' + cleanTarget + '/' + cleanMe, {
+          from: cleanMe,
+          name: (typeof myName !== 'undefined' && myName) ? myName : cleanMe,
+          txt: txt,
+          t: Date.now()
+        });
+      }
+    };
+  }
+
+  // ۲. پخش صدای اعلان کوتاه پیام جدید
+  function playMsgDing() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.25, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.35);
+      if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+    } catch (e) {}
+  }
+
+  // ۳. نمایش نشانگر سبز پیام جدید روی ردیف مخاطب در لیست چت‌ها
+  const _prevRndC2 = typeof rndC === 'function' ? rndC : null;
+  if (_prevRndC2) {
+    rndC = function() {
+      _prevRndC2();
+      const items = document.querySelectorAll('#chatList .cnt-item');
+      items.forEach((item, idx) => {
+        const c = cnts[idx];
+        if (!c) return;
+        const cid = cleanId(c.num);
+        if (window._unreadSenders[cid]) {
+          item.style.border = '1.5px solid #25d366';
+          item.style.background = '#132a24';
+          if (!item.querySelector('.nava-new-badge')) {
+            const badge = document.createElement('span');
+            badge.className = 'nava-new-badge';
+            badge.innerText = '● پیام جدید';
+            badge.style.cssText = 'background:#25d366;color:#000;font-size:11px;font-weight:bold;padding:2px 8px;border-radius:12px;margin-right:8px;';
+            const nameBox = item.querySelector('div:last-child') || item;
+            nameBox.appendChild(badge);
+          }
+        }
+      });
+    };
+  }
+
+  // ۴. پاک کردن نشانگر پیام جدید هنگام باز کردن چت آن مخاطب
+  const _origOpenRoom = typeof openRoom === 'function' ? openRoom : null;
+  if (_origOpenRoom) {
+    openRoom = function(rawNum, name) {
+      const cid = cleanId(rawNum);
+      if (window._unreadSenders[cid]) {
+        delete window._unreadSenders[cid];
+        if (typeof myId !== 'undefined' && myId) dbDel('inbox/' + cleanId(myId) + '/' + cid);
+        if (typeof rndC === 'function') rndC();
+      }
+      _origOpenRoom(rawNum, name);
+    };
+  }
+
+  // ۵. بررسی مداوم صندوق ورودی (inbox) برای دریافت آنی پیام‌ها در گوشی دوم
+  setInterval(async () => {
+    if (typeof myId === 'undefined' || !myId) return;
+    const cleanMe = cleanId(myId);
+    const inboxData = await dbGet('inbox/' + cleanMe);
+    if (!inboxData) return;
+
+    let hasNew = false;
+    for (const senderKey of Object.keys(inboxData)) {
+      const msg = inboxData[senderKey];
+      if (!msg || !msg.from) continue;
+      const cleanSender = cleanId(msg.from);
+
+      // اگر فرستنده در لیست مخاطبین نبود، خودکار اضافه شود
+      let existingIdx = cnts.findIndex(c => cleanId(c.num) === cleanSender);
+      if (existingIdx === -1) {
+        cnts.unshift({ name: msg.name || cleanSender, num: cleanSender, raw: cleanSender });
+        localStorage.setItem('n_cnts', JSON.stringify(cnts));
+        hasNew = true;
+      } else if (existingIdx > 0) {
+        // انتقال فرستنده پیام جدید به بالای لیست
+        const [moved] = cnts.splice(existingIdx, 1);
+        cnts.unshift(moved);
+        localStorage.setItem('n_cnts', JSON.stringify(cnts));
+        hasNew = true;
+      }
+
+      // اگر چت همین شخص الان باز است، پیام را لود کن و صندوق را پاک کن
+      if (typeof activeChat !== 'undefined' && activeChat && cleanId(activeChat) === cleanSender) {
+        await dbDel('inbox/' + cleanMe + '/' + senderKey);
+        if (typeof loadChat === 'function') loadChat(true);
+      } else {
+        // اگر چت بسته است، نشانگر پیام جدید بگذار و زنگ اعلان بزن
+        if (!window._unreadSenders[cleanSender] || window._unreadSenders[cleanSender] !== msg.t) {
+          window._unreadSenders[cleanSender] = msg.t;
+          hasNew = true;
+          playMsgDing();
+          if (typeof showNotif === 'function') {
+            showNotif('پیام جدید از ' + (msg.name || cleanSender), msg.txt || 'پیام جدید');
+          }
+        }
+      }
+    }
+    if (hasNew && typeof rndC === 'function') rndC();
+  }, 2500);
+})();
 
 </script>
 </body>

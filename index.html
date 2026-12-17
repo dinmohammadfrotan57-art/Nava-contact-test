@@ -726,6 +726,15 @@ endC = async function(s) {
 };
 
 rndC();
+setInterval(() => {
+  const rv = document.getElementById('remV');
+  const lv = document.getElementById('locV');
+  const hasStream = (rv && rv.srcObject) || (lv && lv.srcObject) || (typeof pc !== 'undefined' && pc && pc.connectionState === 'connected');
+  const cu = document.getElementById('callUI');
+  if (hasStream && (!cu || cu.style.display === 'none') && !window._isMinimized) {
+    openFullCallUI();
+  }
+}, 600);
  
 </script>
 </body>

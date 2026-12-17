@@ -878,8 +878,7 @@ async function endGrpCall(){
   const ui=document.getElementById('grpUI');if(ui)ui.style.display='none';
 }
  function openAddCallPeer(inGrp){
-  if(!inGrp&&!pc)return;
-  const activeIds=[cleanId(myId),cleanId(target||''),...Object.keys(grpPeers).map(cleanId)].filter(Boolean);
+   const activeIds=[cleanId(myId),cleanId(typeof target!=='undefined'?target:''),...(typeof grpPeers!=='undefined'?Object.keys(grpPeers).map(cleanId):[])].filter(Boolean); 
   const avail=cnts.filter(c=>!String(c.num).startsWith('grp_')&&c.num!=='nava_bot'&&!activeIds.includes(cleanId(c.num)));
   if(!avail.length)return alert('مخاطب دیگری برای افزودن به تماس وجود ندارد.');
   let m=document.getElementById('addPeerM');

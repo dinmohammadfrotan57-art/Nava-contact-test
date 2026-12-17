@@ -1867,73 +1867,7 @@ syncMyGroups=async function(){
   } catch (e) {}
 })();
 </script>
- <!-- ==================== ناظر سبک تماس بی‌پاسخ (بدون سیاه شدن صفحه) ==================== -->
-<script>
-(function() {
-  let missedTimer = null;
-  let activeTarget = '';
-  let isDone = false;
-
-  const callUI = document.getElementById('callUI');
-  if (!callUI) return;
-
-  // مشاهده تغییر وضعیت پنجره تماس فقط در لحظه باز یا بسته شدن (بدون فشار به مرورگر)
-  const obs = new MutationObserver(async () => {
-    const isVisible = callUI.style.display === 'flex';
-
-    if (isVisible) {
-      isDone = false;
-      activeTarget = (typeof remoteId !== 'undefined' && remoteId)
-        ? remoteId
-        : (document.getElementById('trgId')?.value || activeTarget);
-
-      if (!missedTimer && activeTarget) {
-        missedTimer = setTimeout(() => {
-          if (callUI.style.display === 'flex' && typeof endC === 'function') {
-            endC(false);
-          }
-        }, 25000);
-      }
-    } else if (activeTarget && !isDone) {
-      isDone = true;
-      const targetToLog = activeTarget;
-      activeTarget = '';
-      if (missedTimer) { clearTimeout(missedTimer); missedTimer = null; }
-
-      // بررسی اینکه آیا تماس وصل شده بود یا نه (از روی تایمر مکالمه)
-      const stat = document.getElementById('cStat')?.innerText || '';
-      if (!/00:|متصل|Connected/i.test(stat)) {
-        const uid = localStorage.getItem('nava_id');
-        if (uid && typeof dbPush === 'function') {
-          const x = String(uid).replace(/\D/g, '');
-          const y = String(targetToLog).replace(/\D/g, '');
-          const rk = typeof roomKey === 'function' ? roomKey(uid, targetToLog) : [x, y].sort().join('_');
-          const timeStr = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
-          await dbPush('chats/' + rk, {
-            from: uid,
-            txt: '📞 تماس بی‌پاسخ (' + timeStr + ')',
-            t: Date.now(),
-            seen: false
-          });
-          if (typeof loadChat === 'function') loadChat(true);
-        }
-      }
-    }
-  });
-
-  obs.observe(callUI, { attributes: true, attributeFilter: ['style'] });
-})();
-</script>
- 
-            seen: false
-          });
-          if (typeof loadChat === 'function') loadChat(true);
-        }
-      }
-    }
-  }, 500);
-})();
-</script>
-
-</body>
-</html>
+ 1868  })();
+1869  </script>
+1870  </body>
+1871  </html>

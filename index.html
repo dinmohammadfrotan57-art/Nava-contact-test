@@ -2338,6 +2338,32 @@ syncMyGroups=async function(){
   setInterval(polishCallAndMain, 400);
 })();
 </script>
+<!-- Nava Keep Audio Alive on Camera Flip (v35.5) -->
+<script>
+(function() {
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const h = ((btn.id || '') + ' ' + (btn.getAttribute('onclick') || '') + ' ' + (btn.textContent || '')).toLowerCase();
+    // تشخیص زدن دکمه تغییر دوربین (دوربین جلو/عقب)
+    if (h.includes('flip') || h.includes('switch') || h.includes('cam') || h.includes('دوربین')) {
+      setTimeout(async function() {
+        try {
+          if (window.localStream && window.localStream.getAudioTracks().length === 0) {
+            const aud = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const track = aud.getAudioTracks();
+            window.localStream.addTrack(track);
+            if (window.pc && window.pc.addTrack) window.pc.addTrack(track, window.localStream);
+          }
+          if (window.localStream) {
+            window.localStream.getAudioTracks().forEach(t => { t.enabled = true; });
+          }
+        } catch (err) {}
+      }, 600);
+    }
+  }, true);
+})();
+</script>
 
 </body>
  </html>

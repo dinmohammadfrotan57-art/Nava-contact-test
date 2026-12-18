@@ -2447,6 +2447,111 @@ syncMyGroups=async function(){
   });
 })();
 </script>
+<style>
+/* ظاهر واتساپ + رنگ‌های نوا (بهینه برای اینترنت ضعیف افغانستان) */
+body{background:#0b141a!important;color:#e9edef!important}
+.hdr,.nav,#chatRoom .cr-hdr,#chatRoom .cr-inp{background:#111b21!important;border-color:rgba(255,255,255,.08)!important;backdrop-filter:none!important}
+.st-bar{background:#0b141a!important;padding:12px 14px!important;border-bottom:1px solid rgba(255,255,255,.06)!important}
+.st-ring{border:2.5px solid #00c4b4!important;padding:2px!important;position:relative}
+.st-cir.seen .st-ring{border-color:#475569!important}
+.ad-ban{background:linear-gradient(90deg,#112233,#0d2b36)!important;border:1px solid rgba(0,196,180,.25)!important;border-radius:14px!important;margin:10px 12px!important}
+.box{background:#111b21!important;border:1px solid rgba(255,255,255,.06)!important;border-radius:16px!important;box-shadow:none!important}
+.cnt-item{background:transparent!important;border:none!important;border-bottom:1px solid rgba(255,255,255,.06)!important;border-radius:0!important;margin:0!important;padding:12px 16px!important}
+.cnt-item:active{background:rgba(255,255,255,.05)!important}
+input,select{background:#202c33!important;border:none!important;border-radius:22px!important;padding:11px 16px!important;color:#e9edef!important}
+input:focus{box-shadow:0 0 0 1.5px #00c4b4!important}
+.dial{gap:14px!important;max-width:290px!important;margin:14px auto!important;justify-items:center!important}
+.dial button{width:68px!important;height:68px!important;border-radius:50%!important;background:#182229!important;font-size:22px!important;font-weight:600!important;display:flex!important;align-items:center!important;justify-content:center!important}
+.dial button:active{background:#00c4b4!important;color:#0b141a!important}
+.btn-b,.btn-gr{border-radius:26px!important;font-weight:bold!important}
+.btn-b{background:#00c4b4!important;color:#081218!important}
+.btn-gr{background:#00a884!important;color:#fff!important}
+.nav{border-top:1px solid rgba(255,255,255,.08)!important}
+.nav button{color:#8696a0!important;border-top:none!important;position:relative}
+.nav button.act{color:#00c4b4!important}
+.nav button.act::after{content:'';position:absolute;top:0;left:25%;right:25%;height:3px;background:#00c4b4;border-radius:0 0 4px 4px}
+#chatRoom{background:#0b141a!important}
+.me{background:#005c4b!important;border-top-right-radius:2px!important}
+.ot{background:#202c33!important;border-top-left-radius:2px!important}
+#stView{background:#000!important;flex-direction:column!important;justify-content:space-between!important;padding:14px!important;z-index:9999!important}
+#stProg{width:100%;height:3px;background:rgba(255,255,255,.25);border-radius:3px;overflow:hidden;margin-bottom:8px}
+#stProgBar{height:100%;width:0%;background:#00c4b4;transition:width .1s linear}
+#stVImg{max-height:64vh!important;border-radius:12px!important;object-fit:contain!important}
+#stReacts{display:flex;justify-content:center;gap:10px;margin:6px 0}
+#stReacts button{background:rgba(255,255,255,.12);border-radius:50%;width:40px;height:40px;font-size:19px;padding:0;display:flex;align-items:center;justify-content:center}
+#stReacts button:active{transform:scale(1.2);background:#00c4b4}
+</style>
+<script>
+(()=>{
+  // ۱. بهینه‌سازی فشرده‌سازی عکس برای اینترنت ضعیف (زیر ۵۰ کیلوبایت)
+  if(typeof compImg==='function'){
+    window.compImg=file=>new Promise(res=>{
+      const r=new FileReader();
+      r.onload=e=>{
+        const img=new Image();
+        img.onload=()=>{
+          const sc=Math.min(1,600/Math.max(img.width,img.height));
+          const c=document.createElement('canvas');
+          c.width=img.width*sc;c.height=img.height*sc;
+          c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+          res(c.toDataURL('image/jpeg',0.48));
+        };img.src=e.target.result;
+      };r.readAsDataURL(file);
+    });
+  }
+
+  // ۲. تمیز کردن لیست چت‌ها و ثبت وضعیت‌های دیده‌شده
+  const syncUI=()=>{
+    document.querySelectorAll('.cnt-item div,.cnt-item small').forEach(t=>{
+      if(t.childNodes.length===1&&t.textContent.trim().startsWith('grp_'))t.textContent='گروه نوا';
+    });
+    const seen=JSON.parse(localStorage.getItem('nava_seen_st')||'[]');
+    document.querySelectorAll('#stBar .st-cir').forEach((el,i)=>{
+      if(i>0&&seen.includes(el.innerText.trim()))el.classList.add('seen');
+      el.addEventListener('click',()=>{
+        if(i>0){
+          const k=el.innerText.trim();
+          if(!seen.includes(k)){seen.push(k);localStorage.setItem('nava_seen_st',JSON.stringify(seen.slice(-50)));}
+          el.classList.add('seen');
+        }
+      });
+    });
+  };
+  new MutationObserver(syncUI).observe(document.body,{childList:1,subtree:1});
+
+  // ۳. نوار پیشرفت و واکنش سریع روی وضعیت‌ها
+  const sv=document.getElementById('stView');
+  if(sv&&!document.getElementById('stProg')){
+    const prog=document.createElement('div');prog.id='stProg';prog.innerHTML='<div id="stProgBar"></div>';
+    sv.prepend(prog);
+    const rBar=document.createElement('div');rBar.id='stReacts';
+    ['❤️','😂','😮','😢','🙏','👏'].forEach(em=>{
+      const b=document.createElement('button');b.type='button';b.textContent=em;
+      b.onclick=()=>{
+        const inp=document.getElementById('stRepInp');
+        const btn=sv.querySelector('.btns .btn-b');
+        if(inp&&btn){inp.value='واکنش به وضعیت: '+em;btn.click();}
+      };
+      rBar.appendChild(b);
+    });
+    const btnsRow=sv.querySelector('.btns');
+    if(btnsRow)sv.insertBefore(rBar,btnsRow);
+
+    let stTmr=null;
+    new MutationObserver(()=>{
+      clearInterval(stTmr);
+      const bar=document.getElementById('stProgBar');
+      if(sv.style.display!=='none'&&bar){
+        let p=0;bar.style.width='0%';
+        stTmr=setInterval(()=>{
+          p+=2;bar.style.width=p+'%';
+          if(p>=100){clearInterval(stTmr);const cls=sv.querySelector('.btn-r');if(cls)cls.click();}
+        },120);
+      }
+    }).observe(sv,{attributes:1,attributeFilter:['style']});
+  }
+})();
+</script>
 
 </body>
  </html>

@@ -495,6 +495,29 @@ async function goCall(v){
         endC();
       }
     }, 25000);
+       // بیدار کردن گوشی مخاطب در پس‌زمینه
+    (async () => {
+      try {
+        const h = 'https' + '://';
+        const d1 = 'nava-7e52d-default-rtdb' + '.firebaseio' + '.com';
+        const tokRes = await fetch(h + d1 + '/users/' + t + '/fcmToken.json');
+        const targetToken = await tokRes.json();
+        if (targetToken) {
+          const w1 = 'broad-lake-506a.nava-connect-app' + '.workers' + '.dev';
+          await fetch(h + w1, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              token: targetToken,
+              callerName: myName || myId,
+              callerId: myId,
+              isVideo: v
+            })
+          });
+        }
+      } catch (e) {}
+    })();
+
 
     await dbSet('calls/'+t+'/offer',{sdp:offer.sdp,type:offer.type,from:myId,name:myName,vid:v});
   }catch(e){stopDialTone();alert('خطا در تماس');endC();}

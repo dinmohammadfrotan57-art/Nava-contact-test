@@ -2203,34 +2203,69 @@ syncMyGroups=async function(){
   setInterval(initAll, 1500);
 })();
 </script>
-<!-- Nava Chat & Floating Button Exact Fix (v31) -->
+<!-- Nava Main Screen WhatsApp Clean UI (v32) -->
 <style>
-  /* مخفی کردن دکمه سبز شناور هنگام باز بودن صفحه چت */
-  #chatRoom[style*="display: flex"] ~ .fab,
-  #chatRoom[style*="display: block"] ~ .fab,
-  body.nava-chat-active .fab,
-  body.nava-chat-active [id*="fab"] {
-    display: none !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
+  /* مخفی کردن دکمه‌های شلوغ داخل ردیف هر مخاطب */
+  #chatList button { display: none !important; }
+  /* تبدیل هر ردیف مخاطب به سبک تمیز واتساپ */
+  #chatList > div {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 12px 14px !important;
+    border-radius: 14px !important;
+    cursor: pointer !important;
+    transition: background 0.15s ease !important;
   }
+  #chatList > div:active { background: rgba(255,255,255,0.08) !important; }
+  .wa-avatar {
+    width: 44px; height: 44px; min-width: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #00a884, #0284c7);
+    color: #fff; font-weight: bold; font-size: 17px;
+    display: flex; align-items: center; justify-content: center;
+    margin-left: 12px;
+  }
+  /* نمایش دکمه سبز شناور فقط در صفحه اصلی چت‌ها */
+  body:not(.on-chats-tab) .fab,
+  body:not(.on-chats-tab) [id*="fab"] { display: none !important; }
   #chatList { padding-bottom: 85px !important; }
-  /* گرد و کپسولی کردن کادر تایپ پیام */
-  #mInp {
-    border-radius: 22px !important;
-    padding: 9px 15px !important;
-    background: rgba(255,255,255,0.08) !important;
-  }
 </style>
-
 <script>
 (function() {
-  setInterval(function() {
+  function transformToWhatsAppMain() {
+    // تشخیص تب فعال برای نمایش/مخفی کردن دکمه سبز شناور
+    const chatsTab = document.getElementById('t-chats');
     const room = document.getElementById('chatRoom');
-    const isOpen = room && room.offsetHeight > 50;
-    document.body.classList.toggle('nava-chat-active', !!isOpen);
+    const isChatOpen = room && room.offsetHeight > 50;
+    const isOnChats = chatsTab && chatsTab.classList.contains('act') && !isChatOpen;
+    document.body.classList.toggle('on-chats-tab', !!isOnChats);
 
-    // اصلاح دکمه قرمز خالی در نوار بالای چت
+    // تبدیل ردیف‌های لیست مخاطبین به سبک واتساپ
+    const list = document.getElementById('chatList');
+    if (list) {
+      Array.from(list.children).forEach(row => {
+        if (row.id === 'nava-tg-search-wrap' || row.dataset.waRow) return;
+        const chatBtn = Array.from(row.querySelectorAll('button')).find(b => {
+          const oc = (b.getAttribute('onclick') || '').toLowerCase();
+          return oc.includes('open') || oc.includes('room') || oc.includes('chat');
+        }) || row.querySelector('button.btn-gr, button:last-of-type');
+
+        if (chatBtn) {
+          row.dataset.waRow = '1';
+          // کلیک روی کل ردیف = باز شدن مستقیم چت
+          row.addEventListener('click', () => chatBtn.click());
+
+          // افزودن آواتار دایره‌ای اول اسم
+          const nameTxt = (row.textContent || 'ن').trim();
+          const av = document.createElement('div');
+          av.className = 'wa-avatar';
+          av.textContent = nameTxt.charAt(0);
+          row.insertBefore(av, row.firstChild);
+        }
+      });
+    }
+    // اصلاح آیکون دکمه قرمز بستن در هدر چت
     const hdr = document.querySelector('.cr-hdr');
     if (hdr) {
       hdr.querySelectorAll('button').forEach(b => {
@@ -2239,7 +2274,9 @@ syncMyGroups=async function(){
         }
       });
     }
-  }, 300);
+  }
+
+  setInterval(transformToWhatsAppMain, 400);
 })();
 </script>
 

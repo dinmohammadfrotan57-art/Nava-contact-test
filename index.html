@@ -794,7 +794,8 @@ function bootApp(){
   loadAd();
   startPoller();
 }
-if(myId){bootApp();}else{showScr('scr-ob1');}
+if(myId){bootApp();}else if(localStorage.getItem('nava_welcomed')){showScr('scr-login');}else{showScr('scr-ob1');}
+ 
 let grpPeers={},grpStrm=null,grpName='',activeGrp=null;
 function openCreateGroup(){
   if(!cnts.length)return alert('ابتدا چند مخاطب اضافه کنید تا بتوانید به گروه دعوت کنید.');

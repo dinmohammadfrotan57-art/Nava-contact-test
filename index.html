@@ -2022,7 +2022,8 @@ syncMyGroups=async function(){
 
   // مخفی کردن خودکار دکمه شناور در زمان باز بودن صفحه چت، تماس یا استوری
   setInterval(() => {
-    const chatOpen = document.getElementById('chatRoom')?.style.display !== 'none';
+      const chatEl = document.getElementById('chatRoom');
+    const chatOpen = chatEl && getComputedStyle(chatEl).display !== 'none';
     const callOpen = document.getElementById('callUI')?.style.display === 'flex';
     const stOpen = document.getElementById('stView')?.style.display === 'flex';
     fab.style.display = (chatOpen || callOpen || stOpen) ? 'none' : 'flex';

@@ -2181,6 +2181,28 @@ syncMyGroups=async function(){
         if (!item.querySelector('.nava-pin-badge')) {
           const badge = document.createElement('span');
           badge.className = 'nava-pin-badge';
+          badge.innerHTML = TG_ICONS.pin;
+          item.appendChild(badge);
+        }
+      }
+      if (!item.dataset.pinBound) {
+        item.dataset.pinBound = '1';
+        item.addEventListener('contextmenu', function(e) {
+          e.preventDefault();
+          let list = JSON.parse(localStorage.getItem('nava_pinned_chats') || '[]');
+          list = list.includes(chatKey) ? list.filter(x => x !== chatKey) : [...list, chatKey];
+          localStorage.setItem('nava_pinned_chats', JSON.stringify(list));
+          location.reload();
+        });
+      }
+    });
+  }
+
+  function initAll() { upgradeToTelegramIcons(); injectTelegramSearch(); setupChatPinning(); }
+  window.addEventListener('DOMContentLoaded', initAll);
+  setInterval(initAll, 1500);
+})();
+</script>
 
   </body>
  </html>

@@ -1995,6 +1995,40 @@ syncMyGroups=async function(){
   }
 })();
 </script>
+<!-- ==================== ماژول بخش ۴: دکمه شناور مخاطبین شبیه واتساپ (FAB) ==================== -->
+<script>
+(function() {
+  const fab = document.createElement('button');
+  fab.id = 'navaWhatsAppFab';
+  fab.innerHTML = '💬';
+  fab.title = 'گفت‌وگوی جدید / مخاطبین';
+  fab.style.cssText = 'position:fixed;bottom:76px;right:18px;width:54px;height:54px;border-radius:50%;background:#22c55e;color:#fff;border:none;font-size:24px;box-shadow:0 4px 14px rgba(34,197,94,0.45);cursor:pointer;z-index:990;display:flex;align-items:center;justify-content:center;transition:transform 0.2s;';
+
+  fab.addEventListener('click', () => {
+    // اسکرول نرم به بخش مخاطبین و افزودن دوست یا باز کردن انتخاب مخاطب
+    const cntList = document.getElementById('cntList') || document.querySelector('.cnt-card');
+    if (cntList) {
+      cntList.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    // اگر تابع انتخاب مخاطب گوشی وجود دارد، اجرا شود
+    if (typeof pickPhoneContacts === 'function') {
+      pickPhoneContacts();
+    } else if (typeof addCntPrompt === 'function') {
+      addCntPrompt();
+    }
+  });
+
+  document.body.appendChild(fab);
+
+  // مخفی کردن خودکار دکمه شناور در زمان باز بودن صفحه چت، تماس یا استوری
+  setInterval(() => {
+    const chatOpen = document.getElementById('chatRoom')?.style.display !== 'none';
+    const callOpen = document.getElementById('callUI')?.style.display === 'flex';
+    const stOpen = document.getElementById('stView')?.style.display === 'flex';
+    fab.style.display = (chatOpen || callOpen || stOpen) ? 'none' : 'flex';
+  }, 400);
+})();
+</script>
 
   </body>
  </html>

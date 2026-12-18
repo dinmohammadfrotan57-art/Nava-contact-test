@@ -2447,34 +2447,5 @@ syncMyGroups=async function(){
   });
 })();
 </script>
-<script>
-(function(){
-  const _origShowScr = window.showScr;
-  window.showScr = function(id){
-    const savedId = localStorage.getItem('nava_id');
-    if (savedId && (id === 'scr-ob1' || id === 'scr-ob2' || id === 'scr-ob3' || id === 'scr-ob4' || id === 'scr-login')) {
-      if (_origShowScr) _origShowScr(null);
-      return;
-    }
-    if (_origShowScr) _origShowScr(id);
-  };
-
-  window.addEventListener('load', function(){
-    setTimeout(function(){
-      const savedId = localStorage.getItem('nava_id');
-      if (savedId) {
-        if (typeof myId !== 'undefined' && !myId) myId = savedId;
-        if (typeof myName !== 'undefined' && !myName) myName = localStorage.getItem('nava_name') || '';
-        ['scr-ob1','scr-ob2','scr-ob3','scr-ob4','scr-login'].forEach(function(s){
-          const el = document.getElementById(s);
-          if (el) el.style.display = 'none';
-        });
-        if (typeof bootApp === 'function') bootApp();
-      }
-    }, 300);
-  });
-})();
-</script>
-
 </body>
  </html>

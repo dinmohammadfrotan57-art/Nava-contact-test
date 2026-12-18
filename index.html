@@ -2203,40 +2203,128 @@ syncMyGroups=async function(){
   setInterval(initAll, 1500);
 })();
 </script>
-<!-- Nava WhatsApp Clean Fix (v29.1) -->
+<!-- Nava Full WhatsApp Layout Module (v30) -->
 <style>
-  /* مخفی شدن دکمه شناور سبز وقتی داخل چت هستیم */
-  body.in-chat .fab, body.in-chat #fabBtn, body.in-chat [id*="fab"] {
-    display: none !important;
+  /* مخفی شدن دکمه سبز شناور هنگام باز بودن چت و فاصله لیست چت */
+  body.in-chat .fab, body.in-chat [id*="fab"] { display: none !important; }
+  #chatList { padding-bottom: 85px !important; }
+
+  /* چیدمان نوار بالای چت (.cr-hdr) دقیقاً مثل واتساپ */
+  .cr-hdr {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 8px 12px !important;
   }
-  /* فاصله دادن لیست چت از پایین تا دکمه شناور روی شماره نیفتد */
-  #chatList, #chats-list, .chat-list, [id*="chatList"] {
-    padding-bottom: 85px !important;
+  .cr-hdr > div:first-child { display: flex !important; align-items: center !important; gap: 10px !important; }
+  .cr-hdr > div:last-child { display: flex !important; align-items: center !important; gap: 10px !important; }
+
+  /* چیدمان نوار پایین چت (.cr-inp) کپسولی مثل واتساپ */
+  .cr-inp {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 6px 10px !important;
+  }
+  .wa-input-pill {
+    flex: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    background: rgba(128,128,128,0.14) !important;
+    border-radius: 24px !important;
+    padding: 4px 12px !important;
+    gap: 6px !important;
+  }
+  .wa-input-pill #mInp {
+    flex: 1 !important;
+    border: none !important;
+    background: transparent !important;
+    outline: none !important;
+  }
+  .wa-action-circle {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    border-radius: 50% !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
   }
 </style>
 <script>
 (function() {
-  function fixChatUI() {
-    // تشخیص باز بودن صفحه چت برای مخفی کردن دکمه سبز شناور
-    const chatBox = document.querySelector('#chatScreen, #chatView, #chatModal, .chat-screen, [id*="chatScreen"]');
-    const isChatOpen = chatBox && (chatBox.offsetParent !== null || getComputedStyle(chatBox).display !== 'none');
-    document.body.classList.toggle('in-chat', !!isChatOpen);
+  function applyRealWhatsAppLayout() {
+    // ۱. تشخیص باز بودن صفحه چت (#chatRoom)
+    const room = document.getElementById('chatRoom');
+    const isOpen = room && getComputedStyle(room).display !== 'none';
+    document.body.classList.toggle('in-chat', !!isOpen);
 
-    // اصلاح آیکون دکمه قرمز بستن در هدر چت
-    const header = document.querySelector('.chat-header, #chatHeader, [id*="chatHeader"]');
-    if (header) {
-      header.querySelectorAll('button').forEach(btn => {
-        if (btn.innerHTML.trim() === '' || getComputedStyle(btn).backgroundColor.includes('239, 68, 68') || getComputedStyle(btn).backgroundColor.includes('220, 38, 38')) {
-          if (!btn.textContent.includes('بلاک')) {
-            btn.innerHTML = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
-          }
+    // ۲. چیدمان کپسولی نوار پایین چت (.cr-inp)
+    const inpBar = document.querySelector('.cr-inp');
+    const mInp = document.getElementById('mInp');
+    if (inpBar && mInp && !inpBar.dataset.waDone) {
+      const allBtns = Array.from(inpBar.querySelectorAll('button'));
+      let sendBtn = null, micBtn = null, extraBtns = [];
+
+      allBtns.forEach(b => {
+        const h = ((b.id || '') + ' ' + (b.getAttribute('onclick') || '') + ' ' + b.innerHTML).toLowerCase();
+        if (h.includes('send')) sendBtn = b;
+        else if (h.includes('mic') || h.includes('rec') || h.includes('voice')) micBtn = b;
+        else extraBtns.push(b);
+      });
+
+      const pill = document.createElement('div');
+      pill.className = 'wa-input-pill';
+      inpBar.innerHTML = '';
+      pill.appendChild(mInp);
+      extraBtns.forEach(b => pill.appendChild(b));
+      inpBar.appendChild(pill);
+
+      if (micBtn) { micBtn.classList.add('wa-action-circle'); inpBar.appendChild(micBtn); }
+      if (sendBtn) { sendBtn.classList.add('wa-action-circle'); inpBar.appendChild(sendBtn); }
+
+      // تغییر خودکار میکروفون به دکمه ارسال هنگام تایپ (مثل واتساپ)
+      if (micBtn && sendBtn) {
+        sendBtn.style.display = 'none';
+        mInp.addEventListener('input', () => {
+          const hasTxt = mInp.value.trim().length > 0;
+          sendBtn.style.display = hasTxt ? 'inline-flex' : 'none';
+          micBtn.style.display = hasTxt ? 'none' : 'inline-flex';
+        });
+      }
+      inpBar.dataset.waDone = '1';
+    }
+    // ۳. ترتیب استاندارد تب‌های پایین واتساپ (گفتگوها -> تماس‌ها -> پروفایل/صرافی)
+    const nav = document.querySelector('.nav');
+    if (nav && !nav.dataset.waNav) {
+      const btns = Array.from(nav.querySelectorAll('button'));
+      const chatTab = btns.find(b => (b.getAttribute('onclick') || '').includes('t-chats'));
+      const callTab = btns.find(b => (b.getAttribute('onclick') || '').includes('t-call'));
+      const profTab = btns.find(b => (b.getAttribute('onclick') || '').includes('t-prof'));
+      if (chatTab && callTab && profTab) {
+        nav.innerHTML = '';
+        nav.appendChild(chatTab);
+        nav.appendChild(callTab);
+        nav.appendChild(profTab);
+        nav.dataset.waNav = '1';
+      }
+    }
+
+    // ۴. تمیزکاری دکمه‌های نوار بالای چت (.cr-hdr)
+    const hdr = document.querySelector('.cr-hdr');
+    if (hdr) {
+      hdr.querySelectorAll('button').forEach(b => {
+        if (b.classList.contains('btn-r') && b.innerHTML.trim() === '') {
+          b.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
         }
       });
     }
   }
-  setInterval(fixChatUI, 400);
+
+  setInterval(applyRealWhatsAppLayout, 400);
 })();
 </script>
 
-  </body>
+</body>
  </html>

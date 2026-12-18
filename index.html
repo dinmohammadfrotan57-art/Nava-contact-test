@@ -46,15 +46,15 @@
     try {
       const perm = await Notification.requestPermission();
       if (perm === 'granted') {
-        const reg = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+       const reg = await navigator.serviceWorker.register('./sw.js');
         const token = await window.fcmMessaging.getToken({
           vapidKey: 'BFzv7GRE_5eEX2ve98fgLbOA4prCwkQhBODJOpkLcloyGm5sp6EwvZVTXCqWSbHXI-l_xCibBGhUGeHDUE-lQaI',
           serviceWorkerRegistration: reg
         });
         if (token) {
           const h = 'https' + '://';
-          const dbUrl = h + 'nava-7e52d-default-rtdb.' + 'https://firebaseio.com' + userId + '/fcmToken.json';
-          await fetch(dbUrl, {
+          const dbUrl = h + 'nava-7e52d-default-rtdb' + '.firebaseio' + '.com/users/' + userId + '/fcmToken.json';
+           await fetch(dbUrl, {
             method: 'PUT',
             body: JSON.stringify(token)
           });

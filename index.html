@@ -2338,32 +2338,50 @@ syncMyGroups=async function(){
   setInterval(polishCallAndMain, 400);
 })();
 </script>
-<!-- Nava Keep Audio Alive on Camera Flip (v35.5) -->
+<!-- Nava Exact Camera Flip Audio Fix (v35.6) -->
 <script>
 (function() {
-  document.addEventListener('click', function(e) {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    const h = ((btn.id || '') + ' ' + (btn.getAttribute('onclick') || '') + ' ' + (btn.textContent || '')).toLowerCase();
-    // تشخیص زدن دکمه تغییر دوربین (دوربین جلو/عقب)
-    if (h.includes('flip') || h.includes('switch') || h.includes('cam') || h.includes('دوربین')) {
-      setTimeout(async function() {
+  // بازنویسی هوشمند تابع swCam برای حفظ ۱۰۰٪ صدا و اسپیکر هنگام تغییر دوربین
+  window.addEventListener('load', function() {
+    if (typeof window.swCam === 'function') {
+      window.swCam = async function() {
+        if (!window.strm || !window.pc) return;
         try {
-          if (window.localStream && window.localStream.getAudioTracks().length === 0) {
-            const aud = await navigator.mediaDevices.getUserMedia({ audio: true });
-            const track = aud.getAudioTracks();
-            window.localStream.addTrack(track);
-            if (window.pc && window.pc.addTrack) window.pc.addTrack(track, window.localStream);
+          window.fCam = !window.fCam;
+          // فقط ویدیو را متوقف کن؛ میکروفون (audio) را اصلاً قطع نکن!
+          window.strm.getVideoTracks().forEach(t => t.stop());
+
+          const newVidStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: window.fCam ? 'user' : 'environment' },
+            audio: false
+          });
+          const newVideoTrack = newVidStream.getVideoTracks();
+
+          // جایگزینی فقط تصویر در اتصال WebRTC بدون دست زدن به صدای میکروفون
+          const sender = window.pc.getSenders().find(s => s.track && s.track.kind === 'video');
+          if (sender) await sender.replaceTrack(newVideoTrack);
+
+          // ترکیب میکروفون قبلی با دوربین جدید
+          const oldAudioTracks = window.strm.getAudioTracks();
+          window.strm = new MediaStream([...oldAudioTracks, newVideoTrack]);
+
+          const locV = document.getElementById('locV');
+          if (locV) {
+            locV.srcObject = window.strm;
+            locV.muted = true;
           }
-          if (window.localStream) {
-            window.localStream.getAudioTracks().forEach(t => { t.enabled = true; });
-          }
-        } catch (err) {}
-      }, 600);
+          // اطمینان از فعال بودن صدای طرف مقابل روی اسپیکر
+          const remV = document.getElementById('remV') || document.querySelector('#callUI video:not(#locV)');
+          if (remV) { remV.muted = false; remV.volume = 1.0; remV.play().catch(() => {}); }
+        } catch (err) {
+          console.error('swCam fix error:', err);
+        }
+      };
     }
-  }, true);
+  });
 })();
 </script>
+
 
 </body>
  </html>

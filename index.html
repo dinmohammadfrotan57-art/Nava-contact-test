@@ -2552,6 +2552,27 @@ input:focus{box-shadow:0 0 0 1.5px #00c4b4!important}
   }
 })();
 </script>
+<script>
+// محدودیت ۲۴ ساعته وضعیت‌ها شبیه واتساپ + پاک‌سازی خودکار استوری‌های منقضی‌شده
+(()=>{
+  if(typeof rndSt==='function'){
+    const _origRndSt=rndSt;
+    window.rndSt=async function(){
+      try{
+        const data=await dbGet('stories');
+        if(data){
+          const now=Date.now(),day=86400000;
+          for(const[id,s]of Object.entries(data)){
+            if(s&&s.t&&(now-s.t>day))await dbDel('stories/'+id);
+          }
+        }
+      }catch(e){}
+      return _origRndSt();
+    };
+    rndSt();
+  }
+})();
+</script>
 
 </body>
  </html>

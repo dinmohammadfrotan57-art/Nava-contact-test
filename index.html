@@ -489,14 +489,15 @@ async function goCall(v){
     await initM(v);createPC(t);
     const offer=await pc.createOffer();await pc.setLocalDescription(offer);
       
-       clearTimeout(window.callTimer);
+        clearTimeout(window.callTimer);
     window.callTimer = setTimeout(() => {
-      const stTxt = document.getElementById('callStTxt')?.innerText || '';
-      if (remoteId === t && !stTxt.includes('مکالمه') && !stTxt.includes('متصل')) {
+      const stTxt = (document.getElementById('callStTxt').innerText || '').toLowerCase();
+      if (remoteId === t && !stTxt.includes('مکالمه') && !stTxt.includes('conversation') && !stTxt.includes('متصل') && !stTxt.includes('connected')) {
         alert('مخاطب پاسخ نداد');
         endC();
       }
     }, 25000);
+ 
 
        // بیدار کردن گوشی مخاطب در پس‌زمینه
     (async () => {

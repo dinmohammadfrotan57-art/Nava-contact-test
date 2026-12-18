@@ -2203,6 +2203,131 @@ syncMyGroups=async function(){
   setInterval(initAll, 1500);
 })();
 </script>
+<!-- Nava WhatsApp-Style Layout Positioning Module (v29) -->
+<style>
+  /* ۱. نوار بالای صفحه چت (بازگشت + پروفایل یک سمت، تماس تصویری و صوتی سمت دیگر) */
+  .chat-header, #chatHeader, [id*="chatHeader"] {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 8px 12px !important;
+    gap: 8px !important;
+  }
+  .nava-wa-call-group {
+    display: flex !important;
+    align-items: center !important;
+    gap: 14px !important;
+    margin-right: auto !important;
+  }
+
+  /* ۲. نوار پایین تایپ پیام به سبک کپسولی واتساپ */
+  .chat-input-area, #chatInputArea, .input-bar, [id*="inputArea"], [class*="chat-footer"] {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 6px 10px !important;
+  }
+  .nava-wa-pill {
+    flex: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    background: rgba(128, 128, 128, 0.12) !important;
+    border-radius: 24px !important;
+    padding: 4px 12px !important;
+    gap: 6px !important;
+  }
+  .nava-wa-pill input, .nava-wa-pill textarea {
+    flex: 1 !important;
+    border: none !important;
+    background: transparent !important;
+    outline: none !important;
+    padding: 6px 4px !important;
+  }
+  .nava-wa-circle-btn {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    border-radius: 50% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  /* ۳. دکمه شناور مخاطبین پایین سمت راست */
+  .fab, #fabBtn, [id*="fab"] {
+    position: fixed !important;
+    bottom: 20px !important;
+    right: 20px !important;
+    left: auto !important;
+    width: 54px !important;
+    height: 54px !important;
+    border-radius: 16px !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.22) !important;
+    z-index: 95 !important;
+  }
+</style>
+<script>
+(function() {
+  function arrangeWhatsAppLayout() {
+    // مرتب‌سازی دکمه‌های تماس در هدر چت
+    const header = document.querySelector('.chat-header, #chatHeader, [id*="chatHeader"]');
+    if (header && !header.dataset.waArranged) {
+      const callBtns = Array.from(header.querySelectorAll('button, [role="button"]')).filter(b => {
+        const h = ((b.id || '') + ' ' + (b.className || '') + ' ' + (b.getAttribute('onclick') || '')).toLowerCase();
+        return h.includes('call') || h.includes('video') || h.includes('audio');
+      });
+      if (callBtns.length >= 1) {
+        const group = document.createElement('div');
+        group.className = 'nava-wa-call-group';
+        callBtns.forEach(btn => group.appendChild(btn));
+        header.appendChild(group);
+        header.dataset.waArranged = '1';
+      }
+    }
+
+    // مرتب‌سازی نوار تایپ پایین (کپسول متن + گیره داخل آن، دکمه دایره‌ای ویس/ارسال بیرون)
+    const footer = document.querySelector('.chat-input-area, #chatInputArea, .input-bar, [id*="inputArea"], [class*="chat-footer"]');
+    if (footer && !footer.dataset.waArranged) {
+      const input = footer.querySelector('input[type="text"], textarea');
+      if (input) {
+        const pill = document.createElement('div');
+        pill.className = 'nava-wa-pill';
+        const btns = Array.from(footer.querySelectorAll('button, [role="button"]'));
+        let micBtn = null, sendBtn = null, attachBtns = [];
+
+        btns.forEach(b => {
+          const h = ((b.id || '') + ' ' + (b.className || '') + ' ' + (b.getAttribute('onclick') || '')).toLowerCase();
+          if (h.includes('mic') || h.includes('voice') || h.includes('record')) micBtn = b;
+          else if (h.includes('send')) sendBtn = b;
+          else attachBtns.push(b);
+        });
+
+        footer.innerHTML = '';
+        pill.appendChild(input);
+        attachBtns.forEach(b => pill.appendChild(b));
+        footer.appendChild(pill);
+
+        if (micBtn) { micBtn.classList.add('nava-wa-circle-btn'); footer.appendChild(micBtn); }
+        if (sendBtn) { sendBtn.classList.add('nava-wa-circle-btn'); footer.appendChild(sendBtn); }
+
+        // سوئیچ هوشمند ویس و ارسال مثل واتساپ هنگام تایپ
+        if (micBtn && sendBtn) {
+          sendBtn.style.display = 'none';
+          input.addEventListener('input', () => {
+            const hasText = input.value.trim().length > 0;
+            sendBtn.style.display = hasText ? 'inline-flex' : 'none';
+            micBtn.style.display = hasText ? 'none' : 'inline-flex';
+          });
+        }
+        footer.dataset.waArranged = '1';
+      }
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', arrangeWhatsAppLayout);
+  setInterval(arrangeWhatsAppLayout, 1000);
+})();
+</script>
 
   </body>
  </html>

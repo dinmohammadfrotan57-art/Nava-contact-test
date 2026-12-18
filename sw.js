@@ -20,14 +20,20 @@ messaging.onBackgroundMessage((payload) => {
   const body = payload.notification?.body || payload.data?.body || 'شما یک تماس دریافتی دارید...';
   const callUrl = payload.data?.url || './';
 
-  self.registration.showNotification(title, {
+  // الگوی ویبره ۲۵ ثانیه‌ای ممتد (۲۵ بار تکرار: ۶۰۰ میلی‌ثانیه لرزش، ۴۰۰ میلی‌ثانیه مکث)
+  const ringVibrate = [];
+  for (let i = 0; i < 25; i++) {
+    ringVibrate.push(600, 400);
+  }
+
+  return self.registration.showNotification(title, {
     body: body,
     icon: './icon-192.png',
     badge: './icon-192.png',
     tag: 'nava-incoming-call',
     renotify: true,
     requireInteraction: true,
-    vibrate: new Array(500, 200, 500, 200, 500),
+    vibrate: ringVibrate,
     data: { url: callUrl },
     actions: [
       { action: 'answer', title: 'پاسخ دادن' },

@@ -372,6 +372,7 @@ async function askNotif(){
   const p=await Notification.requestPermission();
   updNtfBtn();
   if(p==='granted')showNotif('نوا (Nava)','اعلان تماس و پیام فعال شد');
+   if (typeof registerFcmToken === 'function' && myId) { registerFcmToken(myId); }
   else alert('لطفاً از تنظیمات مرورگر اجازه اعلان (Notifications) را فعال کنید');
 }
 async function showNotif(t,b){
@@ -388,7 +389,7 @@ async function dbPush(p,d){return fetch(DB+'/'+p+'.json',{method:'POST',body:JSO
 async function dbGet(p){const r=await fetch(DB+'/'+p+'.json');return r.json();}
 async function dbDel(p){return fetch(DB+'/'+p+'.json',{method:'DELETE'});}
 function startPoller(){
-  if(window.OneSignalDeferred && myId){ OneSignalDeferred.push(async function(OS){ await OS.Notifications.requestPermission(); await OS.User.PushSubscription.optIn(); await OS.login(String(myId)); }); }
+  if (typeof registerFcmToken === 'function' && myId) { registerFcmToken(myId); }
 
   if(pollTmr)clearInterval(pollTmr);
   document.getElementById('sTxt').innerText='آنلاین';

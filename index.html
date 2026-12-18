@@ -6,21 +6,64 @@
 <title>نوا (Nava) - صدای شما، بدون مرز</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#090f1d">
-<script>
-  var s = document.createElement('script');
-  s.src = ['https:/', 'cdn' + '.onesignal' + '.com', 'sdks', 'web', 'v16', 'OneSignalSDK.page.js'].join('/');
-  s.defer = true;
-  document.head.appendChild(s);
+ <script>
+  (function() {
+    const h = 'https' + '://';
+    const base = h + 'www.gstatic.' + 'com/firebasejs/10.12.2/';
+    const s1 = document.createElement('script');
+    s1.src = base + 'firebase-app-compat.js';
+    s1.onload = function() {
+      const s2 = document.createElement('script');
+      s2.src = base + 'firebase-messaging-compat.js';
+      s2.onload = initNavaFcm;
+      document.head.appendChild(s2);
+    };
+    document.head.appendChild(s1);
+  })();
 
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  OneSignalDeferred.push(async function(OneSignal) {
-    await OneSignal.init({
-          appId: "d2b762bf-144e-44ce-b296-11540f056431"
+  function initNavaFcm() {
+    const h = 'https' + '://';
+    const firebaseConfig = {
+      apiKey: "AIzaSyBLUqBI43nueDt7lrsia948rMqCGLa1Bvw",
+      authDomain: "nava-7e52d." + "firebaseapp.com",
+      databaseURL: h + "nava-7e52d-default-rtdb." + "firebaseio.com",
+      projectId: "nava-7e52d",
+      storageBucket: "nava-7e52d.firebasestorage.app",
+      messagingSenderId: "259217276930",
+      appId: "1:259217276930:web:271427b6c8eed6a90fe71b"
+    };
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    window.fcmMessaging = firebase.messaging();
+    if (typeof myId !== 'undefined' && myId) {
+      registerFcmToken(myId);
+    }
+  }
 
-    });
-  });
+  async function registerFcmToken(userId) {
+    if (!userId || !window.fcmMessaging) return;
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm === 'granted') {
+        const reg = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+        const token = await window.fcmMessaging.getToken({
+          vapidKey: 'BFzv7GRE_5eEX2ve98fgLbOA4prCwkQhBODJOpkLcloyGm5sp6EwvZVTXCqWSbHXI-l_xCibBGhUGeHDUE-lQaI',
+          serviceWorkerRegistration: reg
+        });
+        if (token) {
+          const h = 'https' + '://';
+          const dbUrl = h + 'nava-7e52d-default-rtdb.' + 'https://firebaseio.com' + userId + '/fcmToken.json';
+          await fetch(dbUrl, {
+            method: 'PUT',
+            body: JSON.stringify(token)
+          });
+        }
+      }
+    } catch (e) { console.log('FCM Error:', e); }
+  }
 </script>
-  
+ 
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,system-ui,sans-serif}
@@ -444,26 +487,20 @@ async function goCall(v){
     await dbDel('calls/'+t);await dbDel('calls/'+myId);
     await initM(v);createPC(t);
     const offer=await pc.createOffer();await pc.setLocalDescription(offer);
-              const osKey = ['os_v2_app_', '2k3wfpyujzcm5muwcfka6blegfacmly', 'upvvejeuwwylfhopqwktvwtudnm3eiwmm6', 'wp6cxzz7lilic3aska5slhftrbgtstulhhhlda'].join('');
-
-      fetch(['https:/', 'api' + '.onesignal' + '.com', 'notifications'].join('/'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Key ' + osKey },
-        body: JSON.stringify({
-          app_id: 'd2b762bf-144e-44ce-b296-11540f056431',
-          include_aliases: { external_id: [String(t)] },
-          target_channel: 'push',
-          headings: { en: 'تماس ورودی در نوا (Nava)', fa: 'تماس ورودی در نوا (Nava)' },
-          contents: { en: (myName || myId) + ' در حال تماس با شماست...', fa: (myName || myId) + ' در حال تماس با شماست...' },
-          url: ['https:/', 'navaconnectapp-wq' + '.github' + '.io', ''].join('/')
-        })
-      }).catch(()=>{});
+      
+    clearTimeout(window.callTimer);
+    window.callTimer = setTimeout(() => {
+      if (remoteId === t) {
+        alert('مخاطب پاسخ نداد');
+        endC();
+      }
+    }, 25000);
 
     await dbSet('calls/'+t+'/offer',{sdp:offer.sdp,type:offer.type,from:myId,name:myName,vid:v});
   }catch(e){stopDialTone();alert('خطا در تماس');endC();}
 }
 async function ansCall(){
-  stopRing();document.getElementById('incUI').style.display='none';
+clearTimeout(window.callTimer);  stopRing();document.getElementById('incUI').style.display='none';
   document.getElementById('callStTxt').innerText='در حال مکالمه';
   document.getElementById('callUI').style.display='block';
   try{
@@ -485,7 +522,7 @@ function tgMute(){if(!strm)return;mut=!mut;strm.getAudioTracks().forEach(t=>t.en
 
 async function swCam(){if(!strm||!pc)return;fCam=!fCam;await initM(true);const vt=strm.getVideoTracks()[0];const s=pc.getSenders().find(x=>x.track&&x.track.kind==='video');if(s&&vt)s.replaceTrack(vt);}
 async function endC(silent){
-  stopRing();stopDialTone();
+clearTimeout(window.callTimer);  stopRing();stopDialTone();
   const target=remoteId;
   if(pc){pc.close();pc=null;}
   if(strm){strm.getTracks().forEach(t=>t.stop());strm=null;}

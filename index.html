@@ -2203,7 +2203,7 @@ syncMyGroups=async function(){
   setInterval(initAll, 1500);
 })();
 </script>
-<!-- Nava WhatsApp True Dual-Video Swap & No-Flicker FAB (v35.3) -->
+<!-- Nava WhatsApp Call Center Bar & Dual Video Fix (v35.4) -->
 <style>
   #chatList button { display: none !important; }
   #chatList > div {
@@ -2219,31 +2219,32 @@ syncMyGroups=async function(){
   }
   #chatList { padding-bottom: 85px !important; }
 
+  /* قفل شدن دقیق نوار دکمه‌ها در مرکز پایین صفحه (سازگار با RTL) */
   #callUI .c-bar {
-    position: fixed !important; bottom: 24px !important; left: 50% !important;
-    transform: translateX(-50%) !important; z-index: 9999 !important;
-    background: rgba(20, 25, 35, 0.88) !important; backdrop-filter: blur(10px) !important;
-    border-radius: 30px !important; padding: 10px 18px !important;
-    width: max-content !important; gap: 14px !important; margin: 0 !important;
+    position: fixed !important; bottom: 26px !important;
+    left: 0 !important; right: 0 !important; margin: 0 auto !important;
+    transform: none !important; z-index: 9999 !important;
+    background: rgba(20, 25, 35, 0.9) !important; backdrop-filter: blur(10px) !important;
+    border-radius: 30px !important; padding: 10px 14px !important;
+    width: max-content !important; max-width: 94vw !important;
+    display: flex !important; justify-content: center !important; align-items: center !important; gap: 10px !important;
   }
 
-  /* استایل کادر کوچک (چه برای تصویر خودت چه برای طرف مقابل هنگام جابه‌جایی) */
   .wa-mini-box {
     position: fixed !important; top: 65px !important; left: 14px !important;
     right: auto !important; bottom: auto !important;
     width: 105px !important; height: 148px !important;
-    border: 1.5px solid rgba(255,255,255,0.4) !important; border-radius: 16px !important;
+    border: 1.5px solid rgba(255,255,255,0.45) !important; border-radius: 16px !important;
     z-index: 999 !important; box-shadow: 0 8px 20px rgba(0,0,0,0.45) !important;
     object-fit: cover !important; transition: all 0.25s ease !important;
   }
-  /* استایل تصویر تمام‌صفحه */
   .wa-full-box {
     position: fixed !important; inset: 0 !important;
     width: 100% !important; height: 100% !important;
     border-radius: 0 !important; border: none !important; z-index: 990 !important;
     object-fit: cover !important; transition: all 0.25s ease !important;
   }
-  #pip { touch-action: none !important; cursor: grab !important; }
+  #callUI video { touch-action: none !important; cursor: pointer !important; }
 
   body.nava-no-fab button[style*="fixed"],
   body.nava-no-fab .fab,
@@ -2251,7 +2252,6 @@ syncMyGroups=async function(){
     display: none !important; visibility: hidden !important; opacity: 0 !important;
   }
 </style>
-
 <script>
 (function() {
   let isSwapped = false;
@@ -2283,55 +2283,56 @@ syncMyGroups=async function(){
       });
     }
 
-    const pip = document.getElementById('pip');
-    const rem = document.getElementById('remVid') || document.querySelector('#callUI video:not(#pip)');
-    if (pip && rem && !pip.dataset.waDual) {
-      pip.dataset.waDual = '1';
-      let sx = 0, sy = 0, ox = 0, oy = 0, moved = false;
+    if (callUI) {
+      const vids = Array.from(callUI.querySelectorAll('video'));
+      const pip = document.getElementById('pip') || vids[1];
+      const rem = vids.find(v => v !== pip);
 
-      function toggleVideoSwap() {
-        isSwapped = !isSwapped;
-        if (isSwapped) {
-          pip.classList.remove('wa-mini-box'); pip.classList.add('wa-full-box');
-          pip.style.left = '0'; pip.style.top = '0';
-          rem.classList.remove('wa-full-box'); rem.classList.add('wa-mini-box');
-        } else {
-          rem.classList.remove('wa-mini-box'); rem.classList.add('wa-full-box');
-          rem.style.left = '0'; rem.style.top = '0';
-          pip.classList.remove('wa-full-box'); pip.classList.add('wa-mini-box');
+      if (pip && rem && !pip.dataset.waDual2) {
+        pip.dataset.waDual2 = '1';
+        let sx = 0, sy = 0, ox = 0, oy = 0, moved = false;
+
+        function swapVideos() {
+          isSwapped = !isSwapped;
+          const mini = isSwapped ? rem : pip;
+          const full = isSwapped ? pip : rem;
+          full.classList.remove('wa-mini-box'); full.classList.add('wa-full-box');
+          full.style.left = '0'; full.style.top = '0';
+          mini.classList.remove('wa-full-box'); mini.classList.add('wa-mini-box');
         }
+
+        [pip, rem].forEach(v => {
+          v.addEventListener('touchstart', e => {
+            if (!v.classList.contains('wa-mini-box') && v !== pip) return;
+            const t = e.touches[0];
+            sx = t.clientX; sy = t.clientY; moved = false;
+            v.style.transition = 'none';
+            const r = v.getBoundingClientRect();
+            ox = r.left; oy = r.top;
+          }, { passive: true });
+
+          v.addEventListener('touchmove', e => {
+            if (!v.classList.contains('wa-mini-box') && !(v === pip && !isSwapped)) return;
+            const t = e.touches[0];
+            if (Math.abs(t.clientX - sx) > 6 || Math.abs(t.clientY - sy) > 6) moved = true;
+            if (moved) {
+              v.style.left = Math.max(10, Math.min(window.innerWidth - v.offsetWidth - 10, ox + (t.clientX - sx))) + 'px';
+              v.style.top = Math.max(10, Math.min(window.innerHeight - v.offsetHeight - 10, oy + (t.clientY - sy))) + 'px';
+            }
+          }, { passive: true });
+
+          v.addEventListener('touchend', () => {
+            v.style.transition = 'all 0.25s ease';
+            if (!moved) {
+              if (v.classList.contains('wa-mini-box') || (v === pip && !isSwapped)) swapVideos();
+            } else {
+              const r = v.getBoundingClientRect();
+              v.style.left = ((r.left + r.width / 2) < window.innerWidth / 2 ? 14 : (window.innerWidth - r.width - 14)) + 'px';
+              v.style.top = ((r.top + r.height / 2) < window.innerHeight / 2 ? 65 : (window.innerHeight - r.height - 95)) + 'px';
+            }
+          });
+        });
       }
-
-      // ضربه روی تصویر طرف مقابل وقتی کوچک شده باشد هم آن را برمی‌گرداند
-      rem.addEventListener('click', () => { if (isSwapped) toggleVideoSwap(); });
-
-      pip.addEventListener('touchstart', e => {
-        if (isSwapped) return;
-        const t = e.touches[0];
-        sx = t.clientX; sy = t.clientY; moved = false;
-        pip.style.transition = 'none';
-        const r = pip.getBoundingClientRect();
-        ox = r.left; oy = r.top;
-      }, { passive: true });
-
-      pip.addEventListener('touchmove', e => {
-        if (isSwapped) return;
-        const t = e.touches[0];
-        if (Math.abs(t.clientX - sx) > 6 || Math.abs(t.clientY - sy) > 6) moved = true;
-        pip.style.left = Math.max(10, Math.min(window.innerWidth - pip.offsetWidth - 10, ox + (t.clientX - sx))) + 'px';
-        pip.style.top = Math.max(10, Math.min(window.innerHeight - pip.offsetHeight - 10, oy + (t.clientY - sy))) + 'px';
-      }, { passive: true });
-
-      pip.addEventListener('touchend', () => {
-        pip.style.transition = 'all 0.25s ease';
-        if (!moved) {
-          toggleVideoSwap();
-        } else if (!isSwapped) {
-          const r = pip.getBoundingClientRect();
-          pip.style.left = ((r.left + r.width / 2) < window.innerWidth / 2 ? 14 : (window.innerWidth - r.width - 14)) + 'px';
-          pip.style.top = ((r.top + r.height / 2) < window.innerHeight / 2 ? 65 : (window.innerHeight - r.height - 95)) + 'px';
-        }
-      });
     }
   }
   setInterval(polishCallAndMain, 400);

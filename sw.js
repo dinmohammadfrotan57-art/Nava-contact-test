@@ -1,52 +1,52 @@
-const DB = 'https://nava-7e52d-default-rtdb' + '.firebaseio.com';
-let savedId = '';
-let bgTimer = null;
+const h = 'https' + '://';
+const CDN = h + 'www.gstatic.' + 'com/firebasejs/10.12.2/';
+importScripts(CDN + 'firebase-app-compat.js');
+importScripts(CDN + 'firebase-messaging-compat.js');
 
-self.addEventListener('install', e => {
-  self.skipWaiting();
+firebase.initializeApp({
+  apiKey: "AIzaSyBLUqBI43nueDt7lrsia948rMqCGLa1Bvw",
+  authDomain: "nava-7e52d." + "firebaseapp.com",
+  databaseURL: h + "nava-7e52d-default-rtdb." + "firebaseio.com",
+  projectId: "nava-7e52d",
+  storageBucket: "nava-7e52d.firebasestorage.app",
+  messagingSenderId: "259217276930",
+  appId: "1:259217276930:web:271427b6c8eed6a90fe71b"
 });
 
-self.addEventListener('activate', e => {
-  e.waitUntil(self.clients.claim());
+const messaging = firebase.messaging();
+
+messaging.onBackgroundMessage((payload) => {
+  const title = payload.notification?.title || payload.data?.title || 'تماس ورودی نوا (Nava)';
+  const body = payload.notification?.body || payload.data?.body || 'شما یک تماس دریافتی دارید...';
+  const callUrl = payload.data?.url || './';
+
+  self.registration.showNotification(title, {
+    body: body,
+    icon: './icon-192.png',
+    badge: './icon-192.png',
+    tag: 'nava-incoming-call',
+    renotify: true,
+    requireInteraction: true,
+    vibrate: new Array(500, 200, 500, 200, 500),
+    data: { url: callUrl },
+    actions: [
+      { action: 'answer', title: 'پاسخ دادن' },
+      { action: 'decline', title: 'رد تماس' }
+    ]
+  });
 });
 
-self.addEventListener('message', e => {
-  if (e.data && e.data.type === 'SET_ID') {
-    savedId = e.data.id || '';
-    startBgWatch();
-  }
-});
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  if (event.action === 'decline') return;
 
-function startBgWatch() {
-  if (bgTimer) clearInterval(bgTimer);
-  if (!savedId) return;
-  bgTimer = setInterval(async () => {
-    try {
-      const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-      const hasVisible = list.some(c => c.visibilityState === 'visible');
-      if (hasVisible) return;
-
-      const res = await fetch(DB + '/calls/' + savedId + '.json');
-      const box = await res.json();
-      if (box && box.offer) {
-        await self.registration.showNotification('📞 تماس ورودی نوا', {
-          body: 'تماس از طرف ' + (box.offer.name || box.offer.from),
-          tag: 'nava-call',
-          renotify: true,
-          requireInteraction: true,
-          vibrate: [600, 300, 600, 300, 600]
-        });
+  const targetUrl = event.notification.data?.url || './';
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ('focus' in client) return client.focus();
       }
-    } catch (e) {}
-  }, 4000);
-}
-
-self.addEventListener('notificationclick', e => {
-  e.notification.close();
-  e.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-      if (list.length > 0) return list[0].focus();
-      return self.clients.openWindow('./');
+      if (clients.openWindow) return clients.openWindow(targetUrl);
     })
   );
 });

@@ -2203,7 +2203,7 @@ syncMyGroups=async function(){
   setInterval(initAll, 1500);
 })();
 </script>
-<!-- Nava WhatsApp Call Swap, Corner Snap & Hide FAB (v35) -->
+<!-- Nava WhatsApp Smooth PiP Expand & Hide FAB (v35.1) -->
 <style>
   #chatList button { display: none !important; }
   #chatList > div {
@@ -2222,18 +2222,23 @@ syncMyGroups=async function(){
     background: rgba(20, 25, 35, 0.85) !important; backdrop-filter: blur(10px) !important;
     border-radius: 30px !important; padding: 10px 18px !important;
     margin: 0 auto 18px auto !important; width: fit-content !important; gap: 14px !important;
+    position: relative !important; z-index: 1005 !important;
   }
   #pip {
     border: 1.5px solid rgba(255,255,255,0.35) !important; border-radius: 16px !important;
     touch-action: none !important; cursor: grab !important; z-index: 999 !important;
     box-shadow: 0 8px 20px rgba(0,0,0,0.45) !important;
-    transition: left 0.25s ease, top 0.25s ease !important;
+    transition: all 0.25s ease !important;
+  }
+  #pip.pip-full {
+    left: 0 !important; top: 0 !important; right: 0 !important; bottom: 0 !important;
+    width: 100vw !important; height: 100vh !important;
+    border-radius: 0 !important; border: none !important; z-index: 990 !important;
+    object-fit: cover !important;
   }
 </style>
 <script>
 (function() {
-  let pipSwapped = false;
-
   function polishCallAndMain() {
     const chatsTab = document.getElementById('t-chats');
     const room = document.getElementById('chatRoom');
@@ -2244,15 +2249,13 @@ syncMyGroups=async function(){
     const isCalling = (callUI && callUI.offsetHeight > 50) || (incUI && incUI.offsetHeight > 50);
     const showFab = chatsTab && chatsTab.classList.contains('act') && !isChatOpen && !isCalling;
 
-    // مخفی کردن قطعی دکمه سبز شناور در چت، تماس و تب‌های دیگر
     document.querySelectorAll('button, div').forEach(el => {
       const s = getComputedStyle(el);
-      if (s.position === 'fixed' && parseInt(s.bottom) > 50 && parseInt(s.bottom) < 120 && parseInt(s.right) < 40 && el.offsetWidth >= 45 && el.offsetWidth <= 65) {
-        el.style.display = showFab ? 'flex' : 'none';
+      if (s.position === 'fixed' && parseInt(s.bottom) > 40 && parseInt(s.bottom) < 130 && parseInt(s.right) < 50 && el.offsetWidth >= 42 && el.offsetWidth <= 70) {
+        el.style.setProperty('display', showFab ? 'flex' : 'none', 'important');
       }
     });
 
-    // تبدیل ردیف‌های لیست چت
     const list = document.getElementById('chatList');
     if (list) {
       Array.from(list.children).forEach(row => {
@@ -2269,14 +2272,13 @@ syncMyGroups=async function(){
       });
     }
 
-    // حرکت لمسی + چسبیدن به گوشه + بزرگ/کوچک شدن تصویر با لمس (#pip)
     const pip = document.getElementById('pip');
-    const rem = document.getElementById('remVid') || document.querySelector('#callUI video:not(#pip)');
     if (pip && !pip.dataset.waPip) {
       pip.dataset.waPip = '1';
       let sx = 0, sy = 0, ox = 0, oy = 0, moved = false;
 
       pip.addEventListener('touchstart', e => {
+        if (pip.classList.contains('pip-full')) return;
         const t = e.touches[0];
         sx = t.clientX; sy = t.clientY; moved = false;
         pip.style.transition = 'none';
@@ -2285,6 +2287,7 @@ syncMyGroups=async function(){
       }, { passive: true });
 
       pip.addEventListener('touchmove', e => {
+        if (pip.classList.contains('pip-full')) return;
         const t = e.touches[0];
         if (Math.abs(t.clientX - sx) > 6 || Math.abs(t.clientY - sy) > 6) moved = true;
         pip.style.right = 'auto'; pip.style.bottom = 'auto';
@@ -2293,21 +2296,13 @@ syncMyGroups=async function(){
       }, { passive: true });
 
       pip.addEventListener('touchend', () => {
-        pip.style.transition = 'left 0.25s ease, top 0.25s ease';
-        if (!moved && rem) {
-          // ضربه کوتاه (Tap): جابه‌جایی تصویر بزرگ و کوچک
-          pipSwapped = !pipSwapped;
-          const tmp = pip.srcObject;
-          pip.srcObject = rem.srcObject;
-          rem.srcObject = tmp;
-          pip.style.transform = pipSwapped ? 'scaleX(1)' : '';
-        } else {
-          // رها کردن بعد از کشیدن: چسبیدن نرم به نزدیک‌ترین گوشه صفحه
+        pip.style.transition = 'all 0.25s ease';
+        if (!moved) {
+          pip.classList.toggle('pip-full');
+        } else if (!pip.classList.contains('pip-full')) {
           const r = pip.getBoundingClientRect();
-          const snapLeft = (r.left + r.width / 2) < window.innerWidth / 2 ? 14 : (window.innerWidth - r.width - 14);
-          const snapTop = (r.top + r.height / 2) < window.innerHeight / 2 ? 65 : (window.innerHeight - r.height - 95);
-          pip.style.left = snapLeft + 'px';
-          pip.style.top = snapTop + 'px';
+          pip.style.left = ((r.left + r.width / 2) < window.innerWidth / 2 ? 14 : (window.innerWidth - r.width - 14)) + 'px';
+          pip.style.top = ((r.top + r.height / 2) < window.innerHeight / 2 ? 65 : (window.innerHeight - r.height - 95)) + 'px';
         }
       });
     }

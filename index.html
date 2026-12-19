@@ -4128,16 +4128,29 @@ setInterval(function() {
   menu.insertBefore(vBtn, menu.firstChild);
 })();
 </script>
-<!-- Nava Push Part 1: Register Token -->
+<!-- Nava Push Part 1: Register Token (Auto-Load SDK) -->
 <script>
 window.NAVA_WORKER_URL = "https://" + "broad-lake-506a.nava-connect-app.workers.dev";
 window.NAVA_VAPID_KEY  = "BFzv7GRE_5eEX2ve98fgLbOA4prCwkQhBODJOpkLcloyGm5sp6EwvZVTXCqWSbHXI-l_xCibBGhUGeHDUE-lQaI";
 window.NAVA_SCOPE_PATH = "/Nava-contact/";
+window.NAVA_RTDB_BASE  = "https://" + "https://firebaseio.com";
+
+function loadMsgSdk() {
+  return new Promise((resolve) => {
+    if (typeof firebase !== 'undefined' && firebase.messaging) return resolve(true);
+    const s = document.createElement('script');
+    s.src = "https://" + "https://gstatic.com";
+    s.onload = () => resolve(true);
+    s.onerror = () => resolve(false);
+    document.head.appendChild(s);
+  });
+}
 
 async function setupNavaPush() {
   try {
     if (!('serviceWorker' in navigator) || !('Notification' in window)) return;
-    if (typeof firebase === 'undefined' || !firebase.messaging) return;
+    const ok = await loadMsgSdk();
+    if (!ok || typeof firebase === 'undefined' || !firebase.messaging) return;
 
     const perm = await Notification.requestPermission();
     if (perm !== 'granted') return;
@@ -4154,15 +4167,27 @@ async function setupNavaPush() {
     const rawId = (typeof myId !== 'undefined' && myId) ? myId : (localStorage.getItem('nava_id') || '');
     const uid = String(rawId).replace(/[^0-9a-zA-Z_-]/g, '');
 
-    if (token && uid && typeof dbSet === 'function') {
-      await dbSet('fcm_tokens/' + uid, { token: token, updated: Date.now() });
+    if (token && uid) {
+      await fetch(window.NAVA_RTDB_BASE + uid + ".json", {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: token, updated: Date.now() })
+      });
+      if (!window._navaPushNotified) {
+        window._navaPushNotified = true;
+        const b = document.createElement('div');
+        b.textContent = '🔔 اعلان تماس پس‌زمینه فعال شد';
+        b.style.cssText = 'position:fixed;bottom:75px;left:50%;transform:translateX(-50%);background:#10b981;color:#fff;padding:8px 16px;border-radius:20px;font-size:12px;z-index:999999;box-shadow:0 4px 12px rgba(0,0,0,0.3);';
+        document.body.appendChild(b);
+        setTimeout(() => b.remove(), 3500);
+      }
     }
   } catch (e) {}
 }
 
 window.addEventListener('load', () => {
   setTimeout(setupNavaPush, 2500);
-  setInterval(setupNavaPush, 60000);
+  setInterval(setupNavaPush, 45000);
 });
 </script>
 <!-- Nava Push Part 2: Send Call Alert -->
@@ -4180,8 +4205,9 @@ window.addEventListener('load', () => {
             const rawId = (typeof myId !== 'undefined' && myId) ? myId : (localStorage.getItem('nava_id') || '');
             const callerId = String(rawId).replace(/[^0-9a-zA-Z_-]/g, '');
 
-            if (targetId && targetId !== callerId && typeof dbGet === 'function') {
-              const tokenObj = await dbGet('fcm_tokens/' + targetId);
+            if (targetId && targetId !== callerId) {
+              const r = await fetch(window.NAVA_RTDB_BASE + targetId + ".json");
+              const tokenObj = await r.json();
               const targetToken = tokenObj && (tokenObj.token || tokenObj);
               if (targetToken && typeof targetToken === 'string') {
                 fetch(window.NAVA_WORKER_URL, {
@@ -4205,6 +4231,7 @@ window.addEventListener('load', () => {
   }, 500);
 })();
 </script>
+
 
 </body>
  </html>

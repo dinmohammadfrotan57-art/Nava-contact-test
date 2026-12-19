@@ -2873,6 +2873,42 @@ window._navaAvatars = window._navaAvatars || {};
   inpBar.insertBefore(imgBtn, mInp.nextSibling);
 })();
 </script>
+<!-- === نمایش عکس داخل حباب چت + مرتب کردن نوار پایین === -->
+<style>
+  /* مخفی کردن دکمه‌های ارسال تکراری در نوار پایین */
+  #chatRoom .cr-inp > button:not(#navaChatImgBtn):not([onclick*="rec"]):not(:first-of-type) {
+    display: none !important;
+  }
+</style>
+
+<script>
+(function() {
+  // رندر خودکار تصاویر ذخیره شده در پیام‌های چت
+  async function renderChatImages() {
+    if (typeof activeChat === 'undefined' || !activeChat || typeof myId === 'undefined' || !myId) return;
+    const box = document.getElementById('crMsgs');
+    if (!box) return;
+    try {
+      const data = await dbGet('chats/' + roomKey(myId, activeChat));
+      if (!data) return;
+      const msgs = Object.values(data).sort((a, b) => (a.t || 0) - (b.t || 0));
+      const domMsgs = box.querySelectorAll('.msg');
+      msgs.forEach((m, i) => {
+        if (m && m.img && domMsgs[i] && !domMsgs[i].querySelector('img.nava-chat-pic')) {
+          const im = document.createElement('img');
+          im.className = 'nava-chat-pic';
+          im.src = m.img;
+          im.style.cssText = 'max-width:210px;max-height:240px;border-radius:10px;display:block;margin-bottom:4px;cursor:pointer;';
+          im.onclick = () => window.open(m.img, '_blank');
+          domMsgs[i].insertBefore(im, domMsgs[i].firstChild);
+        }
+      });
+    } catch (e) {}
+  }
+
+  setInterval(renderChatImages, 1200);
+})();
+</script>
 
 
 </body>

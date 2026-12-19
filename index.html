@@ -4271,16 +4271,10 @@ window.addEventListener('load', () => {
     else { clearTimeout(hideTm); d.classList.remove('nava-dock-up'); d.classList.add('nava-dock-down'); }
   }, true);
 
-  async function keepAlive(on) {
+    async function keepAlive(on) {
     try {
-      if (on) {
-        if ('wakeLock' in navigator && !wl) wl = await navigator.wakeLock.request('screen');
-        if (!actx) {
-          const C = window.AudioContext || window.webkitAudioContext;
-          if (C) { actx = new C(); const o = actx.createOscillator(), g = actx.createGain(); g.gain.value = 0.0001; o.connect(g); g.connect(actx.destination); o.start(); }
-        } else if (actx.state === 'suspended') await actx.resume();
-        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
-      } else if (wl) { await wl.release(); wl = null; }
+      if (on && 'wakeLock' in navigator && !wl) wl = await navigator.wakeLock.request('screen');
+      else if (!on && wl) { await wl.release(); wl = null; }
     } catch (e) {}
   }
 
@@ -4457,7 +4451,23 @@ window.addEventListener('load', () => {
       }
     } catch(e) {}
 
-    syncUI();
+      syncUI();
+    // بروزرسانی خودکار نام مخاطبین ذخیره‌شده در لیست بی‌پاسخ
+    const curList = loadL();
+    let changed = false;
+    curList.forEach(item => {
+      if (!item.name || item.name === item.from) {
+        const cleanNum = String(item.from).replace(/[^0-9]/g, '');
+        // جستجو در کل localStorage و عناصر صفحه برای یافتن نام ذخیره شده کنار شماره
+        const chatEl = Array.from(document.querySelectorAll('div, span, p')).find(el => el.textContent && cleanNum.length >= 7 && el.textContent.includes(cleanNum) && el.parentElement && el.parentElement.innerText.split('\n').length >= 2);
+        if (chatEl && chatEl.parentElement) {
+          const lines = chatEl.parentElement.innerText.split('\n').map(s => s.trim()).filter(s => s && !s.includes(cleanNum) && s.length > 1);
+          if (lines[0]) { item.name = lines[0]; changed = true; }
+        }
+      }
+    });
+    if (changed) saveL(curList);
+
     const mid = getMidTab();
     if (mid && !mid.dataset.nmHook) {
       mid.dataset.nmHook = '1';
@@ -4465,20 +4475,28 @@ window.addEventListener('load', () => {
       mid.addEventListener('touchstart', () => tp = setTimeout(window.openNavaMissed, 500), { passive:true });
       mid.addEventListener('touchend', () => clearTimeout(tp));
     }
-    const rateCard = Array.from(document.querySelectorAll('div')).find(el => el.textContent && el.textContent.includes('نرخ لحظه‌ای ارز') && el.offsetParent !== null && !el.dataset.nmCard);
-    if (rateCard && rateCard.parentElement && !document.getElementById('navaMissProfileCard')) {
-      rateCard.dataset.nmCard = '1';
-      const card = document.createElement('div');
-      card.id = 'navaMissProfileCard';
-      card.style.cssText = 'background:#162026;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:14px 16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;';
-      card.innerHTML = '<div style="display:flex;align-items:center;gap:10px;"><span style="font-size:18px;">📵</span><div><div style="color:#f87171;font-weight:bold;font-size:13px;">تماس‌های بی‌پاسخ</div><div style="color:#9ca3af;font-size:11px;">مشاهده، کپی و ذخیره شماره‌های ناشناس</div></div></div><span id="navaMissCardCnt" style="background:#1f2c34;color:#e9edef;padding:4px 10px;border-radius:10px;font-size:11px;">مشاهده</span>';
-      card.onclick = window.openNavaMissed;
-      rateCard.parentElement.appendChild(card);
-      syncUI();
+    const rateEl = Array.from(document.querySelectorAll('div')).find(el => el.textContent && el.textContent.includes('نرخ لحظه‌ای ارز') && el.offsetParent !== null);
+    const existingCard = document.getElementById('navaMissProfileCard');
+    if (rateEl) {
+      if (!existingCard) {
+        const rateBox = rateEl.closest('div[style*="border-radius"], div[class*="card"], div[class*="rounded"]') || rateEl.parentElement;
+        const card = document.createElement('div');
+        card.id = 'navaMissProfileCard';
+        card.style.cssText = 'background:#162026;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:14px 16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;';
+        card.innerHTML = '<div style="display:flex;align-items:center;gap:10px;"><span style="font-size:18px;">📵</span><div><div style="color:#f87171;font-weight:bold;font-size:13px;">تماس‌های بی‌پاسخ</div><div style="color:#9ca3af;font-size:11px;">مشاهده، کپی و ذخیره شماره‌های ناشناس</div></div></div><span id="navaMissCardCnt" style="background:#1f2c34;color:#e9edef;padding:4px 10px;border-radius:10px;font-size:11px;">مشاهده</span>';
+        card.onclick = window.openNavaMissed;
+        rateBox.insertAdjacentElement('afterend', card);
+        syncUI();
+      } else {
+        existingCard.style.display = 'flex';
+      }
+    } else if (existingCard) {
+      existingCard.style.display = 'none';
     }
   }, 1500);
 })();
 </script>
+ 
 
 
 </body>

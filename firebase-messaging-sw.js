@@ -20,13 +20,14 @@ messaging.onBackgroundMessage((payload) => {
   const body = payload.notification?.body || payload.data?.body || 'شما یک تماس دریافتی دارید...';
   const callUrl = payload.data?.url || './';
 
-  self.registration.showNotification(title, {
+  return self.registration.showNotification(title, {
     body: body,
     icon: './icon-192.png',
     badge: './icon-192.png',
-    tag: 'nava-incoming-call',
+    tag: 'nava-call-' + Date.now(),
     renotify: true,
     requireInteraction: true,
+    silent: false,
     vibrate: new Array(500, 200, 500, 200, 500),
     data: { url: callUrl },
     actions: [

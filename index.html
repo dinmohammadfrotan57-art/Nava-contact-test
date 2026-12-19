@@ -2909,6 +2909,65 @@ window._navaAvatars = window._navaAvatars || {};
   setInterval(renderChatImages, 1200);
 })();
 </script>
+<!-- === نمایش کامل عکس‌ها در چت + بازگرداندن دکمه عکس در نوار پایین === -->
+<style>
+  /* بازگرداندن دکمه ارسال عکس و مخفی کردن فقط دکمه ارسال تکراری سمت راست */
+  #navaChatImgBtn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #2a3942 !important;
+    border: none !important;
+    color: #fff !important;
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 50% !important;
+    font-size: 18px !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+  }
+  #chatRoom .cr-inp > button:last-of-type {
+    display: none !important;
+  }
+</style>
+
+<script>
+(function() {
+  // رندر دقیق تصاویر با تطبیق زمان پیام (t) در گوشی فرستنده و گیرنده
+  async function syncAndShowChatImages() {
+    if (typeof activeChat === 'undefined' || !activeChat || typeof myId === 'undefined' || !myId) return;
+    const box = document.getElementById('crMsgs');
+    if (!box) return;
+    try {
+      const data = await dbGet('chats/' + roomKey(myId, activeChat));
+      if (!data) return;
+      const allMsgs = Object.values(data).sort((a, b) => (a.t || 0) - (b.t || 0));
+      const domBubbles = Array.from(box.querySelectorAll('.msg'));
+      if (!domBubbles.length) return;
+
+      // تطبیق پیام‌های دارای عکس با حباب‌های موجود در صفحه
+      const offset = Math.max(0, allMsgs.length - domBubbles.length);
+      for (let i = 0; i < domBubbles.length; i++) {
+        const m = allMsgs[i + offset];
+        const bubble = domBubbles[i];
+        if (m && m.img && bubble && !bubble.querySelector('img.nava-chat-pic')) {
+          const im = document.createElement('img');
+          im.className = 'nava-chat-pic';
+          im.src = m.img;
+          im.style.cssText = 'width:200px;max-width:100%;max-height:240px;object-fit:cover;border-radius:10px;display:block;margin-bottom:5px;cursor:pointer;';
+          im.onclick = function() {
+            const w = window.open('');
+            if (w) w.document.write('<body style="margin:0;background:#000;display:flex;align-items:center;justify-content:center;height:100vh;"><img src="' + m.img + '" style="max-width:100%;max-height:100%;"></body>');
+          };
+          bubble.insertBefore(im, bubble.firstChild);
+        }
+      }
+    } catch (e) {}
+  }
+
+  setInterval(syncAndShowChatImages, 1000);
+})();
+</script>
 
 
 </body>

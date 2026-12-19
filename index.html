@@ -3605,6 +3605,46 @@ window._navaAvatars = window._navaAvatars || {};
   }
 })();
 </script>
+<!-- === نگهبان دائمی دکمه‌های 🎥 و 🖼️ کنار کادر متن #mInp === -->
+<script>
+setInterval(function() {
+  const mInp = document.getElementById('mInp');
+  if (!mInp || !mInp.parentElement) return;
+  const bar = mInp.parentElement;
+
+  if (!document.getElementById('navaDirectImgBtn')) {
+    const fInp = document.createElement('input');
+    fInp.type = 'file'; fInp.accept = 'image/*'; fInp.style.display = 'none';
+
+    const imgB = document.createElement('button');
+    imgB.id = 'navaDirectImgBtn'; imgB.type = 'button'; imgB.innerHTML = '🖼️';
+    imgB.style.cssText = 'width:36px;height:36px;border-radius:50%;border:none;background:#2a3942;color:#fff;font-size:17px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;margin:0 2px;';
+    imgB.onclick = e => { e.preventDefault(); e.stopPropagation(); fInp.click(); };
+
+    fInp.onchange = async function() {
+      const f = this.files && this.files[0];
+      if (!f || typeof activeChat === 'undefined' || !activeChat) return;
+      const url = (typeof compImg === 'function') ? await compImg(f) : await new Promise(r => { const fr = new FileReader(); fr.onload = e => r(e.target.result); fr.readAsDataURL(f); });
+      await dbPush('chats/' + roomKey(myId, activeChat), { from: cleanId(myId), img: url, txt: '', t: Date.now(), seen: false });
+      this.value = '';
+    };
+    bar.appendChild(fInp);
+    bar.insertBefore(imgB, mInp.nextSibling);
+  }
+
+  if (!document.getElementById('navaDirectVidBtn')) {
+    const vidB = document.createElement('button');
+    vidB.id = 'navaDirectVidBtn'; vidB.type = 'button'; vidB.innerHTML = '🎥';
+    vidB.style.cssText = 'width:36px;height:36px;border-radius:50%;border:none;background:#0ea5e9;color:#fff;font-size:17px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;margin:0 2px;';
+    vidB.onclick = e => {
+      e.preventDefault(); e.stopPropagation();
+      if (typeof openNavaVidCam === 'function') openNavaVidCam('chat');
+      else alert('لطفاً یک بار صفحه را رفرش کنید');
+    };
+    bar.insertBefore(vidB, mInp.nextSibling);
+  }
+}, 800);
+</script>
 
 </body>
  </html>

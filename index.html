@@ -4487,11 +4487,21 @@ window.addEventListener('load', () => {
   }, 1500);
 })();
 </script>
-<!-- === محافظ ضد زنگ تکراری و کادر تماس در حین مکالمه === -->
+<!-- === محافظ ضد زنگ تکراری و خفه کردن کامل بوق زنگ در حین مکالمه === -->
 <script>
 (function() {
   if (window._navaAntiRingGuard) return;
   window._navaAntiRingGuard = true;
+
+  const allCtxs = [];
+  const OrigAC = window.AudioContext || window.webkitAudioContext;
+  if (OrigAC) {
+    window.AudioContext = window.webkitAudioContext = function(...args) {
+      const ctx = new OrigAC(...args);
+      allCtxs.push(ctx);
+      return ctx;
+    };
+  }
 
   let wasInActiveCall = false;
   let lastCallEndTime = 0;
@@ -4508,14 +4518,11 @@ window.addEventListener('load', () => {
       wasInActiveCall = false;
     }
 
-    // اگر در حال مکالمه هستی یا کمتر از ۸ ثانیه از جابه‌جایی صفحه گذشته:
     if (inCall || wasInActiveCall) {
-      // ۱. خفه کردن فوری هر صدای زنگ غیر از صدای مکالمه
+      allCtxs.forEach(c => { try { if (c.state === 'running') c.suspend(); } catch(e) {} });
       document.querySelectorAll('audio').forEach(a => {
         if (!a.srcObject) { try { a.pause(); a.currentTime = 0; a.muted = true; } catch(e) {} }
       });
-
-      // ۲. بستن و مخفی کردن فوری کادر مزاحم «تماس ورودی نوا» (دکمه سبز و قرمز)
       const incTitle = Array.from(document.querySelectorAll('div, h1, h2, h3, p, span')).find(el => el.offsetParent !== null && el.textContent && el.textContent.includes('تماس ورودی نوا'));
       if (incTitle) {
         let box = incTitle;
@@ -4526,16 +4533,15 @@ window.addEventListener('load', () => {
         }
         box.style.setProperty('display', 'none', 'important');
       }
-
-      // ۳. پاک کردن قطعی offer از مسیر /calls/ دیتابیس
       const uid = (typeof myId !== 'undefined' && myId) ? myId : (localStorage.getItem('nava_id') || localStorage.getItem('myId'));
       if (uid) {
         const cleanId = String(uid).replace(/[^0-9a-zA-Z_-]/g, '');
-               fetch(window.NAVA_RTDB_BASE.replace(/\/tokens\/?$/, '') + '/calls/' + cleanId + '/offer.json', { method: 'DELETE' }).catch(()=>{});
+        fetch(window.NAVA_RTDB_BASE.replace(/\/tokens\/?$/, '') + '/calls/' + cleanId + '/offer.json', { method: 'DELETE' }).catch(()=>{});
       }
     }
-  }, 400);
+  }, 300);
 })();
-</script> 
+</script>
+
 </body>
 </html>

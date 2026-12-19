@@ -4191,48 +4191,55 @@ window.addEventListener('load', () => {
   setInterval(setupNavaPush, 45000);
 });
 </script>
-<!-- Nava Push Part 2: Send Call Alert -->
+<!-- Nava Push Part 2: Send Call Alert (Direct Network Hook) -->
 <script>
 (function() {
-  const waitDb = setInterval(() => {
-    if (typeof window.dbSet === 'function' && !window.dbSet._navaPushHooked) {
-      clearInterval(waitDb);
-      const origDbSet = window.dbSet;
-      window.dbSet = async function(path, val) {
-        const res = await origDbSet.apply(this, arguments);
-        try {
-          if (path && path.startsWith('calls/') && val && val.offer && !val.bye) {
-            const targetId = path.split('/')[1];
-            const rawId = (typeof myId !== 'undefined' && myId) ? myId : (localStorage.getItem('nava_id') || '');
-            const callerId = String(rawId).replace(/[^0-9a-zA-Z_-]/g, '');
+  if (window._navaFetchHooked) return;
+  window._navaFetchHooked = true;
+  const origFetch = window.fetch;
+  let lastCallSent = 0;
 
-            if (targetId && targetId !== callerId) {
-              const r = await fetch(window.NAVA_RTDB_BASE + targetId + ".json");
-              const tokenObj = await r.json();
-              const targetToken = tokenObj && (tokenObj.token || tokenObj);
-              if (targetToken && typeof targetToken === 'string') {
-                fetch(window.NAVA_WORKER_URL, {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({
-                    token: targetToken,
-                    title: '📞 تماس ورودی نوا (Nava)',
-                    body: 'تماس از طرف ' + callerId + ' — برای پاسخ ضربه بزنید',
-                    url: "https://" + "navaconnectapp-wq.github.io/Nava-contact/"
-                  })
-                }).catch(() => {});
-              }
-            }
+  window.fetch = function(input, init) {
+    const res = origFetch.apply(this, arguments);
+    try {
+      const urlStr = (typeof input === 'string') ? input : (input && input.url ? input.url : '');
+      const method = (init && init.method ? init.method : 'GET').toUpperCase();
+
+      if (urlStr.includes('/calls/') && (method === 'PUT' || method === 'PATCH' || method === 'POST')) {
+        const bodyStr = init && init.body ? String(init.body) : '';
+        if (bodyStr.includes('"offer"') && !bodyStr.includes('"bye"')) {
+          const m = urlStr.match(/\/calls\/([^/.?]+)/);
+          const targetId = m ? m[1] : '';
+          const rawId = (typeof myId !== 'undefined' && myId) ? myId : (localStorage.getItem('nava_id') || '');
+          const callerId = String(rawId).replace(/[^0-9a-zA-Z_-]/g, '');
+
+          if (targetId && targetId !== callerId && (Date.now() - lastCallSent > 5000)) {
+            lastCallSent = Date.now();
+            origFetch(window.NAVA_RTDB_BASE + targetId + ".json")
+              .then(r => r.json())
+              .then(tokenObj => {
+                const targetToken = tokenObj && (tokenObj.token || tokenObj);
+                if (targetToken && typeof targetToken === 'string') {
+                  origFetch(window.NAVA_WORKER_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      token: targetToken,
+                      title: '📞 تماس ورودی نوا (Nava)',
+                      body: 'تماس از طرف ' + callerId + ' — برای پاسخ ضربه بزنید',
+                      url: "https://" + "navaconnectapp-wq.github.io/Nava-contact/"
+                    })
+                  }).catch(() => {});
+                }
+              }).catch(() => {});
           }
-        } catch (err) {}
-        return res;
-      };
-      window.dbSet._navaPushHooked = true;
-    }
-  }, 500);
+        }
+      }
+    } catch (e) {}
+    return res;
+  };
 })();
 </script>
-
 
 </body>
  </html>

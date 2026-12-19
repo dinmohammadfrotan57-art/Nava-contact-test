@@ -3249,6 +3249,44 @@ window._navaAvatars = window._navaAvatars || {};
   inpBar.appendChild(fInp);
 })();
 </script>
+<!-- === باز شدن عکس به صورت تمام‌صفحه داخل خود برنامه (حذف about:blank) === -->
+<script>
+(function() {
+  // مسدود کردن window.open برای تصاویر چت و نمایش تمام‌صفحه در خود برنامه
+  const _origOpen = window.open;
+  window.open = function(url) {
+    if (!url || String(url).startsWith('data:image')) return null;
+    return _origOpen.apply(this, arguments);
+  };
+
+  function openPicInApp(src) {
+    let box = document.getElementById('navaPicViewer');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'navaPicViewer';
+      box.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.96);z-index:999999;display:flex;align-items:center;justify-content:center;padding:10px;';
+      box.innerHTML = '<img id="navaPicViewerImg" style="max-width:100%;max-height:92vh;border-radius:10px;object-fit:contain;"><button type="button" style="position:fixed;top:16px;right:16px;width:40px;height:40px;border-radius:50%;border:none;background:#dc2626;color:#fff;font-size:22px;font-weight:bold;cursor:pointer;">×</button>';
+      box.onclick = () => { box.style.display = 'none'; };
+      document.body.appendChild(box);
+    }
+    document.getElementById('navaPicViewerImg').src = src;
+    box.style.display = 'flex';
+  }
+
+  // حذف onclick قدیمی از روی تصاویر چت و اتصال به نمایشگر داخل برنامه
+  setInterval(() => {
+    document.querySelectorAll('#chatRoom img').forEach(img => {
+      if (img.src && img.src.startsWith('data:image')) {
+        img.onclick = function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          openPicInApp(img.src);
+        };
+      }
+    });
+  }, 800);
+})();
+</script>
 
 </body>
  </html>

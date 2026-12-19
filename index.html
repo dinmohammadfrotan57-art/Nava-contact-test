@@ -4496,8 +4496,14 @@ window.addEventListener('load', () => {
   const allCtxs = [];
   const OrigAC = window.AudioContext || window.webkitAudioContext;
   if (OrigAC) {
-    window.AudioContext = window.webkitAudioContext = function(...args) {
+      window.AudioContext = window.webkitAudioContext = function(...args) {
       const ctx = new OrigAC(...args);
+      const origOsc = ctx.createOscillator.bind(ctx);
+      ctx.createOscillator = function() {
+        const osc = origOsc();
+        if (window._navaMuteOsc) { try { osc.frequency.value = 0; osc.connect = function(){ return osc; }; } catch(e) {} }
+        return osc;
+      };
       allCtxs.push(ctx);
       return ctx;
     };
@@ -4517,8 +4523,8 @@ window.addEventListener('load', () => {
     } else if (wasInActiveCall && (Date.now() - lastCallEndTime > 8000)) {
       wasInActiveCall = false;
     }
-
-    if (inCall || wasInActiveCall) {
+    window._navaMuteOsc = !!(inCall || wasInActiveCall);
+    if (window._navaMuteOsc) {
       allCtxs.forEach(c => { try { if (c.state === 'running') c.suspend(); } catch(e) {} });
       document.querySelectorAll('audio').forEach(a => {
         if (!a.srcObject) { try { a.pause(); a.currentTime = 0; a.muted = true; } catch(e) {} }

@@ -4414,7 +4414,7 @@ window.addEventListener('load', () => {
       if (Array.from(document.querySelectorAll('video')).some(v => v.srcObject && v.readyState >= 2)) {
         document.querySelectorAll('audio').forEach(a => { if (!a.srcObject) { a.pause(); a.currentTime = 0; } });
         const uidClear = (typeof myId !== 'undefined' && myId) ? myId : (localStorage.getItem('nava_id') || localStorage.getItem('myId'));
-              if (uidClear) fetch('https://' + 'nava-7e52d-default-rtdb.firebase' + 'https://io.com' + String(uidClear).replace(/[^0-9a-zA-Z_-]/g, '') + '.json', { method: 'PATCH', body: JSON.stringify({ offer: null }) }).catch(()=>{});
+           if (uidClear) fetch(window.NAVA_RTDB_BASE + String(uidClear).replace(/[^0-9a-zA-Z_-]/g, '') + '/offer.json', { method: 'DELETE' }).catch(()=>{});
 
       }
 

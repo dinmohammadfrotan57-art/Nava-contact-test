@@ -4533,14 +4533,10 @@ window.addEventListener('load', () => {
         }
         box.style.setProperty('display', 'none', 'important');
       }
-      const uid = (typeof myId !== 'undefined' && myId) ? myId : (localStorage.getItem('nava_id') || localStorage.getItem('myId'));
-      if (uid) {
-        const cleanId = String(uid).replace(/[^0-9a-zA-Z_-]/g, '');
-        fetch(window.NAVA_RTDB_BASE.replace(/\/tokens\/?$/, '') + '/calls/' + cleanId + '/offer.json', { method: 'DELETE' }).catch(()=>{});
-      }
     }
   }, 300);
-})();
+ })();
 </script>
 </body>
 </html>
+

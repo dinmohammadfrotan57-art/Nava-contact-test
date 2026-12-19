@@ -3645,6 +3645,75 @@ setInterval(function() {
   }
 }, 800);
 </script>
+<!-- === دکمه‌های «🚫 بلاک» و «🗑️ حذف مخاطب» در نوار بالای صفحه چت === -->
+<script>
+(function() {
+  const crHdr = document.querySelector('#chatRoom .cr-hdr');
+  if (!crHdr) return;
+
+  // ارتقای دکمه «حذف» فعلی به «حذف کامل مخاطب و چت»
+  const existingDel = document.getElementById('navaClearChatBtn');
+  if (existingDel) {
+    existingDel.innerHTML = '🗑️ حذف';
+    existingDel.title = 'حذف مخاطب و پیام‌ها';
+    existingDel.onclick = async function() {
+      if (typeof activeChat === 'undefined' || !activeChat) return;
+      if (!confirm('آیا مطمئن هستید این مخاطب از لیست مخاطبین و پیام‌ها حذف شود؟')) return;
+      const targetClean = cleanId(activeChat);
+      try {
+        // ۱. پاک کردن پیام‌های گفتگو از مخزن
+        await dbDel('chats/' + roomKey(myId, activeChat));
+        // ۲. حذف مخاطب از لیست مخاطبین ذخیره شده
+        if (typeof cnts !== 'undefined' && Array.isArray(cnts)) {
+          const idx = cnts.findIndex(c => c && cleanId(c.num) === targetClean);
+          if (idx !== -1) {
+            cnts.splice(idx, 1);
+            localStorage.setItem('n_cnts', JSON.stringify(cnts));
+            if (typeof myId !== 'undefined' && myId) {
+              await dbSet('contacts/' + cleanId(myId), cnts);
+            }
+            if (typeof rndC === 'function') rndC();
+          }
+        }
+        // ۳. بستن صفحه چت و بازگشت به صفحه اصلی
+        const cr = document.getElementById('chatRoom');
+        if (cr) cr.style.display = 'none';
+        if (typeof activeChat !== 'undefined') activeChat = '';
+      } catch (e) {}
+    };
+  }
+
+  // افزودن دکمه واضح «🚫 بلاک» کنار دکمه حذف
+  if (!document.getElementById('navaHeaderBlockBtn')) {
+    const blkB = document.createElement('button');
+    blkB.id = 'navaHeaderBlockBtn';
+    blkB.type = 'button';
+    blkB.innerHTML = '🚫 بلاک';
+    blkB.style.cssText = 'display:inline-flex;align-items:center;height:30px;padding:0 10px;border-radius:15px;border:none;background:#dc2626;color:#fff;font-size:12px;font-weight:bold;cursor:pointer;margin-right:4px;';
+    blkB.onclick = function() {
+      if (typeof blkUser === 'function') {
+        blkUser();
+      } else if (typeof activeChat !== 'undefined' && activeChat) {
+        const list = JSON.parse(localStorage.getItem('n_blk') || '[]');
+        const cid = cleanId(activeChat);
+        const pos = list.indexOf(cid);
+        if (pos === -1) {
+          list.push(cid);
+          alert('این مخاطب مسدود (بلاک) شد');
+        } else {
+          list.splice(pos, 1);
+          alert('مسدودی این مخاطب برداشته شد');
+        }
+        localStorage.setItem('n_blk', JSON.stringify(list));
+      }
+    };
+    const refNode = existingDel || crHdr.lastElementChild;
+    if (refNode && refNode.parentNode) {
+      refNode.parentNode.insertBefore(blkB, refNode.nextSibling);
+    }
+  }
+})();
+</script>
 
 </body>
  </html>

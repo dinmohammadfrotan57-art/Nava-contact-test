@@ -2673,6 +2673,55 @@ input:focus{box-shadow:0 0 0 1.5px #00c4b4!important}
   }
 })();
 </script>
+<!-- === اصلاح قطعی زنگ خوردن + حذف دکمه قرمز اضافی === -->
+<script>
+(function() {
+  // ۱. قفل کامل تماس خارج از صفحه چت و شماره‌گیر (روی هر دو تابع goCall و qCall)
+  function isCallAllowedNow() {
+    const chatRoom = document.getElementById('chatRoom');
+    const callTab = document.getElementById('t-call');
+    const chatOpen = chatRoom && getComputedStyle(chatRoom).display !== 'none';
+    const callTabOpen = callTab && callTab.classList.contains('act');
+    return chatOpen || callTabOpen;
+  }
+
+  const _origGoCallLock = window.goCall;
+  if (typeof _origGoCallLock === 'function') {
+    window.goCall = function(v) {
+      if (!isCallAllowedNow()) {
+        const raw = document.getElementById('trgId')?.value;
+        if (raw) {
+          const cObj = (typeof cnts !== 'undefined') ? cnts.find(c => cleanId(c.num) === cleanId(raw)) : null;
+          openRoom(raw, cObj ? cObj.name : raw);
+        }
+        return;
+      }
+      return _origGoCallLock.apply(this, arguments);
+    };
+  }
+
+  const _origQCallLock = window.qCall;
+  if (typeof _origQCallLock === 'function') {
+    window.qCall = function(num, v) {
+      if (!isCallAllowedNow()) {
+        const cObj = (typeof cnts !== 'undefined') ? cnts.find(c => cleanId(c.num) === cleanId(num)) : null;
+        openRoom(num, cObj ? cObj.name : num);
+        return;
+      }
+      return _origQCallLock.apply(this, arguments);
+    };
+  }
+
+  // ۲. حذف دکمه قرمز دایره‌ای تکراری در بالای صفحه چت و نگه داشتن فقط دکمه «بلاک»
+  const fixHdrStyle = document.createElement('style');
+  fixHdrStyle.textContent = `
+    #chatRoom .cr-hdr button[onclick*="blkUser"] {
+      display: none !important;
+    }
+  `;
+  document.head.appendChild(fixHdrStyle);
+})();
+</script>
 
 </body>
  </html>

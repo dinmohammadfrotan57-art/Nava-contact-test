@@ -3287,6 +3287,106 @@ window._navaAvatars = window._navaAvatars || {};
   }, 800);
 })();
 </script>
+<!-- === اعلان صوتی پیام جدید + نشانگر پیام خوانده‌نشده در لیست چت‌ها === -->
+<script>
+(function() {
+  let knownMsgCounts = {};
+  let unreadMap = {};
+  let firstScanDone = false;
+
+  // ساخت صدای اعلان ملایم و واضح پیام جدید بدون نیاز به فایل صوتی خارجی
+  function playMsgDing() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.25, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.36);
+    } catch (e) {}
+  }
+
+  // بررسی دوره‌ای پیام‌های جدید از همه مخاطبین
+  async function watchIncomingMessages() {
+    if (typeof myId === 'undefined' || !myId || typeof cnts === 'undefined' || !Array.isArray(cnts)) return;
+    const myClean = cleanId(myId);
+    const cr = document.getElementById('chatRoom');
+    const isChatRoomVisible = cr && getComputedStyle(cr).display !== 'none';
+    const currentOpenId = (isChatRoomVisible && typeof activeChat !== 'undefined' && activeChat) ? cleanId(activeChat) : '';
+
+    for (const c of cnts) {
+      if (!c || !c.num) continue;
+      const cid = cleanId(c.num);
+      if (cid === myClean) continue;
+
+      // اگر الان داخل چت همین مخاطب هستیم، پیام‌هایش خوانده شده حساب شوند
+      if (currentOpenId === cid && unreadMap[cid]) {
+        unreadMap[cid] = 0;
+      }
+
+      try {
+        const data = await dbGet('chats/' + roomKey(myClean, cid));
+        if (!data) continue;
+        const msgs = Object.values(data).filter(m => m && cleanId(m.from) === cid);
+        const count = msgs.length;
+
+        if (!firstScanDone) {
+          knownMsgCounts[cid] = count;
+        } else if (count > (knownMsgCounts[cid] || 0)) {
+          const diff = count - (knownMsgCounts[cid] || 0);
+          knownMsgCounts[cid] = count;
+          // اگر کاربر الان داخل چت این مخاطب نیست، صدا بزن و نشانگر بگذار
+          if (currentOpenId !== cid) {
+            unreadMap[cid] = (unreadMap[cid] || 0) + diff;
+            playMsgDing();
+          }
+        }
+      } catch (e) {}
+    }
+
+    firstScanDone = true;
+    renderUnreadBadges();
+  }
+
+  // نمایش نشانگر سبز تعداد پیام‌های جدید روی کارت مخاطب در لیست چت‌ها
+  function renderUnreadBadges() {
+    const list = document.getElementById('chatList');
+    if (!list || typeof cnts === 'undefined') return;
+    list.querySelectorAll('.cnt-item').forEach((item, idx) => {
+      const c = cnts[idx];
+      if (!c) return;
+      const cid = cleanId(c.num);
+      const count = unreadMap[cid] || 0;
+      let badge = item.querySelector('.nava-unread-badge');
+
+      if (count > 0) {
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'nava-unread-badge';
+          badge.style.cssText = 'background:#25d366;color:#000;font-weight:bold;font-size:12px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;margin-right:auto;box-shadow:0 0 8px rgba(37,211,102,0.6);';
+          item.appendChild(badge);
+        }
+        badge.textContent = count;
+        item.style.borderRight = '3px solid #25d366';
+      } else {
+        if (badge) badge.remove();
+        item.style.borderRight = '';
+      }
+    });
+  }
+
+  setInterval(watchIncomingMessages, 2500);
+  setInterval(renderUnreadBadges, 900);
+})();
+</script>
 
 </body>
  </html>

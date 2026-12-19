@@ -2573,6 +2573,106 @@ input:focus{box-shadow:0 0 0 1.5px #00c4b4!important}
   }
 })();
 </script>
+<!-- === گام ۱: صفحه چت واتساپی و جلوگیری از تماس خودکار === -->
+<script>
+(function() {
+  // ۱. باز شدن صفحه چت با کلیک روی نام مخاطب در #chatList (بدون زنگ خوردن خودکار)
+  const _origRndC1 = window.rndC;
+  if (typeof _origRndC1 === 'function') {
+    window.rndC = function() {
+      _origRndC1.apply(this, arguments);
+      const list = document.getElementById('chatList');
+      if (!list) return;
+      list.querySelectorAll('.cnt-item').forEach((item, idx) => {
+        const c = (typeof cnts !== 'undefined') ? cnts[idx] : null;
+        if (!c) return;
+        item.style.cursor = 'pointer';
+        item.onclick = function(e) {
+          if (e.target.closest('button')) return;
+          openRoom(c.num, c.name);
+        };
+      });
+    };
+    setTimeout(() => { if (typeof rndC === 'function') rndC(); }, 500);
+  }
+
+  // ۲. طراحی صفحه چت (#chatRoom) دقیقاً شبیه عکس واتساپ
+  const chatStyle = document.createElement('style');
+  chatStyle.textContent = `
+    #chatRoom {
+      background: #0b141a !important;
+      background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0) !important;
+      background-size: 20px 20px !important;
+    }
+    #chatRoom .cr-hdr {
+      background: #1f2c34 !important;
+      padding: 10px 12px !important;
+      border-bottom: 1px solid rgba(255,255,255,0.08) !important;
+    }
+    #chatRoom .cr-msgs {
+      padding: 14px 12px !important;
+      gap: 8px !important;
+    }
+    #chatRoom .msg {
+      max-width: 80% !important;
+      padding: 9px 13px !important;
+      border-radius: 14px !important;
+      font-size: 15px !important;
+      line-height: 1.55 !important;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.35) !important;
+      word-break: break-word !important;
+    }
+    #chatRoom .msg.me {
+      background: #005c4b !important;
+      color: #e9edef !important;
+      align-self: flex-start !important;
+      border-top-right-radius: 4px !important;
+    }
+    #chatRoom .msg.ot {
+      background: #202c33 !important;
+      color: #e9edef !important;
+      align-self: flex-end !important;
+      border-top-left-radius: 4px !important;
+    }
+    #chatRoom .cr-inp {
+      background: #1f2c34 !important;
+      padding: 8px 10px !important;
+      gap: 8px !important;
+      border-top: 1px solid rgba(255,255,255,0.08) !important;
+    }
+    #chatRoom #mInp {
+      background: #2a3942 !important;
+      color: #fff !important;
+      border-radius: 22px !important;
+      padding: 10px 16px !important;
+      font-size: 15px !important;
+      border: none !important;
+    }
+  `;
+  document.head.appendChild(chatStyle);
+
+  // ۳. ثبت خودکار تاریخچه تماس داخل صفحه چت مخاطب
+  const _origGoCall = window.goCall;
+  if (typeof _origGoCall === 'function') {
+    window.goCall = async function(v) {
+      const raw = document.getElementById('trgId')?.value;
+      if (raw && typeof myId !== 'undefined' && myId) {
+        const t = cleanId(raw);
+        const callLabel = v ? '📹 تماس تصویری' : '📞 تماس صوتی';
+        try {
+          await dbPush('chats/' + roomKey(myId, t), {
+            from: cleanId(myId),
+            txt: callLabel,
+            t: Date.now(),
+            seen: false
+          });
+        } catch(e) {}
+      }
+      return _origGoCall.apply(this, arguments);
+    };
+  }
+})();
+</script>
 
 </body>
  </html>

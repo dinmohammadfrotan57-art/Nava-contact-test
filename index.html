@@ -3019,6 +3019,76 @@ window._navaAvatars = window._navaAvatars || {};
   setInterval(showAllChatImages, 1000);
 })();
 </script>
+<!-- === رفع کامل چشمک زدن عکس + تفکیک واضح دکمه ارسال متن و دکمه عکس === -->
+<style>
+  /* دکمه سبز بزرگ سمت چپ فقط برای ارسال متن باشد و آیکون عکس واضح باشد */
+  #navaChatImgBtn {
+    width: 38px !important;
+    height: 38px !important;
+    background: #2a3942 !important;
+    font-size: 18px !important;
+  }
+</style>
+
+<script>
+(function() {
+  // ۱. تبدیل دکمه ارسال متن به ارسال مستقیم پیام نوشته‌شده با Enter یا کلیک
+  const mInp = document.getElementById('mInp');
+  const inpBar = document.querySelector('#chatRoom .cr-inp');
+  if (inpBar && mInp) {
+    // پیدا کردن دکمه ارسال اصلی متن و اطمینان از کارکردش
+    const sendBtns = Array.from(inpBar.querySelectorAll('button')).filter(b => b.id !== 'navaChatImgBtn' && !b.getAttribute('onclick')?.includes('rec'));
+    sendBtns.forEach(btn => {
+      btn.onclick = function(e) {
+        if (mInp.value.trim() && typeof sendMsg === 'function') {
+          e.preventDefault();
+          e.stopPropagation();
+          sendMsg();
+        }
+      };
+    });
+  }
+
+  // ۲. جلوگیری از چشمک زدن عکس‌ها با اعمال آنی در لحظه بازسازی لیست پیام‌ها
+  let cachedChatImgs = {};
+  async function refreshImgCache() {
+    if (typeof activeChat === 'undefined' || !activeChat || typeof myId === 'undefined' || !myId) return;
+    try {
+      const data = await dbGet('chats/' + roomKey(myId, activeChat));
+      if (!data) return;
+      cachedChatImgs = Object.values(data).sort((a, b) => (a.t || 0) - (b.t || 0));
+      injectImagesNow();
+    } catch (e) {}
+  }
+
+  function injectImagesNow() {
+    const room = document.getElementById('chatRoom');
+    if (!room) return;
+    const bubbles = Array.from(room.querySelectorAll('.msg'));
+    if (!bubbles.length || !cachedChatImgs.length) return;
+    const offset = Math.max(0, cachedChatImgs.length - bubbles.length);
+    for (let i = 0; i < bubbles.length; i++) {
+      const m = cachedChatImgs[i + offset];
+      const b = bubbles[i];
+      const src = (m && m.img && m.img.startsWith('data:')) ? m.img : '';
+      if (src && b && !b.querySelector('img.nava-chat-pic')) {
+        const im = document.createElement('img');
+        im.className = 'nava-chat-pic';
+        im.src = src;
+        im.style.cssText = 'width:200px;max-width:100%;max-height:240px;object-fit:cover;border-radius:10px;display:block;margin-bottom:5px;cursor:pointer;';
+        b.insertBefore(im, b.firstChild);
+      }
+    }
+  }
+
+  // ناظر آنی: به محض تغییر DOM چت، در همان لحظه عکس را می‌گذارد تا چشمک نزند
+  const roomEl = document.getElementById('chatRoom');
+  if (roomEl) {
+    new MutationObserver(() => injectImagesNow()).observe(roomEl, { childList: true, subtree: true });
+  }
+  setInterval(refreshImgCache, 1500);
+})();
+</script>
 
 </body>
  </html>

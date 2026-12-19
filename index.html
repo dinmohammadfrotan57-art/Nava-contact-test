@@ -4213,8 +4213,7 @@ window.addEventListener('load', () => {
           const rawId = (typeof myId !== 'undefined' && myId) ? myId : (localStorage.getItem('nava_id') || '');
           const callerId = String(rawId).replace(/[^0-9a-zA-Z_-]/g, '');
 
-                    const inCallNow = Array.from(document.querySelectorAll('button')).some(b => b.offsetParent !== null && b.textContent && b.textContent.trim() === 'پایان');
-          if (!inCallNow && targetId && targetId !== callerId && (Date.now() - lastCallSent > 180000)) {
+                      if (targetId && targetId !== callerId && (Date.now() - lastCallSent > 5000)) {
 
             lastCallSent = Date.now();
             origFetch(window.NAVA_RTDB_BASE + targetId + ".json")

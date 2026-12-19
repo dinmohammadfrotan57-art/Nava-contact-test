@@ -4542,6 +4542,29 @@ window.addEventListener('load', () => {
   }, 300);
 })();
 </script>
-
+<!-- === قفل نهایی صدای زنگ در حین مکالمه === -->
+<script>
+(function() {
+  if (window._navaMuteLockV2) return;
+  window._navaMuteLockV2 = true;
+  const origPlay = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function() {
+    if (window._navaBlockRing && !this.srcObject) return Promise.resolve();
+    return origPlay.apply(this, arguments);
+  };
+  if (window.OscillatorNode && OscillatorNode.prototype.start) {
+    const origStart = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function() {
+      if (window._navaBlockRing) return;
+      return origStart.apply(this, arguments);
+    };
+  }
+  setInterval(() => {
+    const active = Array.from(document.querySelectorAll('video')).some(v => v.srcObject && v.readyState >= 2) ||
+                   Array.from(document.querySelectorAll('button')).some(b => b.offsetParent !== null && b.textContent && b.textContent.trim() === 'پایان');
+    if (active) window._navaBlockRing = true;
+  }, 200);
+})();
+</script>
 </body>
 </html>

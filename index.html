@@ -4297,6 +4297,7 @@ window.addEventListener('load', () => {
 })();
 </script>
 <!-- === پکیج نهایی نوا: تکه ۲ از ۲ (تماس‌های بی‌پاسخ) === -->
+<!-- === پکیج نهایی نوا: تکه ۲ از ۲ (تماس بی‌پاسخ + تصویر در تصویر پس‌زمینه) === -->
 <style>
   #navaMissDot { position:absolute; top:4px; right:26%; background:#ef4444; color:#fff; font-size:10px; font-weight:bold; min-width:17px; height:17px; border-radius:50%; display:none; align-items:center; justify-content:center; padding:0 4px; box-shadow:0 2px 6px rgba(239,68,68,0.7); z-index:99; }
   #navaMissPop { position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:99999; display:none; align-items:center; justify-content:center; padding:16px; }
@@ -4308,10 +4309,24 @@ window.addEventListener('load', () => {
   const loadL = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e) { return []; } };
   const saveL = (l) => { localStorage.setItem(KEY, JSON.stringify(l.slice(0, 30))); syncUI(); };
 
+  function addMissed(callerRaw) {
+    if (!callerRaw) return;
+    const clean = String(callerRaw).trim();
+    const list = loadL();
+    if (list.length && list[0].from === clean && (Date.now() - (list[0].ts || 0)) < 15000) return;
+    let nm = clean;
+    if (typeof cnts !== 'undefined' && Array.isArray(cnts)) {
+      const f = cnts.find(x => x && (String(x.id||'').includes(clean) || String(x.phone||'').includes(clean)));
+      if (f && f.name) nm = f.name;
+    }
+    const t = new Date().toLocaleTimeString('fa-IR', { hour:'2-digit', minute:'2-digit' });
+    list.unshift({ from: clean, name: nm, time: t, seen: false, ts: Date.now() });
+    saveL(list);
+  }
+
   function getMidTab() {
     const navBtns = Array.from(document.querySelectorAll('nav button, footer button, [class*="nav"] button, [class*="tab"] button')).filter(b => b.offsetParent !== null && b.getBoundingClientRect().top > window.innerHeight * 0.8);
-    if (navBtns.length >= 3) return navBtns[1];
-    return navBtns.find(b => !b.textContent.includes('چت') && !b.textContent.includes('پروفایل'));
+    return navBtns.length >= 3 ? navBtns[1] : navBtns.find(b => !b.textContent.includes('چت') && !b.textContent.includes('پروفایل'));
   }
 
   function syncUI() {
@@ -4343,35 +4358,45 @@ window.addEventListener('load', () => {
     pop.style.display = 'flex';
   };
 
-  let curInc = null;
+  // فعال‌سازی تصویر در تصویر (PiP) هنگام خروج از برنامه در حین مکالمه
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState === 'hidden') {
+      const vids = Array.from(document.querySelectorAll('video')).filter(v => v.srcObject && v.readyState >= 2);
+      const remoteVid = vids.sort((a, b) => (b.videoWidth * b.videoHeight) - (a.videoWidth * a.videoHeight))[0];
+      if (remoteVid && document.pictureInPictureEnabled && !document.pictureInPictureElement) {
+        try { await remoteVid.requestPictureInPicture(); } catch(e) {}
+      }
+    }
+  });
+
+  // ثبت تماس بی‌پاسخ از روی صفحه تماس ورودی یا دیتابیس
+  let ringSt = null;
   setInterval(async () => {
     try {
+      const ansBtn = Array.from(document.querySelectorAll('button')).find(b => b.offsetParent !== null && b.textContent && (b.textContent.includes('پاسخ') || b.textContent.includes('قبول')));
+      if (ansBtn && !ringSt) {
+        const box = ansBtn.closest('div[class], div[style]') || ansBtn.parentElement.parentElement;
+        const txt = box ? box.innerText.replace(/پاسخ|رد|تماس ورودی|تصویری|صوتی/g, '').trim().split('\n')[0] : 'تماس ورودی';
+        ringSt = { caller: txt || 'تماس ورودی', answered: false };
+      }
       const uidRaw = (typeof myId !== 'undefined' && myId) ? myId : localStorage.getItem('myId');
-      if (!uidRaw) return;
-      const uid = String(uidRaw).replace(/[^0-9a-zA-Z]/g, '');
-      const base = window.NAVA_RTDB_BASE || ('https://' + 'nava-7e52d-default-rtdb.' + 'firebaseio.com');
-      const d = await (await fetch(base + '/calls/' + uid + '.json')).json();
-      if (d && d.offer && !d.answer) {
-        const c = String(d.from || d.caller || 'ناشناس');
-        if (!curInc || curInc.from !== c) curInc = { from: c, ans: false };
-      } else if (d && d.answer && curInc) {
-        curInc.ans = true;
-      } else if (!d && curInc) {
-        if (!curInc.ans) {
-          let nm = curInc.from;
-          if (typeof cnts !== 'undefined' && Array.isArray(cnts)) {
-            const f = cnts.find(x => x && String(x.id||x.phone||'').includes(curInc.from));
-            if (f && f.name) nm = f.name;
-          }
-          const t = new Date().toLocaleTimeString('fa-IR', { hour:'2-digit', minute:'2-digit' });
-          const l = loadL(); l.unshift({ from: curInc.from, name: nm, time: t, seen: false }); saveL(l);
+      if (uidRaw) {
+        const uid = String(uidRaw).replace(/[^0-9a-zA-Z]/g, '');
+        const base = window.NAVA_RTDB_BASE || ('https://' + 'nava-7e52d-default-rtdb.' + 'firebaseio.com');
+        const d = await (await fetch(base + '/calls/' + uid + '.json')).json();
+        if (d && (d.offer || d.from || d.caller || d.callerId)) {
+          const c = String(d.from || d.caller || d.callerId || (ringSt && ringSt.caller) || 'تماس ورودی');
+          if (!ringSt) ringSt = { caller: c, answered: false };
+          else if (c !== 'تماس ورودی') ringSt.caller = c;
+          if (d.answer) ringSt.answered = true;
+        } else if (!d && !ansBtn && ringSt) {
+          const inCall = Array.from(document.querySelectorAll('button')).some(b => b.offsetParent !== null && b.textContent && b.textContent.trim() === 'پایان');
+          if (!ringSt.answered && !inCall) addMissed(ringSt.caller);
+          ringSt = null;
         }
-        curInc = null;
       }
     } catch(e) {}
-  }, 2000);
 
-  setInterval(() => {
     syncUI();
     const mid = getMidTab();
     if (mid && !mid.dataset.nmHook) {
@@ -4394,7 +4419,6 @@ window.addEventListener('load', () => {
   }, 1500);
 })();
 </script>
-
 
 </body>
  </html>

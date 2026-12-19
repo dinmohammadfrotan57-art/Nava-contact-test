@@ -4543,6 +4543,26 @@ window.addEventListener('load', () => {
   }, 300);
  })();
 </script>
+ <!-- === جلوگیری از ارسال نوتیفیکیشن تکراری هنگام رفتن صفحه به پس‌زمینه === -->
+<script>
+(function() {
+  if (window._navaBgPushBlock) return;
+  window._navaBgPushBlock = true;
+  let wasTalking = false;
+  setInterval(() => {
+    if (Array.from(document.querySelectorAll('video')).some(v => v.srcObject && v.readyState >= 2)) wasTalking = true;
+    else if (document.visibilityState === 'visible') wasTalking = false;
+  }, 500);
+  const origF = window.fetch;
+  window.fetch = function(url, opts) {
+    const u = typeof url === 'string' ? url : (url && url.url ? url.url : '');
+    if (wasTalking && document.visibilityState === 'hidden' && u.includes('workers.dev')) {
+      return Promise.resolve(new Response('{}'));
+    }
+    return origF.apply(this, arguments);
+  };
+})();
+</script>
 </body>
 </html>
 

@@ -3089,6 +3089,83 @@ window._navaAvatars = window._navaAvatars || {};
   setInterval(refreshImgCache, 1500);
 })();
 </script>
+<!-- === تفکیک قطعی دکمه ارسال متن و دکمه عکس + نمایش تمام‌صفحه عکس داخل برنامه === -->
+<style>
+  #navaChatImgBtn {
+    display: inline-flex !important;
+    width: 40px !important;
+    height: 40px !important;
+    background: #2a3942 !important;
+    font-size: 19px !important;
+  }
+  /* مخفی کردن دکمه ارسال تکراری سمت راست و نگه داشتن فقط دکمه ارسال سبز سمت چپ */
+  #chatRoom .cr-inp > button:last-of-type {
+    display: none !important;
+  }
+</style>
+
+<script>
+(function() {
+  const inpBar = document.querySelector('#chatRoom .cr-inp');
+  const mInp = document.getElementById('mInp');
+
+  // ۱. ارسال مستقیم پیام متنی با دکمه سبز سمت چپ یا زدن Enter در کیبورد
+  async function sendTextDirect() {
+    if (!mInp || typeof activeChat === 'undefined' || !activeChat || typeof myId === 'undefined' || !myId) return;
+    const text = mInp.value.trim();
+    if (!text) return;
+    mInp.value = '';
+    try {
+      await dbPush('chats/' + roomKey(myId, activeChat), {
+        from: cleanId(myId),
+        txt: text,
+        t: Date.now(),
+        seen: false
+      });
+    } catch (e) {}
+  }
+
+  if (inpBar && mInp) {
+    // دکمه اول (دکمه سبز بزرگ سمت چپ) فقط پیام متنی بفرستد
+    const mainSendBtn = inpBar.querySelector('button:first-of-type');
+    if (mainSendBtn && mainSendBtn.id !== 'navaChatImgBtn') {
+      mainSendBtn.onclick = function(e) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        sendTextDirect();
+      };
+    }
+
+    // ارسال پیام با زدن دکمه Enter روی کیبورد گوشی
+    mInp.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        sendTextDirect();
+      }
+    });
+  }
+
+  // ۲. نمایش تمام‌صفحه و بزرگ عکس داخل خود برنامه هنگام کلیک روی آن (به جای about:blank کوچک)
+  document.addEventListener('click', function(e) {
+    const pic = e.target.closest('img.nava-chat-pic');
+    if (!pic) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    let modal = document.getElementById('navaFullPicModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'navaFullPicModal';
+      modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:99999;display:flex;align-items:center;justify-content:center;padding:12px;';
+      modal.innerHTML = '<img id="navaFullPicImg" style="max-width:100%;max-height:92vh;border-radius:10px;object-fit:contain;"><button style="position:fixed;top:18px;right:18px;background:#dc2626;color:#fff;border:none;width:38px;height:38px;border-radius:50%;font-size:20px;font-weight:bold;cursor:pointer;">×</button>';
+      modal.onclick = () => { modal.style.display = 'none'; };
+      document.body.appendChild(modal);
+    }
+    document.getElementById('navaFullPicImg').src = pic.src;
+    modal.style.display = 'flex';
+  }, true);
+})();
+</script>
 
 </body>
  </html>

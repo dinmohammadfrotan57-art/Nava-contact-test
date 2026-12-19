@@ -2969,6 +2969,56 @@ window._navaAvatars = window._navaAvatars || {};
 })();
 </script>
 
+<!-- === بازگرداندن دکمه ارسال متن + نمایش قطعی عکس‌ها در چت === -->
+<style>
+  /* بازگرداندن تمام دکمه‌های اصلی نوار پایین چت به حالت عادی */
+  #chatRoom .cr-inp button {
+    display: inline-flex !important;
+  }
+</style>
+
+<script>
+(function() {
+  // ۱. نمایش قطعی تصاویر در هر کانتینر پیام چت (بدون وابستگی به اسم id)
+  async function showAllChatImages() {
+    if (typeof activeChat === 'undefined' || !activeChat || typeof myId === 'undefined' || !myId) return;
+    const room = document.getElementById('chatRoom');
+    if (!room || getComputedStyle(room).display === 'none') return;
+
+    const bubbles = Array.from(room.querySelectorAll('.msg'));
+    if (!bubbles.length) return;
+
+    try {
+      const data = await dbGet('chats/' + roomKey(myId, activeChat));
+      if (!data) return;
+      const allMsgs = Object.values(data).sort((a, b) => (a.t || 0) - (b.t || 0));
+      const offset = Math.max(0, allMsgs.length - bubbles.length);
+
+      for (let i = 0; i < bubbles.length; i++) {
+        const m = allMsgs[i + offset];
+        const b = bubbles[i];
+        // بررسی هر فیلد تصویری ممکن (img یا file یا data یا متن شروع‌شده با data:image)
+        const imgSrc = (m && m.img && m.img.startsWith('data:')) ? m.img
+          : (m && m.txt && m.txt.startsWith('data:image')) ? m.txt : '';
+
+        if (imgSrc && b && !b.querySelector('img.nava-chat-pic')) {
+          const im = document.createElement('img');
+          im.className = 'nava-chat-pic';
+          im.src = imgSrc;
+          im.style.cssText = 'width:200px;max-width:100%;max-height:240px;object-fit:cover;border-radius:10px;display:block;margin-bottom:5px;cursor:pointer;';
+          im.onclick = function() {
+            const w = window.open('');
+            if (w) w.document.write('<body style="margin:0;background:#000;display:flex;align-items:center;justify-content:center;height:100vh;"><img src="' + imgSrc + '" style="max-width:100%;max-height:100%;"></body>');
+          };
+          b.insertBefore(im, b.firstChild);
+        }
+      }
+    } catch (e) {}
+  }
+
+  setInterval(showAllChatImages, 1000);
+})();
+</script>
 
 </body>
  </html>

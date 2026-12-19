@@ -4411,8 +4411,11 @@ window.addEventListener('load', () => {
   setInterval(async () => {
     try {
       document.querySelectorAll('video').forEach(v => { v.style.transform = 'scaleX(-1)'; });
-           if (Array.from(document.querySelectorAll('video')).some(v => v.srcObject)) {
+      if (Array.from(document.querySelectorAll('video')).some(v => v.srcObject && v.readyState >= 2)) {
         document.querySelectorAll('audio').forEach(a => { if (!a.srcObject) { a.pause(); a.currentTime = 0; } });
+        const uidClear = (typeof myId !== 'undefined' && myId) ? myId : (localStorage.getItem('nava_id') || localStorage.getItem('myId'));
+              if (uidClear) fetch('https://' + 'nava-7e52d-default-rtdb.firebase' + 'https://io.com' + String(uidClear).replace(/[^0-9a-zA-Z_-]/g, '') + '.json', { method: 'PATCH', body: JSON.stringify({ offer: null }) }).catch(()=>{});
+
       }
 
       const ansBtn = Array.from(document.querySelectorAll('button')).find(b => b.offsetParent !== null && b.textContent && (b.textContent.includes('پاسخ') || b.textContent.includes('قبول')));
@@ -4444,17 +4447,17 @@ window.addEventListener('load', () => {
     // بروزرسانی خودکار نام مخاطبین ذخیره‌شده در لیست بی‌پاسخ
     const curList = loadL();
     let changed = false;
-    curList.forEach(item => {
-      if (!item.name || item.name === item.from) {
+        curList.forEach(item => {
+      if (!item.name || item.name === item.from || item.name.includes('نوا')) {
         const cleanNum = String(item.from).replace(/[^0-9]/g, '');
-        // جستجو در کل localStorage و عناصر صفحه برای یافتن نام ذخیره شده کنار شماره
-        const chatEl = Array.from(document.querySelectorAll('div, span, p')).find(el => el.textContent && cleanNum.length >= 7 && el.textContent.includes(cleanNum) && el.parentElement && el.parentElement.innerText.split('\n').length >= 2);
+        const chatEl = Array.from(document.querySelectorAll('div, span, p')).find(el => el.children.length === 0 && el.textContent && cleanNum.length >= 7 && el.textContent.includes(cleanNum));
         if (chatEl && chatEl.parentElement) {
-          const lines = chatEl.parentElement.innerText.split('\n').map(s => s.trim()).filter(s => s && !s.includes(cleanNum) && s.length > 1);
+          const lines = chatEl.parentElement.innerText.split('\n').map(s => s.trim()).filter(s => s && !s.includes(cleanNum) && !s.includes('نوا') && !s.includes('Nava') && !s.includes('آنلاین') && s.length > 1);
           if (lines[0]) { item.name = lines[0]; changed = true; }
         }
       }
     });
+
     if (changed) saveL(curList);
     const mid = getMidTab();
     if (mid && !mid.dataset.nmHook) {

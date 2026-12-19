@@ -2831,6 +2831,48 @@ window._navaAvatars = window._navaAvatars || {};
   }, true);
 })();
 </script>
+<!-- === افزودن دکمه ارسال عکس در صفحه چت === -->
+<script>
+(function() {
+  const inpBar = document.querySelector('#chatRoom .cr-inp');
+  const mInp = document.getElementById('mInp');
+  if (!inpBar || !mInp || document.getElementById('navaChatImgBtn')) return;
+
+  const fileInp = document.createElement('input');
+  fileInp.type = 'file';
+  fileInp.accept = 'image/*';
+  fileInp.style.display = 'none';
+
+  const imgBtn = document.createElement('button');
+  imgBtn.id = 'navaChatImgBtn';
+  imgBtn.type = 'button';
+  imgBtn.innerHTML = '🖼️';
+  imgBtn.title = 'ارسال عکس';
+  imgBtn.style.cssText = 'background:#2a3942;border:none;color:#fff;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;';
+  imgBtn.onclick = () => fileInp.click();
+
+  fileInp.onchange = async function() {
+    const f = this.files && this.files[0];
+    if (!f || typeof activeChat === 'undefined' || !activeChat) return;
+    try {
+      const dataUrl = (typeof compImg === 'function')
+        ? await compImg(f)
+        : await new Promise(r => { const fr = new FileReader(); fr.onload = e => r(e.target.result); fr.readAsDataURL(f); });
+      await dbPush('chats/' + roomKey(myId, activeChat), {
+        from: cleanId(myId),
+        img: dataUrl,
+        txt: '',
+        t: Date.now(),
+        seen: false
+      });
+    } catch (e) {}
+    this.value = '';
+  };
+
+  inpBar.appendChild(fileInp);
+  inpBar.insertBefore(imgBtn, mInp.nextSibling);
+})();
+</script>
 
 
 </body>

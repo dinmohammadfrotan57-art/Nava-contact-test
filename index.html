@@ -4298,12 +4298,14 @@ window.addEventListener('load', () => {
   }, 1000);
 })();
 </script>
-<!-- === پکیج نهایی نوا: تکه ۲ از ۲ (نسخه دقیق با nava_id و اصلاح کامل) === -->
+<!-- === پکیج نهایی نوا: شماره ناشناس + کپی و ذخیره === -->
 <style>
   video { transform: scaleX(-1) !important; -webkit-transform: scaleX(-1) !important; }
   #navaMissDot { position:absolute; top:4px; right:26%; background:#ef4444; color:#fff; font-size:10px; font-weight:bold; min-width:17px; height:17px; border-radius:50%; display:none; align-items:center; justify-content:center; padding:0 4px; box-shadow:0 2px 6px rgba(239,68,68,0.7); z-index:99; }
-  #navaMissPop { position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:99999; display:none; align-items:center; justify-content:center; padding:16px; }
-  .nava-mp-box { background:#111b21; color:#e9edef; width:100%; max-width:360px; border-radius:16px; padding:16px; border:1px solid rgba(255,255,255,0.12); max-height:75vh; display:flex; flex-direction:column; }
+  #navaMissPop { position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:99999; display:none; align-items:center; justify-content:center; padding:16px; }
+  .nava-mp-box { background:#111b21; color:#e9edef; width:100%; max-width:370px; border-radius:16px; padding:16px; border:1px solid rgba(255,255,255,0.12); max-height:80vh; display:flex; flex-direction:column; }
+  .nava-mp-btn { background:#2a3942; color:#e9edef; border:none; padding:5px 9px; border-radius:8px; font-size:11px; cursor:pointer; }
+  .nava-mp-save { background:#00a884; color:#111b21; font-weight:bold; }
 </style>
 <script>
 (function() {
@@ -4311,12 +4313,21 @@ window.addEventListener('load', () => {
   const loadL = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e) { return []; } };
   const saveL = (l) => { localStorage.setItem(KEY, JSON.stringify(l.slice(0, 30))); syncUI(); };
 
+  function extractCallerId(d, fallbackTxt) {
+    if (d && typeof d === 'object') {
+      const cand = d.from || d.caller || d.callerId || d.sender || d.senderId || d.by || d.uid || d.phone || (d.offer && (d.offer.from || d.offer.caller));
+      if (cand && String(cand).trim() && !String(cand).includes('undefined')) return String(cand).trim();
+    }
+    const cleanTxt = String(fallbackTxt || '').replace(/پاسخ|رد تماس|رد|تماس ورودی نوا|تماس ورودی|تصویری|صوتی|در حال برقراری تماس\.\.\.|undefined|null/gi, '').trim();
+    const idMatch = cleanTxt.match(/(@?[0-9a-zA-Z_-]{3,})/);
+    return idMatch ? idMatch[1] : (cleanTxt || 'شماره نامشخص');
+  }
+
   function addMissed(callerRaw) {
-    let clean = String(callerRaw || '').replace(/undefined|null/gi, '').trim();
-    if (!clean) clean = 'تماس ورودی (ناشناس)';
+    const clean = String(callerRaw || '').replace(/undefined|null/gi, '').trim() || 'شماره نامشخص';
     const list = loadL();
     if (list.length && list[0].from === clean && (Date.now() - (list[0].ts || 0)) < 15000) return;
-    let nm = clean;
+    let nm = '';
     if (typeof cnts !== 'undefined' && Array.isArray(cnts)) {
       const f = cnts.find(x => x && (String(x.id||'').includes(clean) || String(x.phone||'').includes(clean) || clean.includes(String(x.id||'xxx'))));
       if (f && f.name) nm = f.name;
@@ -4326,6 +4337,33 @@ window.addEventListener('load', () => {
     saveL(list);
   }
 
+  window.navaCopyNum = function(num, btn) {
+    if (navigator.clipboard) navigator.clipboard.writeText(num).catch(()=>{});
+    else { const ta = document.createElement('textarea'); ta.value = num; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+    if (btn) { const old = btn.textContent; btn.textContent = '✓ کپی شد'; setTimeout(() => btn.textContent = old, 1500); }
+  };
+
+  window.navaSaveNum = function(num) {
+    const name = prompt('نام مخاطب جدید برای شماره ' + num + ' را وارد کنید:');
+    if (!name || !name.trim()) return;
+    const cleanName = name.trim();
+    const list = loadL().map(x => x.from === num ? { ...x, name: cleanName } : x);
+    saveL(list);
+    const inputs = Array.from(document.querySelectorAll('input'));
+    const idInp = inputs.find(i => i.placeholder && (i.placeholder.includes('آیدی') || i.placeholder.includes('شماره')));
+    const nmInp = inputs.find(i => i.placeholder && i.placeholder.includes('نام مخاطب'));
+    const addBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent && b.textContent.includes('ذخیره در مخاطبین'));
+    if (idInp && nmInp && addBtn) {
+      idInp.value = num; idInp.dispatchEvent(new Event('input', { bubbles: true }));
+      nmInp.value = cleanName; nmInp.dispatchEvent(new Event('input', { bubbles: true }));
+      addBtn.click();
+    } else if (typeof cnts !== 'undefined' && Array.isArray(cnts)) {
+      cnts.push({ id: num, phone: num, name: cleanName });
+      localStorage.setItem('nava_cnts', JSON.stringify(cnts));
+    }
+    window.openNavaMissed();
+    alert('شماره ' + num + ' به نام «' + cleanName + '» ذخیره شد!');
+  };
   function getMidTab() {
     const navBtns = Array.from(document.querySelectorAll('nav button, footer button, [class*="nav"] button, [class*="tab"] button')).filter(b => b.offsetParent !== null && b.getBoundingClientRect().top > window.innerHeight * 0.8);
     return navBtns.length >= 3 ? navBtns[1] : navBtns.find(b => !b.textContent.includes('چت') && !b.textContent.includes('پروفایل'));
@@ -4356,11 +4394,26 @@ window.addEventListener('load', () => {
   window.openNavaMissed = function() {
     const l = loadL().map(x => ({...x, seen:true})); saveL(l);
     const box = document.getElementById('nmpList');
-    box.innerHTML = l.length ? l.map(i => `<div style="background:#1f2c34;padding:10px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;"><div><div style="font-weight:bold;color:#f87171;font-size:13px;">${i.name||i.from}</div><div style="font-size:11px;color:#9ca3af;">${i.from}</div></div><div style="font-size:11px;color:#cbd5e1;">${i.time}</div></div>`).join('') : '<div style="text-align:center;color:#9ca3af;padding:20px;font-size:13px;">تماس بی‌پاسخی ثبت نشده است</div>';
+    box.innerHTML = l.length ? l.map(i => {
+      const safeNum = String(i.from).replace(/'/g, '');
+      const isUnknown = !i.name || i.name === i.from;
+      return `<div style="background:#1f2c34;padding:10px 12px;border-radius:12px;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-weight:bold;color:#f87171;font-size:13px;">${isUnknown ? '👤 شماره ناشناس: ' + i.from : i.name}</div>
+            <div style="font-size:12px;color:#cbd5e1;direction:ltr;text-align:right;margin-top:2px;">${i.from}</div>
+          </div>
+          <div style="font-size:11px;color:#9ca3af;">${i.time}</div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button class="nava-mp-btn" onclick="navaCopyNum('${safeNum}', this)">📋 کپی شماره</button>
+          ${isUnknown ? `<button class="nava-mp-btn nava-mp-save" onclick="navaSaveNum('${safeNum}')">➕ ذخیره در مخاطبین</button>` : ''}
+        </div>
+      </div>`;
+    }).join('') : '<div style="text-align:center;color:#9ca3af;padding:20px;font-size:13px;">تماس بی‌پاسخی ثبت نشده است</div>';
     pop.style.display = 'flex';
   };
 
-  // فعال‌سازی تصویر در تصویر (PiP) هنگام خروج از برنامه
   document.addEventListener('visibilitychange', async () => {
     if (document.visibilityState === 'hidden') {
       const vids = Array.from(document.querySelectorAll('video')).filter(v => v.srcObject && v.readyState >= 2);
@@ -4371,28 +4424,26 @@ window.addEventListener('load', () => {
     }
   });
 
-  // ثبت تماس بی‌پاسخ با شناسه واقعی nava_id
   let ringSt = null;
   setInterval(async () => {
     try {
-      document.querySelectorAll('video').forEach(v => {
-        v.style.transform = 'scaleX(-1)';
-      });
+      document.querySelectorAll('video').forEach(v => { v.style.transform = 'scaleX(-1)'; });
       const ansBtn = Array.from(document.querySelectorAll('button')).find(b => b.offsetParent !== null && b.textContent && (b.textContent.includes('پاسخ') || b.textContent.includes('قبول')));
-      if (ansBtn && !ringSt) {
+      let boxTxt = '';
+      if (ansBtn) {
         const box = ansBtn.closest('div[class], div[style]') || ansBtn.parentElement.parentElement;
-        const txt = box ? box.innerText.replace(/پاسخ|رد تماس|رد|تماس ورودی نوا|تماس ورودی|تصویری|صوتی|در حال برقراری تماس\.\.\./g, '').trim().split('\n')[0] : '';
-        ringSt = { caller: txt || 'تماس ورودی', answered: false };
+        boxTxt = box ? box.innerText : '';
+        if (!ringSt) ringSt = { caller: extractCallerId(null, boxTxt), answered: false };
       }
       const uidRaw = (typeof myId !== 'undefined' && myId) ? myId : (localStorage.getItem('nava_id') || localStorage.getItem('myId'));
       if (uidRaw) {
         const uid = String(uidRaw).replace(/[^0-9a-zA-Z_-]/g, '');
         const base = 'https://' + 'nava-7e52d-default-rtdb.' + 'firebaseio.com';
         const d = await (await fetch(base + '/calls/' + uid + '.json')).json();
-        if (d && (d.offer || d.from || d.caller || d.callerId || d.sender)) {
-          const c = String(d.from || d.caller || d.callerId || d.sender || (ringSt && ringSt.caller) || 'تماس ورودی');
+        if (d && (d.offer || d.from || d.caller || d.callerId || d.sender || d.by)) {
+          const c = extractCallerId(d, boxTxt);
           if (!ringSt) ringSt = { caller: c, answered: false };
-          else if (c !== 'تماس ورودی') ringSt.caller = c;
+          else if (c && c !== 'شماره نامشخص') ringSt.caller = c;
           if (d.answer) ringSt.answered = true;
         } else if (!d && !ansBtn && ringSt) {
           const inCall = Array.from(document.querySelectorAll('button')).some(b => b.offsetParent !== null && b.textContent && b.textContent.trim() === 'پایان');
@@ -4416,7 +4467,7 @@ window.addEventListener('load', () => {
       const card = document.createElement('div');
       card.id = 'navaMissProfileCard';
       card.style.cssText = 'background:#162026;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:14px 16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;';
-      card.innerHTML = '<div style="display:flex;align-items:center;gap:10px;"><span style="font-size:18px;">📵</span><div><div style="color:#f87171;font-weight:bold;font-size:13px;">تماس‌های بی‌پاسخ</div><div style="color:#9ca3af;font-size:11px;">مشاهده لیست تماس‌های از دست رفته</div></div></div><span id="navaMissCardCnt" style="background:#1f2c34;color:#e9edef;padding:4px 10px;border-radius:10px;font-size:11px;">مشاهده</span>';
+      card.innerHTML = '<div style="display:flex;align-items:center;gap:10px;"><span style="font-size:18px;">📵</span><div><div style="color:#f87171;font-weight:bold;font-size:13px;">تماس‌های بی‌پاسخ</div><div style="color:#9ca3af;font-size:11px;">مشاهده، کپی و ذخیره شماره‌های ناشناس</div></div></div><span id="navaMissCardCnt" style="background:#1f2c34;color:#e9edef;padding:4px 10px;border-radius:10px;font-size:11px;">مشاهده</span>';
       card.onclick = window.openNavaMissed;
       rateCard.parentElement.appendChild(card);
       syncUI();
@@ -4424,5 +4475,7 @@ window.addEventListener('load', () => {
   }, 1500);
 })();
 </script>
+
+
 </body>
 </html>

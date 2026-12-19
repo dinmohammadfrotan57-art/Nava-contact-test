@@ -3534,6 +3534,35 @@ window._navaAvatars = window._navaAvatars || {};
   setInterval(loadVids, 1500);
 })();
 </script>
+<!-- === مرتب‌سازی نهایی نوار پایین چت (فقط ۴ دکمه واضح: ارسال، عکس، ویدیو، ویس) === -->
+<style>
+  #chatRoom .cr-inp {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 8px 8px !important;
+  }
+  /* مخفی کردن دکمه‌های اضافی قدیمی در نوار پایین */
+  #chatRoom .cr-inp > button:not(#navaFixSendBtn):not(#navaFixImgBtn):not(#navaCamRecBtn):not([onclick*="rec"]) {
+    display: none !important;
+  }
+  #navaFixSendBtn, #navaFixImgBtn, #navaCamRecBtn, #chatRoom .cr-inp > button[onclick*="rec"] {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 50% !important;
+    flex-shrink: 0 !important;
+    font-size: 17px !important;
+  }
+  #navaFixSendBtn {
+    background: #00a884 !important;
+    color: #fff !important;
+    width: 42px !important;
+    height: 42px !important;
+  }
+</style>
 
 </body>
  </html>

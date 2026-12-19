@@ -4103,6 +4103,31 @@ setInterval(function() {
   hdr.appendChild(dots);
 })();
 </script>
+<!-- === افزودن گزینه «🎥 فیلم‌برداری زنده» داخل منوی سه‌نقطه (⋮) === -->
+<script>
+(function() {
+  const menu = document.getElementById('navaChatMenuDrop');
+  if (!menu || document.getElementById('nmOptVid')) return;
+
+  const vBtn = document.createElement('button');
+  vBtn.id = 'nmOptVid';
+  vBtn.type = 'button';
+  vBtn.innerHTML = '🎥 ضبط و ارسال ویدیو';
+  vBtn.style.color = '#38bdf8';
+  vBtn.onclick = function() {
+    menu.style.display = 'none';
+    if (typeof openNavaCamBox === 'function') {
+      openNavaCamBox();
+    } else if (typeof openNavaVidCam === 'function') {
+      openNavaVidCam('chat');
+    } else {
+      alert('لطفاً یک بار صفحه را رفرش کنید');
+    }
+  };
+
+  menu.insertBefore(vBtn, menu.firstChild);
+})();
+</script>
 
 </body>
  </html>

@@ -2573,238 +2573,117 @@ input:focus{box-shadow:0 0 0 1.5px #00c4b4!important}
   }
 })();
 </script>
-<!-- === گام ۱: صفحه چت واتساپی و جلوگیری از تماس خودکار === -->
-<script>
-(function() {
-  // ۱. باز شدن صفحه چت با کلیک روی نام مخاطب در #chatList (بدون زنگ خوردن خودکار)
-  const _origRndC1 = window.rndC;
-  if (typeof _origRndC1 === 'function') {
-    window.rndC = function() {
-      _origRndC1.apply(this, arguments);
-      const list = document.getElementById('chatList');
-      if (!list) return;
-      list.querySelectorAll('.cnt-item').forEach((item, idx) => {
-        const c = (typeof cnts !== 'undefined') ? cnts[idx] : null;
-        if (!c) return;
-        item.style.cursor = 'pointer';
-        item.onclick = function(e) {
-          if (e.target.closest('button')) return;
-          openRoom(c.num, c.name);
-        };
-      });
-    };
-    setTimeout(() => { if (typeof rndC === 'function') rndC(); }, 500);
+ <!-- === نسخه نهایی، تمیز و یکپارچه نوا (Nava) === -->
+<style>
+  /* ۱. انتقال عکس پروفایل به نوار بالای صفحه و خلوت کردن صفحه پروفایل */
+  #t-prof > div:first-child { display: none !important; }
+  #topPubAvBtn {
+    width: 36px; height: 36px; border-radius: 50%; overflow: hidden;
+    border: 2px solid #25d366; cursor: pointer; display: flex;
+    align-items: center; justify-content: center; background: #1f2c34;
+    color: #fff; font-weight: bold; flex-shrink: 0;
   }
+  #topPubAvBtn img { width: 100%; height: 100%; object-fit: cover; }
 
-  // ۲. طراحی صفحه چت (#chatRoom) دقیقاً شبیه عکس واتساپ
-  const chatStyle = document.createElement('style');
-  chatStyle.textContent = `
-    #chatRoom {
-      background: #0b141a !important;
-      background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0) !important;
-      background-size: 20px 20px !important;
-    }
-    #chatRoom .cr-hdr {
-      background: #1f2c34 !important;
-      padding: 10px 12px !important;
-      border-bottom: 1px solid rgba(255,255,255,0.08) !important;
-    }
-    #chatRoom .cr-msgs {
-      padding: 14px 12px !important;
-      gap: 8px !important;
-    }
-    #chatRoom .msg {
-      max-width: 80% !important;
-      padding: 9px 13px !important;
-      border-radius: 14px !important;
-      font-size: 15px !important;
-      line-height: 1.55 !important;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.35) !important;
-      word-break: break-word !important;
-    }
-    #chatRoom .msg.me {
-      background: #005c4b !important;
-      color: #e9edef !important;
-      align-self: flex-start !important;
-      border-top-right-radius: 4px !important;
-    }
-    #chatRoom .msg.ot {
-      background: #202c33 !important;
-      color: #e9edef !important;
-      align-self: flex-end !important;
-      border-top-left-radius: 4px !important;
-    }
-    #chatRoom .cr-inp {
-      background: #1f2c34 !important;
-      padding: 8px 10px !important;
-      gap: 8px !important;
-      border-top: 1px solid rgba(255,255,255,0.08) !important;
-    }
-    #chatRoom #mInp {
-      background: #2a3942 !important;
-      color: #fff !important;
-      border-radius: 22px !important;
-      padding: 10px 16px !important;
-      font-size: 15px !important;
-      border: none !important;
-    }
-  `;
-  document.head.appendChild(chatStyle);
+  /* ۲. ظاهر تمیز و واتساپی صفحه چت و حذف دکمه قرمز اضافی */
+  #chatRoom { background: #0b141a !important; }
+  #chatRoom .cr-hdr { background: #1f2c34 !important; border-bottom: 1px solid rgba(255,255,255,0.08) !important; }
+  #chatRoom .cr-hdr button[onclick*="blkUser"] { display: none !important; }
+  #chatRoom .msg { max-width: 80% !important; padding: 9px 13px !important; border-radius: 14px !important; font-size: 15px !important; line-height: 1.5 !important; }
+  #chatRoom .msg.me { background: #005c4b !important; color: #e9edef !important; align-self: flex-start !important; }
+  #chatRoom .msg.ot { background: #202c33 !important; color: #e9edef !important; align-self: flex-end !important; }
+  #chatRoom .cr-inp { background: #1f2c34 !important; }
+  #chatRoom #mInp { background: #2a3942 !important; color: #fff !important; border-radius: 22px !important; }
+</style>
 
-  // ۳. ثبت خودکار تاریخچه تماس داخل صفحه چت مخاطب
-  const _origGoCall = window.goCall;
-  if (typeof _origGoCall === 'function') {
-    window.goCall = async function(v) {
-      const raw = document.getElementById('trgId')?.value;
-      if (raw && typeof myId !== 'undefined' && myId) {
-        const t = cleanId(raw);
-        const callLabel = v ? '📹 تماس تصویری' : '📞 تماس صوتی';
-        try {
-          await dbPush('chats/' + roomKey(myId, t), {
-            from: cleanId(myId),
-            txt: callLabel,
-            t: Date.now(),
-            seen: false
-          });
-        } catch(e) {}
-      }
-      return _origGoCall.apply(this, arguments);
-    };
-  }
-})();
-</script>
-<!-- === اصلاح قطعی زنگ خوردن + حذف دکمه قرمز اضافی === -->
-<script>
-(function() {
-  // ۱. قفل کامل تماس خارج از صفحه چت و شماره‌گیر (روی هر دو تابع goCall و qCall)
-  function isCallAllowedNow() {
-    const chatRoom = document.getElementById('chatRoom');
-    const callTab = document.getElementById('t-call');
-    const chatOpen = chatRoom && getComputedStyle(chatRoom).display !== 'none';
-    const callTabOpen = callTab && callTab.classList.contains('act');
-    return chatOpen || callTabOpen;
-  }
-
-  const _origGoCallLock = window.goCall;
-  if (typeof _origGoCallLock === 'function') {
-    window.goCall = function(v) {
-      if (!isCallAllowedNow()) {
-        const raw = document.getElementById('trgId')?.value;
-        if (raw) {
-          const cObj = (typeof cnts !== 'undefined') ? cnts.find(c => cleanId(c.num) === cleanId(raw)) : null;
-          openRoom(raw, cObj ? cObj.name : raw);
-        }
-        return;
-      }
-      return _origGoCallLock.apply(this, arguments);
-    };
-  }
-
-  const _origQCallLock = window.qCall;
-  if (typeof _origQCallLock === 'function') {
-    window.qCall = function(num, v) {
-      if (!isCallAllowedNow()) {
-        const cObj = (typeof cnts !== 'undefined') ? cnts.find(c => cleanId(c.num) === cleanId(num)) : null;
-        openRoom(num, cObj ? cObj.name : num);
-        return;
-      }
-      return _origQCallLock.apply(this, arguments);
-    };
-  }
-
-  // ۲. حذف دکمه قرمز دایره‌ای تکراری در بالای صفحه چت و نگه داشتن فقط دکمه «بلاک»
-  const fixHdrStyle = document.createElement('style');
-  fixHdrStyle.textContent = `
-    #chatRoom .cr-hdr button[onclick*="blkUser"] {
-      display: none !important;
-    }
-  `;
-  document.head.appendChild(fixHdrStyle);
-})();
-</script>
-<!-- === بسته کامل پایانی: عکس پروفایل عمومی + استوری‌های پشت سر هم + آپلود ویدیو === -->
 <script>
 (function() {
   window._navaAvatars = window._navaAvatars || {};
 
-  // ۱. ذخیره عکس پروفایل در دیتابیس عمومی و نمایش برای همه مخاطبین
+  // الف) قرار دادن آواتار پروفایل در هدر بالا (کنار لوگو) و همگام‌سازی عمومی
+  const hdr = document.querySelector('.hdr, header');
+  if (hdr && !document.getElementById('topPubAvBtn')) {
+    const btn = document.createElement('div');
+    btn.id = 'topPubAvBtn';
+    btn.title = 'تغییر عکس پروفایل';
+    btn.innerHTML = '👤';
+    btn.onclick = () => document.querySelector('#t-prof input[type="file"]')?.click();
+    hdr.appendChild(btn);
+  }
+
   const avInput = document.querySelector('#t-prof input[type="file"]');
   if (avInput) {
     avInput.addEventListener('change', async function() {
       const f = this.files[0];
       if (!f || typeof myId === 'undefined' || !myId) return;
-      try {
-        const dataUrl = (typeof compImg === 'function')
-          ? await compImg(f)
-          : await new Promise(res => {
-              const r = new FileReader();
-              r.onload = e => res(e.target.result);
-              r.readAsDataURL(f);
-            });
-        await dbSet('avatars/' + cleanId(myId), dataUrl);
-        window._navaAvatars[cleanId(myId)] = dataUrl;
-      } catch(e) {}
+      const dataUrl = (typeof compImg === 'function') ? await compImg(f) : await new Promise(r => { const fr = new FileReader(); fr.onload = e => r(e.target.result); fr.readAsDataURL(f); });
+      await dbSet('avatars/' + cleanId(myId), dataUrl);
+      window._navaAvatars[cleanId(myId)] = dataUrl;
+      updateAllAvatars();
     });
   }
 
-  setTimeout(async () => {
+  async function syncAvatars() {
     try {
-      const savedAv = localStorage.getItem('n_av') || document.getElementById('myAvImg')?.src;
-      if (savedAv && savedAv.startsWith('data:image') && typeof myId !== 'undefined' && myId) {
-        await dbSet('avatars/' + cleanId(myId), savedAv);
+      const saved = localStorage.getItem('n_av');
+      if (saved && saved.startsWith('data:image') && typeof myId !== 'undefined' && myId && !window._navaAvatars[cleanId(myId)]) {
+        await dbSet('avatars/' + cleanId(myId), saved);
       }
-    } catch(e) {}
-  }, 2500);
-
-  async function syncAllAvatars() {
-    try {
       const data = await dbGet('avatars');
       if (data) window._navaAvatars = data;
-      applyAvatarsToUI();
+      updateAllAvatars();
     } catch(e) {}
   }
 
-  function applyAvatarsToUI() {
-    const avMap = window._navaAvatars || {};
+  function updateAllAvatars() {
+    const map = window._navaAvatars || {};
+    const topBtn = document.getElementById('topPubAvBtn');
+    if (topBtn && typeof myId !== 'undefined' && map[cleanId(myId)]) {
+      topBtn.innerHTML = `<img src="${map[cleanId(myId)]}">`;
+    }
     const list = document.getElementById('chatList');
     if (list && typeof cnts !== 'undefined') {
       list.querySelectorAll('.cnt-item').forEach((item, idx) => {
         const c = cnts[idx];
         if (!c) return;
-        const url = avMap[cleanId(c.num)];
+        const url = map[cleanId(c.num)];
         if (!url) return;
-        const avCircle = item.querySelector('div[style*="border-radius:50%"], div[style*="border-radius: 50%"], .cnt-av');
-        if (avCircle && !avCircle.querySelector('img.nava-pub-av')) {
-          avCircle.innerHTML = `<img class="nava-pub-av" src="${url}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;">`;
+        const av = item.querySelector('div[style*="border-radius"], .cnt-av');
+        if (av && !av.querySelector('img')) {
+          av.innerHTML = `<img src="${url}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
         }
       });
     }
-    if (typeof activeChat !== 'undefined' && activeChat) {
-      const url = avMap[cleanId(activeChat)];
-      const titleEl = document.getElementById('crTitle');
-      if (titleEl && url) {
-        let hdrAv = document.getElementById('crHdrAv');
-        if (!hdrAv) {
-          hdrAv = document.createElement('img');
-          hdrAv.id = 'crHdrAv';
-          hdrAv.style.cssText = 'width:38px;height:38px;border-radius:50%;object-fit:cover;margin-left:8px;vertical-align:middle;border:1.5px solid #25d366;';
-          titleEl.parentElement.parentElement.insertBefore(hdrAv, titleEl.parentElement);
-        }
-        if (hdrAv.src !== url) hdrAv.src = url;
-      } else {
-        const old = document.getElementById('crHdrAv');
-        if (old) old.remove();
-      }
-    }
   }
+  setTimeout(syncAvatars, 1200);
+  setInterval(syncAvatars, 8000);
 
-  setTimeout(syncAllAvatars, 1500);
-  setInterval(syncAllAvatars, 8000);
-  setInterval(applyAvatarsToUI, 1000);
+  // ب) جلوگیری کامل از تماس خودکار هنگام کلیک روی نام یا عکس مخاطب
+  function canCallNow() {
+    const cr = document.getElementById('chatRoom');
+    const ct = document.getElementById('t-call');
+    return (cr && getComputedStyle(cr).display !== 'none') || (ct && ct.classList.contains('act'));
+  }
+  ['goCall', 'qCall'].forEach(fn => {
+    const orig = window[fn];
+    if (typeof orig === 'function') {
+      window[fn] = function(a, b) {
+        if (!canCallNow()) {
+          const id = (fn === 'goCall') ? document.getElementById('trgId')?.value : a;
+          if (id) {
+            const c = (typeof cnts !== 'undefined') ? cnts.find(x => cleanId(x.num) === cleanId(id)) : null;
+            openRoom(id, c ? c.name : id);
+          }
+          return;
+        }
+        return orig.apply(this, arguments);
+      };
+    }
+  });
 
-  // ۲. فعال کردن آپلود ویدیو و عکس در وضعیت (استوری)
-  const stInpFile = document.getElementById('stImg');
-  if (stInpFile) stInpFile.setAttribute('accept', 'image/*,video/*');
+  // ج) وضعیت‌های پشت سر هم (هم با تایمر خودکار ۴ ثانیه‌ای و هم با ضربه روی صفحه) + آپلود ویدیو
+  const stFile = document.getElementById('stImg');
+  if (stFile) stFile.setAttribute('accept', 'image/*,video/*');
 
   window.addSt = async function() {
     const inp = document.getElementById('stInp');
@@ -2812,49 +2691,25 @@ input:focus{box-shadow:0 0 0 1.5px #00c4b4!important}
     const txt = inp ? inp.value.trim() : '';
     const file = fInp && fInp.files ? fInp.files[0] : null;
     if (!txt && !file) return alert('متن، عکس یا ویدیو را انتخاب کنید');
-
-    let mediaData = '';
-    let mediaType = 'text';
+    let img = '', type = 'text';
     if (file) {
       if (file.type.startsWith('video/')) {
-        if (file.size > 6 * 1024 * 1024) return alert('حجم ویدیو نباید بیشتر از ۶ مگابایت باشد');
-        mediaType = 'video';
-        mediaData = await new Promise(res => {
-          const r = new FileReader();
-          r.onload = e => res(e.target.result);
-          r.readAsDataURL(file);
-        });
+        if (file.size > 6 * 1024 * 1024) return alert('حجم ویدیو حداکثر ۶ مگابایت باشد');
+        type = 'video';
+        img = await new Promise(r => { const fr = new FileReader(); fr.onload = e => r(e.target.result); fr.readAsDataURL(file); });
       } else {
-        mediaType = 'image';
-        mediaData = (typeof compImg === 'function')
-          ? await compImg(file)
-          : await new Promise(res => {
-              const r = new FileReader();
-              r.onload = e => res(e.target.result);
-              r.readAsDataURL(file);
-            });
+        type = 'image';
+        img = (typeof compImg === 'function') ? await compImg(file) : await new Promise(r => { const fr = new FileReader(); fr.onload = e => r(e.target.result); fr.readAsDataURL(file); });
       }
     }
-
-    await dbPush('stories', {
-      from: cleanId(myId),
-      name: myName || myId,
-      img: mediaData,
-      type: mediaType,
-      txt: txt,
-      t: Date.now()
-    });
-
+    await dbPush('stories', { from: cleanId(myId), name: myName || myId, img, type, txt, t: Date.now() });
     if (inp) inp.value = '';
     if (fInp) fInp.value = '';
     document.getElementById('stPost').style.display = 'none';
-    if (typeof rndSt === 'function') rndSt();
+    rndSt();
   };
 
-  // ۳. تجمیع وضعیت‌های هر مخاطب در یک دایره واحد و پخش پشت سر هم
-  window._groupedStories = {};
-  window._curStoryGroup = [];
-  window._curStoryIdx = 0;
+  let stGroups = {}, stQueue = [], stIdx = 0, stTimer = null;
 
   window.rndSt = async function() {
     const bar = document.getElementById('stBar');
@@ -2862,101 +2717,145 @@ input:focus{box-shadow:0 0 0 1.5px #00c4b4!important}
     let html = '<div class="st-cir" onclick="document.getElementById(\'stPost\').style.display=\'flex\'"><div class="st-ring add">+</div><div class="st-lbl">وضعیت من</div></div>';
     try {
       const data = await dbGet('stories');
-      const now = Date.now();
-      const groups = {};
+      const now = Date.now(), groups = {};
       if (data) {
         for (const [id, s] of Object.entries(data)) {
           if (!s || !s.t) continue;
-          if (now - s.t > 86400000) {
-            try { await dbDel('stories/' + id); } catch(e) {}
-            continue;
-          }
-          const uid = cleanId(s.from || 'unknown');
-          if (!groups[uid]) groups[uid] = { uid: uid, name: s.name || uid, items: [] };
+          if (now - s.t > 86400000) { try { await dbDel('stories/' + id); } catch(e) {} continue; }
+          const uid = cleanId(s.from || 'u');
+          if (!groups[uid]) groups[uid] = { uid, name: s.name || uid, items: [] };
           groups[uid].items.push({ id, ...s });
         }
       }
       Object.values(groups).forEach(g => g.items.sort((a, b) => a.t - b.t));
-      window._groupedStories = groups;
+      stGroups = groups;
 
       Object.values(groups).forEach(g => {
-        const lastItem = g.items[g.items.length - 1];
+        const last = g.items[g.items.length - 1];
         const count = g.items.length;
-        const pubAv = (window._navaAvatars && window._navaAvatars[g.uid]) ? window._navaAvatars[g.uid] : '';
-        const thumb = (lastItem.type !== 'video' && lastItem.img) ? lastItem.img : pubAv;
+        const thumb = (last.type !== 'video' && last.img) ? last.img : (window._navaAvatars[g.uid] || '');
         const avHtml = thumb
           ? `<img class="st-img" src="${thumb}" style="object-fit:cover;">`
-          : `<div class="st-av" style="display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;background:#0f766e;">${lastItem.type === 'video' ? '🎬' : (g.name[0] || 'ن')}</div>`;
+          : `<div class="st-av" style="display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;background:#0f766e;">${last.type === 'video' ? '🎬' : (g.name[0] || 'ن')}</div>`;
         const badge = count > 1 ? `<span style="position:absolute;bottom:0;right:0;background:#25d366;color:#000;font-size:10px;font-weight:bold;padding:1px 5px;border-radius:10px;">${count}</span>` : '';
-
-        html += `<div class="st-cir" onclick="openUserStories('${g.uid}')" style="position:relative;">
-          <div class="st-ring" style="position:relative;border:2.5px solid #25d366;">${avHtml}${badge}</div>
-          <div class="st-lbl">${g.name}</div>
-        </div>`;
+        html += `<div class="st-cir" onclick="openStSeq('${g.uid}')" style="position:relative;"><div class="st-ring" style="position:relative;border:2.5px solid #25d366;">${avHtml}${badge}</div><div class="st-lbl">${g.name}</div></div>`;
       });
     } catch(e) {}
     bar.innerHTML = html;
   };
 
-  window.openUserStories = function(uid) {
-    const grp = window._groupedStories[uid];
-    if (!grp || !grp.items.length) return;
-    window._curStoryGroup = grp.items;
-    showStorySlide(0);
-  };
-
-  function showStorySlide(idx) {
-    const items = window._curStoryGroup;
-    if (!items || idx >= items.length) {
-      const sv = document.getElementById('stView');
-      const oldVid = document.getElementById('stVVid');
-      if (oldVid) { oldVid.pause(); oldVid.remove(); }
-      if (sv) sv.style.display = 'none';
-      return;
-    }
-    window._curStoryIdx = idx;
-    const s = items[idx];
+  function closeStSeq() {
+    clearTimeout(stTimer);
     const sv = document.getElementById('stView');
-    const stImg = document.getElementById('stVImg');
-    const stTxt = document.getElementById('stVTxt');
-    if (!sv) return;
-
-    let stVid = document.getElementById('stVVid');
-    if (stVid) { stVid.pause(); stVid.remove(); }
-
-    if (s.type === 'video' && s.img) {
-      if (stImg) stImg.style.display = 'none';
-      stVid = document.createElement('video');
-      stVid.id = 'stVVid';
-      stVid.src = s.img;
-      stVid.autoplay = true;
-      stVid.playsInline = true;
-      stVid.style.cssText = 'max-width:100%;max-height:62vh;border-radius:14px;background:#000;';
-      stVid.onended = () => showStorySlide(idx + 1);
-      stImg.parentNode.insertBefore(stVid, stImg);
-    } else if (s.img) {
-      if (stImg) { stImg.src = s.img; stImg.style.display = 'block'; }
-    } else {
-      if (stImg) stImg.style.display = 'none';
-    }
-
-    if (stTxt) {
-      stTxt.innerHTML = `<div style="font-size:12px;color:#38bdf8;margin-bottom:4px;">${s.name || ''} (${idx + 1} از ${items.length})</div>` + (s.txt || '');
-    }
-    sv.style.display = 'flex';
-
-    const targetMedia = stVid || stImg;
-    if (targetMedia) {
-      targetMedia.onclick = function(e) {
-        e.stopPropagation();
-        showStorySlide(idx + 1);
-      };
-    }
+    const vid = document.getElementById('stVVid');
+    if (vid) { vid.pause(); vid.remove(); }
+    if (sv) sv.style.display = 'none';
   }
 
-  setTimeout(() => { if (typeof rndSt === 'function') rndSt(); }, 900);
+  window.openStSeq = function(uid) {
+    const g = stGroups[uid];
+    if (!g || !g.items.length) return;
+    stQueue = g.items;
+    playSlide(0);
+  };
+
+  function playSlide(i) {
+    clearTimeout(stTimer);
+    if (i >= stQueue.length) return closeStSeq();
+    stIdx = i;
+    const s = stQueue[i];
+    const sv = document.getElementById('stView');
+    const imgEl = document.getElementById('stVImg');
+    const txtEl = document.getElementById('stVTxt');
+    if (!sv) return;
+
+    // خنثی کردن بسته شدن استوری با کلیک روی پس‌زمینه و تبدیل آن به «اسلاید بعدی»
+    sv.removeAttribute('onclick');
+    sv.onclick = function(e) {
+      if (e.target.closest('button, input')) return;
+      playSlide(stIdx + 1);
+    };
+    const closeBtn = sv.querySelector('button[onclick*="stView"], .st-cls');
+    if (closeBtn) closeBtn.onclick = function(e) { e.stopPropagation(); closeStSeq(); };
+
+    let vidEl = document.getElementById('stVVid');
+    if (vidEl) { vidEl.pause(); vidEl.remove(); }
+
+    if (s.type === 'video' && s.img) {
+      if (imgEl) imgEl.style.display = 'none';
+      vidEl = document.createElement('video');
+      vidEl.id = 'stVVid';
+      vidEl.src = s.img;
+      vidEl.autoplay = true;
+      vidEl.playsInline = true;
+      vidEl.style.cssText = 'max-width:100%;max-height:60vh;border-radius:14px;background:#000;';
+      vidEl.onended = () => playSlide(stIdx + 1);
+      imgEl.parentNode.insertBefore(vidEl, imgEl);
+    } else if (s.img) {
+      if (imgEl) { imgEl.src = s.img; imgEl.style.display = 'block'; }
+      stTimer = setTimeout(() => playSlide(stIdx + 1), 4500);
+    } else {
+      if (imgEl) imgEl.style.display = 'none';
+      stTimer = setTimeout(() => playSlide(stIdx + 1), 4000);
+    }
+
+<!-- === دکمه‌های واضح «بلاک» و «حذف چت» در نوار بالای صفحه چت === -->
+<style>
+  #chatRoom .cr-hdr button[onclick*="blkUser"] {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    width: auto !important;
+    height: 32px !important;
+    padding: 0 10px !important;
+    border-radius: 16px !important;
+    background: #dc2626 !important;
+    color: #fff !important;
+    font-size: 12px !important;
+    font-weight: bold !important;
+  }
+  #chatRoom .cr-hdr button[onclick*="blkUser"]::after {
+    content: "بلاک";
+  }
+  #navaClearChatBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 16px;
+    border: none;
+    background: #334155;
+    color: #f8fafc;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-right: 4px;
+  }
+</style>
+
+<script>
+(function() {
+  const hdr = document.querySelector('#chatRoom .cr-hdr');
+  const blkBtn = hdr?.querySelector('button[onclick*="blkUser"]');
+  if (hdr && blkBtn && !document.getElementById('navaClearChatBtn')) {
+    const delBtn = document.createElement('button');
+    delBtn.id = 'navaClearChatBtn';
+    delBtn.innerHTML = '🗑️ حذف';
+    delBtn.onclick = async function() {
+      if (typeof activeChat === 'undefined' || !activeChat) return;
+      if (!confirm('تمام پیام‌های این گفتگو حذف شوند؟')) return;
+      try {
+        await dbDel('chats/' + roomKey(myId, activeChat));
+        const box = document.getElementById('crMsgs');
+        if (box) box.innerHTML = '';
+      } catch(e) {}
+    };
+    blkBtn.parentNode.insertBefore(delBtn, blkBtn.nextSibling);
+  }
 })();
 </script>
+
 
 </body>
  </html>

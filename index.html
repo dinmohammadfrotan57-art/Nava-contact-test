@@ -3166,6 +3166,89 @@ window._navaAvatars = window._navaAvatars || {};
   }, true);
 })();
 </script>
+<!-- === اصلاح قطعی دکمه ارسال متن و دکمه عکس === -->
+<style>
+  #navaFixSendBtn {
+    width: 44px !important; height: 44px !important; border-radius: 50% !important;
+    background: #00a884 !important; color: #fff !important; border: none !important;
+    font-size: 19px !important; display: inline-flex !important; align-items: center !important;
+    justify-content: center !important; cursor: pointer !important; flex-shrink: 0 !important;
+  }
+  #navaFixImgBtn {
+    width: 38px !important; height: 38px !important; border-radius: 50% !important;
+    background: #2a3942 !important; color: #fff !important; border: none !important;
+    font-size: 18px !important; display: inline-flex !important; align-items: center !important;
+    justify-content: center !important; cursor: pointer !important; flex-shrink: 0 !important;
+  }
+  /* مخفی کردن همه دکمه‌های قبلی نوار پایین به جز دکمه ویس و دکمه‌های جدید خودمان */
+  #chatRoom .cr-inp > button:not(#navaFixSendBtn):not(#navaFixImgBtn):not([onclick*="rec"]) {
+    display: none !important;
+  }
+</style>
+
+<script>
+(function() {
+  const inpBar = document.querySelector('#chatRoom .cr-inp');
+  const mInp = document.getElementById('mInp');
+  if (!inpBar || !mInp || document.getElementById('navaFixSendBtn')) return;
+
+  async function doSendText() {
+    if (typeof activeChat === 'undefined' || !activeChat || typeof myId === 'undefined' || !myId) return;
+    const text = mInp.value.trim();
+    if (!text) return;
+    mInp.value = '';
+    try {
+      await dbPush('chats/' + roomKey(myId, activeChat), {
+        from: cleanId(myId),
+        txt: text,
+        t: Date.now(),
+        seen: false
+      });
+    } catch (e) {}
+  }
+
+  // ساخت دکمه ارسال متن (سبز بزرگ سمت چپ)
+  const sBtn = document.createElement('button');
+  sBtn.id = 'navaFixSendBtn';
+  sBtn.type = 'button';
+  sBtn.innerHTML = '➤';
+  sBtn.onclick = function(e) { e.preventDefault(); e.stopPropagation(); doSendText(); };
+
+  // ساخت دکمه انتخاب و ارسال عکس (کنار کادر متن)
+  const fInp = document.createElement('input');
+  fInp.type = 'file';
+  fInp.accept = 'image/*';
+  fInp.style.display = 'none';
+
+  const iBtn = document.createElement('button');
+  iBtn.id = 'navaFixImgBtn';
+  iBtn.type = 'button';
+  iBtn.innerHTML = '🖼️';
+  iBtn.onclick = function(e) { e.preventDefault(); e.stopPropagation(); fInp.click(); };
+
+  fInp.onchange = async function() {
+    const f = this.files && this.files[0];
+    if (!f || typeof activeChat === 'undefined' || !activeChat) return;
+    try {
+      const dataUrl = (typeof compImg === 'function')
+        ? await compImg(f)
+        : await new Promise(r => { const fr = new FileReader(); fr.onload = e => r(e.target.result); fr.readAsDataURL(f); });
+      await dbPush('chats/' + roomKey(myId, activeChat), {
+        from: cleanId(myId),
+        img: dataUrl,
+        txt: '',
+        t: Date.now(),
+        seen: false
+      });
+    } catch (e) {}
+    this.value = '';
+  };
+
+  inpBar.insertBefore(sBtn, inpBar.firstChild);
+  inpBar.insertBefore(iBtn, mInp.nextSibling);
+  inpBar.appendChild(fInp);
+})();
+</script>
 
 </body>
  </html>

@@ -4240,12 +4240,75 @@ window.addEventListener('load', () => {
   };
 })();
 </script>
+<!-- === پکیج نوا: تکه ۳ از ۳ (تماس‌های بی‌پاسخ) === -->
 <style>
-  #remoteVideo, .remote-video, video[id*="remote"] {
-    transform: scaleX(1) !important;
-    -webkit-transform: scaleX(1) !important;
-  }
+  #navaMissBdg { position:absolute; top:2px; right:22%; background:#ef4444; color:#fff; font-size:10px; font-weight:bold; min-width:17px; height:17px; border-radius:50%; display:none; align-items:center; justify-content:center; padding:0 4px; }
+  #navaMissMod { position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:99999; display:none; align-items:center; justify-content:center; padding:16px; }
+  .nava-miss-card { background:#111b21; color:#e9edef; width:100%; max-width:360px; border-radius:16px; padding:16px; border:1px solid rgba(255,255,255,0.12); max-height:75vh; display:flex; flex-direction:column; }
 </style>
+<script>
+(function() {
+  const K = 'nava_missed_v1';
+  const getM = () => { try { return JSON.parse(localStorage.getItem(K) || '[]'); } catch(e) { return []; } };
+  const setM = (l) => { localStorage.setItem(K, JSON.stringify(l.slice(0, 30))); updBdg(); };
+  function updBdg() {
+    const u = getM().filter(x => !x.seen).length;
+    const tab = document.querySelector('button[onclick*="call"], [id*="callTab"], nav button:nth-child(2)');
+    if (!tab) return;
+    tab.style.position = 'relative';
+    let b = document.getElementById('navaMissBdg');
+    if (!b) { b = document.createElement('span'); b.id = 'navaMissBdg'; tab.appendChild(b); }
+    b.textContent = u; b.style.display = u > 0 ? 'inline-flex' : 'none';
+  }
+  const mod = document.createElement('div');
+  mod.id = 'navaMissMod';
+  mod.innerHTML = '<div class="nava-miss-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong style="color:#ef4444;">📵 تماس‌های بی‌پاسخ</strong><button id="nmCls" style="background:none;border:none;color:#9ca3af;font-size:20px;">✕</button></div><div id="nmLst" style="overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:8px;"></div><button id="nmClr" style="margin-top:10px;background:#1f2c34;color:#ef4444;border:none;padding:8px;border-radius:10px;font-size:12px;">پاک کردن همه</button></div>';
+  document.body.appendChild(mod);
+  document.getElementById('nmCls').onclick = () => mod.style.display = 'none';
+  document.getElementById('nmClr').onclick = () => { setM([]); mod.style.display = 'none'; };
+  function openM() {
+    const l = getM().map(x => ({...x, seen:true})); setM(l);
+    const box = document.getElementById('nmLst');
+    box.innerHTML = l.length ? l.map(i => `<div style="background:#1f2c34;padding:10px;border-radius:10px;display:flex;justify-content:space-between;"><div><div style="font-weight:bold;color:#f87171;font-size:13px;">${i.name||i.from}</div><div style="font-size:11px;color:#9ca3af;">${i.from}</div></div><div style="font-size:11px;color:#cbd5e1;">${i.time}</div></div>`).join('') : '<div style="text-align:center;color:#9ca3af;padding:20px;font-size:13px;">تماس بی‌پاسخی نیست</div>';
+    mod.style.display = 'flex';
+  }
+  let inc = null;
+  setInterval(async () => {
+    try {
+      if (typeof myId === 'undefined' || !myId) return;
+      const uid = String(myId).replace(/[^0-9a-zA-Z]/g, '');
+      const base = window.NAVA_RTDB_BASE || ('https://' + 'nava-7e52d-default-rtdb.' + 'firebaseio.com');
+      const d = await (await fetch(base + '/calls/' + uid + '.json')).json();
+      if (d && d.offer && !d.answer) {
+        const c = String(d.from || d.caller || 'ناشناس');
+        if (!inc || inc.from !== c) inc = { from: c, ans: false };
+      } else if (d && d.answer && inc) inc.ans = true;
+      else if (!d && inc) {
+        if (!inc.ans) {
+          let nm = inc.from;
+          if (typeof cnts !== 'undefined' && Array.isArray(cnts)) {
+            const f = cnts.find(x => x && String(x.id||x.phone||'').includes(inc.from));
+            if (f && f.name) nm = f.name;
+          }
+          const t = new Date().toLocaleTimeString('fa-IR', { hour:'2-digit', minute:'2-digit' });
+          const l = getM(); l.unshift({ from: inc.from, name: nm, time: t, seen: false }); setM(l);
+        }
+        inc = null;
+      }
+    } catch(e) {}
+  }, 2500);
+  setTimeout(() => {
+    updBdg();
+    const tab = document.querySelector('button[onclick*="call"], [id*="callTab"], nav button:nth-child(2)');
+    if (tab) {
+      let tp = null;
+      tab.addEventListener('touchstart', () => tp = setTimeout(openM, 550), { passive:true });
+      tab.addEventListener('touchend', () => clearTimeout(tp));
+      tab.addEventListener('dblclick', openM);
+    }
+  }, 2000);
+})();
+</script>
 
 </body>
  </html>

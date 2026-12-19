@@ -4296,9 +4296,9 @@ window.addEventListener('load', () => {
   }, 1000);
 })();
 </script>
-<!-- === پکیج نهایی نوا: تکه ۲ از ۲ (تماس‌های بی‌پاسخ) === -->
-<!-- === پکیج نهایی نوا: تکه ۲ از ۲ (تماس بی‌پاسخ + تصویر در تصویر پس‌زمینه) === -->
+<!-- === پکیج نهایی نوا: تکه ۲ از ۲ (نسخه دقیق با nava_id و اصلاح کامل) === -->
 <style>
+  video { transform: scaleX(-1) !important; -webkit-transform: scaleX(-1) !important; }
   #navaMissDot { position:absolute; top:4px; right:26%; background:#ef4444; color:#fff; font-size:10px; font-weight:bold; min-width:17px; height:17px; border-radius:50%; display:none; align-items:center; justify-content:center; padding:0 4px; box-shadow:0 2px 6px rgba(239,68,68,0.7); z-index:99; }
   #navaMissPop { position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:99999; display:none; align-items:center; justify-content:center; padding:16px; }
   .nava-mp-box { background:#111b21; color:#e9edef; width:100%; max-width:360px; border-radius:16px; padding:16px; border:1px solid rgba(255,255,255,0.12); max-height:75vh; display:flex; flex-direction:column; }
@@ -4310,13 +4310,13 @@ window.addEventListener('load', () => {
   const saveL = (l) => { localStorage.setItem(KEY, JSON.stringify(l.slice(0, 30))); syncUI(); };
 
   function addMissed(callerRaw) {
-    if (!callerRaw) return;
-    const clean = String(callerRaw).trim();
+    let clean = String(callerRaw || '').replace(/undefined|null/gi, '').trim();
+    if (!clean) clean = 'تماس ورودی (ناشناس)';
     const list = loadL();
     if (list.length && list[0].from === clean && (Date.now() - (list[0].ts || 0)) < 15000) return;
     let nm = clean;
     if (typeof cnts !== 'undefined' && Array.isArray(cnts)) {
-      const f = cnts.find(x => x && (String(x.id||'').includes(clean) || String(x.phone||'').includes(clean)));
+      const f = cnts.find(x => x && (String(x.id||'').includes(clean) || String(x.phone||'').includes(clean) || clean.includes(String(x.id||'xxx'))));
       if (f && f.name) nm = f.name;
     }
     const t = new Date().toLocaleTimeString('fa-IR', { hour:'2-digit', minute:'2-digit' });
@@ -4358,7 +4358,7 @@ window.addEventListener('load', () => {
     pop.style.display = 'flex';
   };
 
-  // فعال‌سازی تصویر در تصویر (PiP) هنگام خروج از برنامه در حین مکالمه
+  // فعال‌سازی تصویر در تصویر (PiP) هنگام خروج از برنامه
   document.addEventListener('visibilitychange', async () => {
     if (document.visibilityState === 'hidden') {
       const vids = Array.from(document.querySelectorAll('video')).filter(v => v.srcObject && v.readyState >= 2);
@@ -4369,23 +4369,26 @@ window.addEventListener('load', () => {
     }
   });
 
-  // ثبت تماس بی‌پاسخ از روی صفحه تماس ورودی یا دیتابیس
+  // ثبت تماس بی‌پاسخ با شناسه واقعی nava_id
   let ringSt = null;
   setInterval(async () => {
     try {
+      document.querySelectorAll('video').forEach(v => {
+        v.style.transform = 'scaleX(-1)';
+      });
       const ansBtn = Array.from(document.querySelectorAll('button')).find(b => b.offsetParent !== null && b.textContent && (b.textContent.includes('پاسخ') || b.textContent.includes('قبول')));
       if (ansBtn && !ringSt) {
         const box = ansBtn.closest('div[class], div[style]') || ansBtn.parentElement.parentElement;
-        const txt = box ? box.innerText.replace(/پاسخ|رد|تماس ورودی|تصویری|صوتی/g, '').trim().split('\n')[0] : 'تماس ورودی';
+        const txt = box ? box.innerText.replace(/پاسخ|رد تماس|رد|تماس ورودی نوا|تماس ورودی|تصویری|صوتی|در حال برقراری تماس\.\.\./g, '').trim().split('\n')[0] : '';
         ringSt = { caller: txt || 'تماس ورودی', answered: false };
       }
-      const uidRaw = (typeof myId !== 'undefined' && myId) ? myId : localStorage.getItem('myId');
+      const uidRaw = (typeof myId !== 'undefined' && myId) ? myId : (localStorage.getItem('nava_id') || localStorage.getItem('myId'));
       if (uidRaw) {
-        const uid = String(uidRaw).replace(/[^0-9a-zA-Z]/g, '');
-        const base = window.NAVA_RTDB_BASE || ('https://' + 'nava-7e52d-default-rtdb.' + 'firebaseio.com');
+        const uid = String(uidRaw).replace(/[^0-9a-zA-Z_-]/g, '');
+        const base = 'https://' + 'nava-7e52d-default-rtdb.' + 'firebaseio.com';
         const d = await (await fetch(base + '/calls/' + uid + '.json')).json();
-        if (d && (d.offer || d.from || d.caller || d.callerId)) {
-          const c = String(d.from || d.caller || d.callerId || (ringSt && ringSt.caller) || 'تماس ورودی');
+        if (d && (d.offer || d.from || d.caller || d.callerId || d.sender)) {
+          const c = String(d.from || d.caller || d.callerId || d.sender || (ringSt && ringSt.caller) || 'تماس ورودی');
           if (!ringSt) ringSt = { caller: c, answered: false };
           else if (c !== 'تماس ورودی') ringSt.caller = c;
           if (d.answer) ringSt.answered = true;
@@ -4419,6 +4422,5 @@ window.addEventListener('load', () => {
   }, 1500);
 })();
 </script>
-
 </body>
- </html>
+</html>

@@ -4214,7 +4214,7 @@ window.addEventListener('load', () => {
           const callerId = String(rawId).replace(/[^0-9a-zA-Z_-]/g, '');
 
                     const inCallNow = Array.from(document.querySelectorAll('button')).some(b => b.offsetParent !== null && b.textContent && b.textContent.trim() === 'پایان');
-          if (!inCallNow && targetId && targetId !== callerId && (Date.now() - lastCallSent > 15000)) {
+          if (!inCallNow && targetId && targetId !== callerId && (Date.now() - lastCallSent > 180000)) {
 
             lastCallSent = Date.now();
             origFetch(window.NAVA_RTDB_BASE + targetId + ".json")
@@ -4428,6 +4428,10 @@ window.addEventListener('load', () => {
   setInterval(async () => {
     try {
       document.querySelectorAll('video').forEach(v => { v.style.transform = 'scaleX(-1)'; });
+           if (Array.from(document.querySelectorAll('video')).some(v => v.srcObject)) {
+        document.querySelectorAll('audio').forEach(a => { if (!a.srcObject) { a.pause(); a.currentTime = 0; } });
+      }
+
       const ansBtn = Array.from(document.querySelectorAll('button')).find(b => b.offsetParent !== null && b.textContent && (b.textContent.includes('پاسخ') || b.textContent.includes('قبول')));
       let boxTxt = '';
       if (ansBtn) {

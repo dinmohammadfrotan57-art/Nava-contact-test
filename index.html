@@ -3900,6 +3900,121 @@ setInterval(function() {
   }, 1500);
 })();
 </script>
+<!-- === تکه ۱ از ۲: نوار بالا و نمایش 🎥 و 🖼️ === -->
+<style>
+  #navaOkPicBtn, #navaOkVidBtn, #navaRealImgBtn, #navaRealVidBtn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #navaHdrTools {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-right: auto;
+  }
+  .nava-top-pill {
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 14px;
+    border: none;
+    font-size: 11px;
+    font-weight: bold;
+    color: #fff;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+</style>
+<script>
+(function() {
+  setInterval(function() {
+    const hdr = document.querySelector('#chatRoom .cr-hdr');
+    if (!hdr) return;
+    ['navaHeaderBlockBtn', 'navaClearChatBtn'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+    const oldDel = hdr.querySelector('button[onclick*="del"]');
+    if (oldDel) oldDel.style.display = 'none';
+    if (!document.getElementById('navaHdrTools')) {
+      const box = document.createElement('div');
+      box.id = 'navaHdrTools';
+      const bBlk = document.createElement('button');
+      bBlk.className = 'nava-top-pill'; bBlk.style.background = '#dc2626'; bBlk.textContent = '🚫 بلاک';
+      bBlk.onclick = function() {
+        if (typeof blkUser === 'function') return blkUser();
+        if (typeof activeChat === 'undefined' || !activeChat) return;
+        const list = JSON.parse(localStorage.getItem('n_blk') || '[]');
+        const cid = cleanId(activeChat), i = list.indexOf(cid);
+        if (i === -1) { list.push(cid); alert('مخاطب مسدود شد'); }
+        else { list.splice(i, 1); alert('مسدودی برداشته شد'); }
+        localStorage.setItem('n_blk', JSON.stringify(list));
+      };
+      const bChat = document.createElement('button');
+      bChat.className = 'nava-top-pill'; bChat.style.background = '#475569'; bChat.textContent = '🗑️ چت';
+      bChat.onclick = async function() {
+        if (typeof activeChat === 'undefined' || !activeChat) return;
+        if (!confirm('تمام پیام‌های این گفتگو حذف شوند؟')) return;
+        try { await dbDel('chats/' + roomKey(myId, activeChat)); document.querySelectorAll('#chatRoom .msg').forEach(m => m.remove()); } catch (e) {}
+      };
+      const bCnt = document.createElement('button');
+      bCnt.className = 'nava-top-pill'; bCnt.style.background = '#7f1d1d'; bCnt.textContent = '👤 حذف';
+      bCnt.onclick = async function() {
+        if (typeof activeChat === 'undefined' || !activeChat) return;
+        if (!confirm('این مخاطب به‌طور کامل از لیست مخاطبین حذف شود؟')) return;
+        const cid = cleanId(activeChat);
+        try {
+          if (typeof cnts !== 'undefined' && Array.isArray(cnts)) {
+            const idx = cnts.findIndex(c => c && cleanId(c.num) === cid);
+            if (idx !== -1) {
+              cnts.splice(idx, 1);
+              localStorage.setItem('n_cnts', JSON.stringify(cnts));
+              if (typeof myId !== 'undefined' && myId) await dbSet('contacts/' + cleanId(myId), cnts);
+              if (typeof rndC === 'function') rndC();
+            }
+          }
+          document.getElementById('chatRoom').style.display = 'none';
+          activeChat = '';
+        } catch (e) {}
+      };
+      box.appendChild(bBlk); box.appendChild(bChat); box.appendChild(bCnt);
+      hdr.appendChild(box);
+    }
+  }, 700);
+})();
+</script>
+<!-- === تکه ۲ از ۲: حذف تک‌پیام با نگه داشتن انگشت === -->
+<script>
+(function() {
+  let pressTimer = null;
+  document.addEventListener('touchstart', function(e) {
+    const bubble = e.target.closest('#chatRoom .msg');
+    if (!bubble) return;
+    pressTimer = setTimeout(async () => {
+      if (!confirm('این پیام حذف شود؟')) return;
+      const allBubbles = Array.from(document.querySelectorAll('#chatRoom .msg'));
+      const idx = allBubbles.indexOf(bubble);
+      if (idx === -1 || typeof activeChat === 'undefined' || !activeChat) return;
+      try {
+        const path = 'chats/' + roomKey(myId, activeChat);
+        const data = await dbGet(path);
+        if (!data) return;
+        const entries = Object.entries(data).sort((a, b) => (a[1].t || 0) - (b[1].t || 0));
+        const offset = Math.max(0, entries.length - allBubbles.length);
+        const targetEntry = entries[idx + offset];
+        if (targetEntry) {
+          await dbDel(path + '/' + targetEntry[0]);
+          bubble.remove();
+        }
+      } catch (err) {}
+    }, 600);
+  }, { passive: true });
+  document.addEventListener('touchend', () => clearTimeout(pressTimer));
+  document.addEventListener('touchmove', () => clearTimeout(pressTimer));
+})();
+</script>
 
 </body>
  </html>

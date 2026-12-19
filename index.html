@@ -4128,18 +4128,19 @@ setInterval(function() {
   menu.insertBefore(vBtn, menu.firstChild);
 })();
 </script>
-<!-- Nava Push Part 1: Register Token (Auto-Load SDK) -->
+<!-- Nava Push Part 1: Register Token -->
 <script>
 window.NAVA_WORKER_URL = "https://" + "broad-lake-506a.nava-connect-app.workers.dev";
 window.NAVA_VAPID_KEY  = "BFzv7GRE_5eEX2ve98fgLbOA4prCwkQhBODJOpkLcloyGm5sp6EwvZVTXCqWSbHXI-l_xCibBGhUGeHDUE-lQaI";
 window.NAVA_SCOPE_PATH = "/Nava-contact/";
-window.NAVA_RTDB_BASE  = "https://" + "https://firebaseio.com";
+window.NAVA_RTDB_BASE  = "https://" + "nava-7e52d-default-rtdb." +"firebaseio.com/fcm_tokens/";
+
 
 function loadMsgSdk() {
   return new Promise((resolve) => {
     if (typeof firebase !== 'undefined' && firebase.messaging) return resolve(true);
     const s = document.createElement('script');
-    s.src = "https://" + "https://gstatic.com";
+    s.src = "https://" + "www.gstatic." + "com/firebasejs/10.12.2/firebase-messaging-compat.js";
     s.onload = () => resolve(true);
     s.onerror = () => resolve(false);
     document.head.appendChild(s);

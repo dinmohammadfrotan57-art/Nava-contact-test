@@ -4015,6 +4015,94 @@ setInterval(function() {
   document.addEventListener('touchmove', () => clearTimeout(pressTimer));
 })();
 </script>
+<!-- === نوار بالای استاندارد واتساپ (فقط تماس + منوی سه‌نقطه ⋮ برای بلاک و حذف) === -->
+<style>
+  /* مخفی کردن تمام دکمه‌های اضافه در نوار بالای چت تا اسم مخاطب تک‌خطی و مرتب بماند */
+  #navaHdrTools, #navaHeaderBlockBtn, #navaClearChatBtn,
+  #chatRoom .cr-hdr button[onclick*="del"],
+  #chatRoom .cr-hdr button[onclick*="blk"] {
+    display: none !important;
+  }
+  #navaMenuDots {
+    width: 34px; height: 34px; border-radius: 50%; border: none;
+    background: transparent; color: #e9edef; font-size: 22px; font-weight: bold;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  #navaChatMenuDrop {
+    position: fixed; top: 56px; left: 12px; background: #233138;
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5); z-index: 99999;
+    display: none; flex-direction: column; min-width: 170px; overflow: hidden;
+  }
+  #navaChatMenuDrop button {
+    background: transparent; border: none; color: #e9edef; padding: 12px 16px;
+    text-align: right; font-size: 14px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  #navaChatMenuDrop button:last-child { border-bottom: none; }
+</style>
+
+<script>
+(function() {
+  const hdr = document.querySelector('#chatRoom .cr-hdr');
+  if (!hdr || document.getElementById('navaMenuDots')) return;
+
+  const dots = document.createElement('button');
+  dots.id = 'navaMenuDots';
+  dots.type = 'button';
+  dots.textContent = '⋮';
+
+  const menu = document.createElement('div');
+  menu.id = 'navaChatMenuDrop';
+  menu.innerHTML = ''
+    + '<button id="nmOptBlk" type="button">🚫 مسدود کردن (بلاک)</button>'
+    + '<button id="nmOptClr" type="button">🗑️ پاک کردن پیام‌ها</button>'
+    + '<button id="nmOptDel" type="button" style="color:#f87171;">👤 حذف کامل مخاطب</button>';
+  document.body.appendChild(menu);
+
+  dots.onclick = function(e) {
+    e.stopPropagation();
+    menu.style.display = (menu.style.display === 'flex') ? 'none' : 'flex';
+  };
+  document.addEventListener('click', () => { menu.style.display = 'none'; });
+
+  document.getElementById('nmOptBlk').onclick = function() {
+    if (typeof blkUser === 'function') return blkUser();
+    if (typeof activeChat === 'undefined' || !activeChat) return;
+    const list = JSON.parse(localStorage.getItem('n_blk') || '[]');
+    const cid = cleanId(activeChat), i = list.indexOf(cid);
+    if (i === -1) { list.push(cid); alert('مخاطب مسدود شد'); }
+    else { list.splice(i, 1); alert('مسدودی برداشته شد'); }
+    localStorage.setItem('n_blk', JSON.stringify(list));
+  };
+
+  document.getElementById('nmOptClr').onclick = async function() {
+    if (typeof activeChat === 'undefined' || !activeChat) return;
+    if (!confirm('تمام پیام‌های این گفتگو پاک شوند؟')) return;
+    try { await dbDel('chats/' + roomKey(myId, activeChat)); document.querySelectorAll('#chatRoom .msg').forEach(m => m.remove()); } catch (e) {}
+  };
+
+  document.getElementById('nmOptDel').onclick = async function() {
+    if (typeof activeChat === 'undefined' || !activeChat) return;
+    if (!confirm('این مخاطب به‌طور کامل از لیست حذف شود؟')) return;
+    const cid = cleanId(activeChat);
+    try {
+      if (typeof cnts !== 'undefined' && Array.isArray(cnts)) {
+        const idx = cnts.findIndex(c => c && cleanId(c.num) === cid);
+        if (idx !== -1) {
+          cnts.splice(idx, 1);
+          localStorage.setItem('n_cnts', JSON.stringify(cnts));
+          if (typeof myId !== 'undefined' && myId) await dbSet('contacts/' + cleanId(myId), cnts);
+          if (typeof rndC === 'function') rndC();
+        }
+      }
+      document.getElementById('chatRoom').style.display = 'none';
+      activeChat = '';
+    } catch (e) {}
+  };
+
+  hdr.appendChild(dots);
+})();
+</script>
 
 </body>
  </html>

@@ -4207,7 +4207,7 @@ window.addEventListener('load', () => {
 
       if (urlStr.includes('/calls/') && (method === 'PUT' || method === 'PATCH' || method === 'POST')) {
         const bodyStr = init && init.body ? String(init.body) : '';
-        if (bodyStr.includes('"offer"') && !bodyStr.includes('"bye"')) {
+              if (!window._navaMuteOsc && bodyStr.includes('"offer"') && !bodyStr.includes('"bye"')) {
           const m = urlStr.match(/\/calls\/([^/.?]+)/);
           const targetId = m ? m[1] : '';
           const rawId = (typeof myId !== 'undefined' && myId) ? myId : (localStorage.getItem('nava_id') || '');

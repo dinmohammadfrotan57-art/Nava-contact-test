@@ -2793,6 +2793,44 @@ window._navaAvatars = window._navaAvatars || {};
   setTimeout(rndSt, 700);
 })();
 </script>
+<!-- === اصلاحیه قطعی: حذف دکمه قرمز سمت چپ + باز شدن مستقیم چت با کلیک روی هر مخاطب === -->
+<style>
+  /* پنهان کردن دکمه بلاک اضافی سمت چپ (آخرین دکمه قرمز در نوار بالا) */
+  #chatRoom .cr-hdr > button:last-of-type,
+  #chatRoom .cr-hdr button[onclick*="blkUser"] {
+    display: none !important;
+  }
+</style>
+
+<script>
+(function() {
+  // گرفتن تمام کلیک‌ها روی کارت‌های مخاطبین در کل صفحه قبل از اینکه تابع تماس اجرا شود
+  document.addEventListener('click', function(e) {
+    // اگر داخل صفحه چت یا شماره‌گیر هستیم، کاری نکن (دکمه‌های تماس کار کنند)
+    const cr = document.getElementById('chatRoom');
+    if (cr && getComputedStyle(cr).display !== 'none') return;
+    if (e.target.closest('#t-call')) return;
+
+    // اگر روی دکمه حذف مخاطب یا تماس دکمه‌ای زد، کاری نکن
+    if (e.target.closest('button')) return;
+
+    // پیدا کردن ردیف مخاطب در هر لیستی که باشد (#chatList یا #cntList)
+    const row = e.target.closest('.cnt-item');
+    if (!row) return;
+
+    const parent = row.parentElement;
+    if (!parent) return;
+    const rows = Array.from(parent.querySelectorAll('.cnt-item'));
+    const idx = rows.indexOf(row);
+
+    if (typeof cnts !== 'undefined' && cnts[idx] && typeof openRoom === 'function') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openRoom(cnts[idx].num, cnts[idx].name);
+    }
+  }, true);
+})();
+</script>
 
 
 </body>

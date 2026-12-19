@@ -4128,6 +4128,83 @@ setInterval(function() {
   menu.insertBefore(vBtn, menu.firstChild);
 })();
 </script>
+<!-- Nava Push Part 1: Register Token -->
+<script>
+window.NAVA_WORKER_URL = "https://workers.dev";
+window.NAVA_VAPID_KEY  = "BFzv7GRE_5eEX2ve98fgLbOA4prCwkQhBODJOpkLcloyGm5sp6EwvZVTXCqWSbHXI-l_xCibBGhUGeHDUE-lQaI";
+window.NAVA_SCOPE_PATH = "/Nava-contact/";
+
+async function setupNavaPush() {
+  try {
+    if (!('serviceWorker' in navigator) || !('Notification' in window)) return;
+    if (typeof firebase === 'undefined' || !firebase.messaging) return;
+
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') return;
+
+    const reg = await navigator.serviceWorker.register(window.NAVA_SCOPE_PATH + 'sw.js', { scope: window.NAVA_SCOPE_PATH });
+    await navigator.serviceWorker.ready;
+
+    const messaging = firebase.messaging();
+    const token = await messaging.getToken({
+      vapidKey: window.NAVA_VAPID_KEY,
+      serviceWorkerRegistration: reg
+    });
+
+    const rawId = (typeof myId !== 'undefined' && myId) ? myId : (localStorage.getItem('nava_id') || '');
+    const uid = String(rawId).replace(/[^0-9a-zA-Z_-]/g, '');
+
+    if (token && uid && typeof dbSet === 'function') {
+      await dbSet('fcm_tokens/' + uid, { token: token, updated: Date.now() });
+    }
+  } catch (e) {}
+}
+
+window.addEventListener('load', () => {
+  setTimeout(setupNavaPush, 2500);
+  setInterval(setupNavaPush, 60000);
+});
+</script>
+<!-- Nava Push Part 2: Send Call Alert -->
+<script>
+(function() {
+  const waitDb = setInterval(() => {
+    if (typeof window.dbSet === 'function' && !window.dbSet._navaPushHooked) {
+      clearInterval(waitDb);
+      const origDbSet = window.dbSet;
+      window.dbSet = async function(path, val) {
+        const res = await origDbSet.apply(this, arguments);
+        try {
+          if (path && path.startsWith('calls/') && val && val.offer && !val.bye) {
+            const targetId = path.split('/')[1];
+            const rawId = (typeof myId !== 'undefined' && myId) ? myId : (localStorage.getItem('nava_id') || '');
+            const callerId = String(rawId).replace(/[^0-9a-zA-Z_-]/g, '');
+
+            if (targetId && targetId !== callerId && typeof dbGet === 'function') {
+              const tokenObj = await dbGet('fcm_tokens/' + targetId);
+              const targetToken = tokenObj && (tokenObj.token || tokenObj);
+              if (targetToken && typeof targetToken === 'string') {
+                fetch(window.NAVA_WORKER_URL, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    token: targetToken,
+                    title: '📞 تماس ورودی نوا (Nava)',
+                    body: 'تماس از طرف ' + callerId + ' — برای پاسخ ضربه بزنید',
+                    url: 'https://github.io'
+                  })
+                }).catch(() => {});
+              }
+            }
+          }
+        } catch (err) {}
+        return res;
+      };
+      window.dbSet._navaPushHooked = true;
+    }
+  }, 500);
+})();
+</script>
 
 </body>
  </html>

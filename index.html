@@ -4240,75 +4240,161 @@ window.addEventListener('load', () => {
   };
 })();
 </script>
-<!-- === پکیج نوا: تکه ۳ از ۳ (تماس‌های بی‌پاسخ) === -->
+<!-- === پکیج نهایی نوا: تکه ۱ از ۲ === -->
 <style>
-  #navaMissBdg { position:absolute; top:2px; right:22%; background:#ef4444; color:#fff; font-size:10px; font-weight:bold; min-width:17px; height:17px; border-radius:50%; display:none; align-items:center; justify-content:center; padding:0 4px; }
-  #navaMissMod { position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:99999; display:none; align-items:center; justify-content:center; padding:16px; }
-  .nava-miss-card { background:#111b21; color:#e9edef; width:100%; max-width:360px; border-radius:16px; padding:16px; border:1px solid rgba(255,255,255,0.12); max-height:75vh; display:flex; flex-direction:column; }
+  video { transform: none !important; -webkit-transform: none !important; }
+  .nava-dock-down { transform: translateY(150%) !important; opacity: 0 !important; pointer-events: none !important; transition: all 0.35s ease !important; }
+  .nava-dock-up { transform: translateY(0) !important; opacity: 1 !important; pointer-events: auto !important; transition: all 0.35s ease !important; }
 </style>
 <script>
 (function() {
-  const K = 'nava_missed_v1';
-  const getM = () => { try { return JSON.parse(localStorage.getItem(K) || '[]'); } catch(e) { return []; } };
-  const setM = (l) => { localStorage.setItem(K, JSON.stringify(l.slice(0, 30))); updBdg(); };
-  function updBdg() {
-    const u = getM().filter(x => !x.seen).length;
-    const tab = document.querySelector('button[onclick*="call"], [id*="callTab"], nav button:nth-child(2)');
-    if (!tab) return;
-    tab.style.position = 'relative';
-    let b = document.getElementById('navaMissBdg');
-    if (!b) { b = document.createElement('span'); b.id = 'navaMissBdg'; tab.appendChild(b); }
-    b.textContent = u; b.style.display = u > 0 ? 'inline-flex' : 'none';
+  let hideTm = null, wl = null, actx = null;
+  function getDock() {
+    const endBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent && b.textContent.trim() === 'پایان' && b.offsetParent !== null);
+    return endBtn ? endBtn.parentElement : null;
   }
-  const mod = document.createElement('div');
-  mod.id = 'navaMissMod';
-  mod.innerHTML = '<div class="nava-miss-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong style="color:#ef4444;">📵 تماس‌های بی‌پاسخ</strong><button id="nmCls" style="background:none;border:none;color:#9ca3af;font-size:20px;">✕</button></div><div id="nmLst" style="overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:8px;"></div><button id="nmClr" style="margin-top:10px;background:#1f2c34;color:#ef4444;border:none;padding:8px;border-radius:10px;font-size:12px;">پاک کردن همه</button></div>';
-  document.body.appendChild(mod);
-  document.getElementById('nmCls').onclick = () => mod.style.display = 'none';
-  document.getElementById('nmClr').onclick = () => { setM([]); mod.style.display = 'none'; };
-  function openM() {
-    const l = getM().map(x => ({...x, seen:true})); setM(l);
-    const box = document.getElementById('nmLst');
-    box.innerHTML = l.length ? l.map(i => `<div style="background:#1f2c34;padding:10px;border-radius:10px;display:flex;justify-content:space-between;"><div><div style="font-weight:bold;color:#f87171;font-size:13px;">${i.name||i.from}</div><div style="font-size:11px;color:#9ca3af;">${i.from}</div></div><div style="font-size:11px;color:#cbd5e1;">${i.time}</div></div>`).join('') : '<div style="text-align:center;color:#9ca3af;padding:20px;font-size:13px;">تماس بی‌پاسخی نیست</div>';
-    mod.style.display = 'flex';
+  function showDockAutoHide() {
+    const d = getDock(); if (!d) return;
+    d.classList.remove('nava-dock-down'); d.classList.add('nava-dock-up');
+    clearTimeout(hideTm);
+    hideTm = setTimeout(() => {
+      const dock = getDock();
+      if (dock) { dock.classList.remove('nava-dock-up'); dock.classList.add('nava-dock-down'); }
+    }, 4000);
   }
-  let inc = null;
+  document.addEventListener('pointerdown', (e) => {
+    const d = getDock(); if (!d) return;
+    if (d.contains(e.target)) { showDockAutoHide(); return; }
+    if (d.classList.contains('nava-dock-down')) showDockAutoHide();
+    else { clearTimeout(hideTm); d.classList.remove('nava-dock-up'); d.classList.add('nava-dock-down'); }
+  }, true);
+
+  async function keepAlive(on) {
+    try {
+      if (on) {
+        if ('wakeLock' in navigator && !wl) wl = await navigator.wakeLock.request('screen');
+        if (!actx) {
+          const C = window.AudioContext || window.webkitAudioContext;
+          if (C) { actx = new C(); const o = actx.createOscillator(), g = actx.createGain(); g.gain.value = 0.0001; o.connect(g); g.connect(actx.destination); o.start(); }
+        } else if (actx.state === 'suspended') await actx.resume();
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+      } else if (wl) { await wl.release(); wl = null; }
+    } catch (e) {}
+  }
+
+  setInterval(() => {
+    document.querySelectorAll('video').forEach(v => {
+      if (v.style.transform && v.style.transform.includes('-1')) v.style.transform = 'none';
+    });
+    const d = getDock();
+    if (d) {
+      keepAlive(true);
+      if (!d.dataset.navaReady) { d.dataset.navaReady = '1'; showDockAutoHide(); }
+    } else {
+      keepAlive(false);
+    }
+  }, 1000);
+})();
+</script>
+<!-- === پکیج نهایی نوا: تکه ۲ از ۲ (تماس‌های بی‌پاسخ) === -->
+<style>
+  #navaMissDot { position:absolute; top:4px; right:26%; background:#ef4444; color:#fff; font-size:10px; font-weight:bold; min-width:17px; height:17px; border-radius:50%; display:none; align-items:center; justify-content:center; padding:0 4px; box-shadow:0 2px 6px rgba(239,68,68,0.7); z-index:99; }
+  #navaMissPop { position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:99999; display:none; align-items:center; justify-content:center; padding:16px; }
+  .nava-mp-box { background:#111b21; color:#e9edef; width:100%; max-width:360px; border-radius:16px; padding:16px; border:1px solid rgba(255,255,255,0.12); max-height:75vh; display:flex; flex-direction:column; }
+</style>
+<script>
+(function() {
+  const KEY = 'nava_missed_calls_log';
+  const loadL = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e) { return []; } };
+  const saveL = (l) => { localStorage.setItem(KEY, JSON.stringify(l.slice(0, 30))); syncUI(); };
+
+  function getMidTab() {
+    const navBtns = Array.from(document.querySelectorAll('nav button, footer button, [class*="nav"] button, [class*="tab"] button')).filter(b => b.offsetParent !== null && b.getBoundingClientRect().top > window.innerHeight * 0.8);
+    if (navBtns.length >= 3) return navBtns[1];
+    return navBtns.find(b => !b.textContent.includes('چت') && !b.textContent.includes('پروفایل'));
+  }
+
+  function syncUI() {
+    const l = loadL();
+    const unread = l.filter(x => !x.seen).length;
+    const mid = getMidTab();
+    if (mid) {
+      mid.style.position = 'relative';
+      let dot = document.getElementById('navaMissDot');
+      if (!dot) { dot = document.createElement('span'); dot.id = 'navaMissDot'; mid.appendChild(dot); }
+      dot.textContent = unread;
+      dot.style.display = unread > 0 ? 'inline-flex' : 'none';
+    }
+    const cntSpan = document.getElementById('navaMissCardCnt');
+    if (cntSpan) cntSpan.textContent = l.length ? l.length + ' مورد' : 'بدون مورد';
+  }
+
+  const pop = document.createElement('div');
+  pop.id = 'navaMissPop';
+  pop.innerHTML = '<div class="nava-mp-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong style="color:#ef4444;">📵 تماس‌های بی‌پاسخ</strong><button id="nmpX" style="background:none;border:none;color:#9ca3af;font-size:20px;">✕</button></div><div id="nmpList" style="overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:8px;"></div><button id="nmpDel" style="margin-top:10px;background:#1f2c34;color:#ef4444;border:none;padding:8px;border-radius:10px;font-size:12px;">پاک کردن تاریخچه</button></div>';
+  document.body.appendChild(pop);
+  document.getElementById('nmpX').onclick = () => pop.style.display = 'none';
+  document.getElementById('nmpDel').onclick = () => { saveL([]); pop.style.display = 'none'; };
+
+  window.openNavaMissed = function() {
+    const l = loadL().map(x => ({...x, seen:true})); saveL(l);
+    const box = document.getElementById('nmpList');
+    box.innerHTML = l.length ? l.map(i => `<div style="background:#1f2c34;padding:10px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;"><div><div style="font-weight:bold;color:#f87171;font-size:13px;">${i.name||i.from}</div><div style="font-size:11px;color:#9ca3af;">${i.from}</div></div><div style="font-size:11px;color:#cbd5e1;">${i.time}</div></div>`).join('') : '<div style="text-align:center;color:#9ca3af;padding:20px;font-size:13px;">تماس بی‌پاسخی ثبت نشده است</div>';
+    pop.style.display = 'flex';
+  };
+
+  let curInc = null;
   setInterval(async () => {
     try {
-      if (typeof myId === 'undefined' || !myId) return;
-      const uid = String(myId).replace(/[^0-9a-zA-Z]/g, '');
+      const uidRaw = (typeof myId !== 'undefined' && myId) ? myId : localStorage.getItem('myId');
+      if (!uidRaw) return;
+      const uid = String(uidRaw).replace(/[^0-9a-zA-Z]/g, '');
       const base = window.NAVA_RTDB_BASE || ('https://' + 'nava-7e52d-default-rtdb.' + 'firebaseio.com');
       const d = await (await fetch(base + '/calls/' + uid + '.json')).json();
       if (d && d.offer && !d.answer) {
         const c = String(d.from || d.caller || 'ناشناس');
-        if (!inc || inc.from !== c) inc = { from: c, ans: false };
-      } else if (d && d.answer && inc) inc.ans = true;
-      else if (!d && inc) {
-        if (!inc.ans) {
-          let nm = inc.from;
+        if (!curInc || curInc.from !== c) curInc = { from: c, ans: false };
+      } else if (d && d.answer && curInc) {
+        curInc.ans = true;
+      } else if (!d && curInc) {
+        if (!curInc.ans) {
+          let nm = curInc.from;
           if (typeof cnts !== 'undefined' && Array.isArray(cnts)) {
-            const f = cnts.find(x => x && String(x.id||x.phone||'').includes(inc.from));
+            const f = cnts.find(x => x && String(x.id||x.phone||'').includes(curInc.from));
             if (f && f.name) nm = f.name;
           }
           const t = new Date().toLocaleTimeString('fa-IR', { hour:'2-digit', minute:'2-digit' });
-          const l = getM(); l.unshift({ from: inc.from, name: nm, time: t, seen: false }); setM(l);
+          const l = loadL(); l.unshift({ from: curInc.from, name: nm, time: t, seen: false }); saveL(l);
         }
-        inc = null;
+        curInc = null;
       }
     } catch(e) {}
-  }, 2500);
-  setTimeout(() => {
-    updBdg();
-    const tab = document.querySelector('button[onclick*="call"], [id*="callTab"], nav button:nth-child(2)');
-    if (tab) {
-      let tp = null;
-      tab.addEventListener('touchstart', () => tp = setTimeout(openM, 550), { passive:true });
-      tab.addEventListener('touchend', () => clearTimeout(tp));
-      tab.addEventListener('dblclick', openM);
-    }
   }, 2000);
+
+  setInterval(() => {
+    syncUI();
+    const mid = getMidTab();
+    if (mid && !mid.dataset.nmHook) {
+      mid.dataset.nmHook = '1';
+      let tp = null;
+      mid.addEventListener('touchstart', () => tp = setTimeout(window.openNavaMissed, 500), { passive:true });
+      mid.addEventListener('touchend', () => clearTimeout(tp));
+    }
+    const rateCard = Array.from(document.querySelectorAll('div')).find(el => el.textContent && el.textContent.includes('نرخ لحظه‌ای ارز') && el.offsetParent !== null && !el.dataset.nmCard);
+    if (rateCard && rateCard.parentElement && !document.getElementById('navaMissProfileCard')) {
+      rateCard.dataset.nmCard = '1';
+      const card = document.createElement('div');
+      card.id = 'navaMissProfileCard';
+      card.style.cssText = 'background:#162026;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:14px 16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;';
+      card.innerHTML = '<div style="display:flex;align-items:center;gap:10px;"><span style="font-size:18px;">📵</span><div><div style="color:#f87171;font-weight:bold;font-size:13px;">تماس‌های بی‌پاسخ</div><div style="color:#9ca3af;font-size:11px;">مشاهده لیست تماس‌های از دست رفته</div></div></div><span id="navaMissCardCnt" style="background:#1f2c34;color:#e9edef;padding:4px 10px;border-radius:10px;font-size:11px;">مشاهده</span>';
+      card.onclick = window.openNavaMissed;
+      rateCard.parentElement.appendChild(card);
+      syncUI();
+    }
+  }, 1500);
 })();
 </script>
+
 
 </body>
  </html>

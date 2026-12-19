@@ -4130,7 +4130,7 @@ setInterval(function() {
 </script>
 <!-- Nava Push Part 1: Register Token -->
 <script>
-window.NAVA_WORKER_URL = "https://workers.dev";
+window.NAVA_WORKER_URL = "https://" + "broad-lake-506a.nava-connect-app.workers.dev";
 window.NAVA_VAPID_KEY  = "BFzv7GRE_5eEX2ve98fgLbOA4prCwkQhBODJOpkLcloyGm5sp6EwvZVTXCqWSbHXI-l_xCibBGhUGeHDUE-lQaI";
 window.NAVA_SCOPE_PATH = "/Nava-contact/";
 
@@ -4191,7 +4191,7 @@ window.addEventListener('load', () => {
                     token: targetToken,
                     title: '📞 تماس ورودی نوا (Nava)',
                     body: 'تماس از طرف ' + callerId + ' — برای پاسخ ضربه بزنید',
-                    url: 'https://github.io'
+                    url: "https://" + "navaconnectapp-wq.github.io/Nava-contact/"
                   })
                 }).catch(() => {});
               }

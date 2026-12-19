@@ -3387,6 +3387,153 @@ window._navaAvatars = window._navaAvatars || {};
   setInterval(renderUnreadBadges, 900);
 })();
 </script>
+<!-- === ویدیو زنده: تکه ۱ از ۳ === -->
+<style>
+  #navaCamRecBtn {
+    width: 38px !important; height: 38px !important; border-radius: 50% !important;
+    background: #2a3942 !important; color: #fff !important; border: none !important;
+    font-size: 18px !important; display: inline-flex !important; align-items: center !important;
+    justify-content: center !important; cursor: pointer !important; flex-shrink: 0 !important;
+  }
+  #navaVidCamModal {
+    position: fixed; inset: 0; background: #000; z-index: 999999;
+    display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 16px;
+  }
+  #navaVidPreview { width: 100%; max-height: 72vh; border-radius: 16px; background: #111; object-fit: cover; }
+</style>
+<script>
+(function() {
+  if (document.getElementById('navaVidCamModal')) return;
+  const m = document.createElement('div');
+  m.id = 'navaVidCamModal';
+  m.innerHTML = '<div style="width:100%;display:flex;justify-content:space-between;align-items:center;color:#fff;">'
+    + '<button id="navaCamClose" type="button" style="background:#334155;color:#fff;border:none;width:38px;height:38px;border-radius:50%;font-size:20px;">×</button>'
+    + '<span id="navaRecTimer" style="background:rgba(220,38,38,0.85);padding:4px 12px;border-radius:14px;font-weight:bold;font-size:14px;">00:00</span>'
+    + '<button id="navaCamFlip" type="button" style="background:#334155;color:#fff;border:none;padding:6px 12px;border-radius:16px;font-size:13px;">🔄 چرخش</button>'
+    + '</div><video id="navaVidPreview" autoplay muted playsinline></video>'
+    + '<div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:10px;">'
+    + '<button id="navaRecTrigger" type="button" style="width:68px;height:68px;border-radius:50%;border:4px solid #fff;background:#dc2626;cursor:pointer;"></button>'
+    + '<span id="navaRecHint" style="color:#cbd5e1;font-size:13px;">برای شروع فیلم‌برداری ضربه بزنید</span></div>';
+  document.body.appendChild(m);
+})();
+</script>
+<!-- === ویدیو زنده: تکه ۲ از ۳ === -->
+<script>
+(function() {
+  let targetMode = 'chat', stream = null, rec = null, chunks = [], isRec = false, sec = 0, tmr = null, facing = 'user';
+  const modal = document.getElementById('navaVidCamModal');
+  if (!modal) return;
+
+  async function startStream() {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 480 }, height: { ideal: 640 }, frameRate: { ideal: 24 } }, audio: true });
+      document.getElementById('navaVidPreview').srcObject = stream;
+    } catch (e) { alert('دسترسی به دوربین یا میکروفون داده نشد'); closeCam(); }
+  }
+
+  function closeCam() {
+    clearInterval(tmr); isRec = false;
+    if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch (e) {} }
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null; modal.style.display = 'none';
+    document.getElementById('navaRecTimer').textContent = '00:00';
+    document.getElementById('navaRecTrigger').style.borderRadius = '50%';
+    document.getElementById('navaRecHint').textContent = 'برای شروع فیلم‌برداری ضربه بزنید';
+  }
+
+  window.openNavaVidCam = async function(mode) { targetMode = mode; modal.style.display = 'flex'; await startStream(); };
+  document.getElementById('navaCamClose').onclick = closeCam;
+  document.getElementById('navaCamFlip').onclick = () => { facing = (facing === 'user') ? 'environment' : 'user'; if (!isRec) startStream(); };
+
+  document.getElementById('navaRecTrigger').onclick = function() {
+    if (!stream) return;
+    if (!isRec) {
+      chunks = [];
+      const opt = MediaRecorder.isTypeSupported('video/webm;codecs=vp8') ? { mimeType: 'video/webm;codecs=vp8', videoBitsPerSecond: 500000 } : { videoBitsPerSecond: 500000 };
+      rec = new MediaRecorder(stream, opt);
+      rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      rec.onstop = () => {
+        const r = new FileReader();
+        r.onloadend = async function() {
+          if (targetMode === 'story') {
+            const txt = document.getElementById('stInp')?.value.trim() || '';
+            await dbPush('stories', { from: cleanId(myId), name: myName || myId, img: r.result, type: 'video', txt: txt, t: Date.now() });
+            if (document.getElementById('stInp')) document.getElementById('stInp').value = '';
+            document.getElementById('stPost').style.display = 'none';
+            if (typeof rndSt === 'function') rndSt();
+          } else if (typeof activeChat !== 'undefined' && activeChat) {
+            await dbPush('chats/' + roomKey(myId, activeChat), { from: cleanId(myId), vid: r.result, txt: '', t: Date.now(), seen: false });
+          }
+          closeCam();
+        };
+        r.readAsDataURL(new Blob(chunks, { type: 'video/webm' }));
+      };
+      rec.start(); isRec = true; sec = 0; this.style.borderRadius = '14px';
+      document.getElementById('navaRecHint').textContent = 'در حال ضبط... برای ارسال ضربه بزنید';
+      tmr = setInterval(() => {
+        sec++;
+        document.getElementById('navaRecTimer').textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+        if (sec >= 30) document.getElementById('navaRecTrigger').click();
+      }, 1000);
+    } else {
+      clearInterval(tmr); isRec = false;
+      document.getElementById('navaRecHint').textContent = 'در حال ارسال ویدیو...';
+      rec.stop();
+    }
+  };
+})();
+</script>
+<!-- === ویدیو زنده: تکه ۳ از ۳ === -->
+<script>
+(function() {
+  const inpBar = document.querySelector('#chatRoom .cr-inp');
+  const mInp = document.getElementById('mInp');
+  if (inpBar && mInp && !document.getElementById('navaCamRecBtn')) {
+    const camBtn = document.createElement('button');
+    camBtn.id = 'navaCamRecBtn'; camBtn.type = 'button'; camBtn.innerHTML = '🎥';
+    camBtn.onclick = e => { e.preventDefault(); e.stopPropagation(); openNavaVidCam('chat'); };
+    inpBar.insertBefore(camBtn, mInp.nextSibling);
+  }
+  const stFile = document.getElementById('stImg');
+  if (stFile && !document.getElementById('navaStoryCamBtn')) {
+    const sBtn = document.createElement('button');
+    sBtn.id = 'navaStoryCamBtn'; sBtn.type = 'button'; sBtn.innerHTML = '🎥 فیلم‌برداری زنده با دوربین';
+    sBtn.style.cssText = 'width:100%;padding:10px;margin:8px 0;border-radius:12px;border:none;background:#0ea5e9;color:#fff;font-weight:bold;font-size:14px;cursor:pointer;';
+    sBtn.onclick = e => { e.preventDefault(); openNavaVidCam('story'); };
+    stFile.parentNode.insertBefore(sBtn, stFile.nextSibling);
+  }
+  let vidCache = [];
+  async function loadVids() {
+    if (typeof activeChat === 'undefined' || !activeChat || typeof myId === 'undefined' || !myId) return;
+    try {
+      const data = await dbGet('chats/' + roomKey(myId, activeChat));
+      if (!data) return;
+      vidCache = Object.values(data).sort((a, b) => (a.t || 0) - (b.t || 0));
+      drawVids();
+    } catch (e) {}
+  }
+  function drawVids() {
+    const room = document.getElementById('chatRoom');
+    if (!room) return;
+    const bubbles = Array.from(room.querySelectorAll('.msg'));
+    if (!bubbles.length || !vidCache.length) return;
+    const offset = Math.max(0, vidCache.length - bubbles.length);
+    for (let i = 0; i < bubbles.length; i++) {
+      const m = vidCache[i + offset], b = bubbles[i];
+      if (m && m.vid && b && !b.querySelector('video.nava-chat-vid')) {
+        const v = document.createElement('video');
+        v.className = 'nava-chat-vid'; v.src = m.vid; v.controls = true; v.playsInline = true;
+        v.style.cssText = 'width:210px;max-width:100%;max-height:250px;border-radius:10px;display:block;margin-bottom:5px;background:#000;';
+        b.insertBefore(v, b.firstChild);
+      }
+    }
+  }
+  const rEl = document.getElementById('chatRoom');
+  if (rEl) new MutationObserver(() => drawVids()).observe(rEl, { childList: true, subtree: true });
+  setInterval(loadVids, 1500);
+})();
+</script>
 
 </body>
  </html>

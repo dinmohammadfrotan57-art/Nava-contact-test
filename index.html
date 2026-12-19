@@ -3714,6 +3714,74 @@ setInterval(function() {
   }
 })();
 </script>
+<style>
+  #chatRoom .cr-hdr button[onclick*="del"]::after { content: " 🗑️ حذف"; }
+</style>
+<!-- === نمایش قطعی 🎥 و 🖼️ کنار کادر متن + قرارگیری کنار هم «🚫 بلاک» و «🗑️ حذف» === -->
+<style>
+  #navaHeaderBlockBtn, #navaClearChatBtn {
+    display: inline-flex !important;
+    align-items: center !important;
+    height: 28px !important;
+    padding: 0 8px !important;
+    border-radius: 14px !important;
+    font-size: 11px !important;
+    font-weight: bold !important;
+    flex-shrink: 0 !important;
+    margin: 0 2px !important;
+  }
+</style>
+
+<script>
+setInterval(function() {
+  // ۱. نگهبان قرارگیری هر دو دکمه «🚫 بلاک» و «🗑️ حذف» در نوار بالای چت
+  const crHdr = document.querySelector('#chatRoom .cr-hdr');
+  const blkB = document.getElementById('navaHeaderBlockBtn');
+  const delB = document.getElementById('navaClearChatBtn');
+  if (crHdr && blkB && delB && delB.parentElement !== blkB.parentElement) {
+    blkB.parentElement.insertBefore(delB, blkB.nextSibling);
+  }
+
+  // ۲. پیدا کردن مستقیم کادر «پیام خود را بنویسید...» بدون وابستگی به id
+  const room = document.getElementById('chatRoom');
+  if (!room) return;
+  const textBox = room.querySelector('input[type="text"], input:not([type]), textarea');
+  if (!textBox || !textBox.parentElement) return;
+  const bar = textBox.parentElement;
+
+  if (!document.getElementById('navaRealImgBtn')) {
+    const fInp = document.createElement('input');
+    fInp.type = 'file'; fInp.accept = 'image/*'; fInp.style.display = 'none';
+
+    const imgB = document.createElement('button');
+    imgB.id = 'navaRealImgBtn'; imgB.type = 'button'; imgB.innerHTML = '🖼️';
+    imgB.style.cssText = 'width:34px;height:34px;border-radius:50%;border:none;background:#2a3942;color:#fff;font-size:16px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;margin:0 2px;';
+    imgB.onclick = e => { e.preventDefault(); e.stopPropagation(); fInp.click(); };
+
+    fInp.onchange = async function() {
+      const f = this.files && this.files[0];
+      if (!f || typeof activeChat === 'undefined' || !activeChat) return;
+      const url = (typeof compImg === 'function') ? await compImg(f) : await new Promise(r => { const fr = new FileReader(); fr.onload = e => r(e.target.result); fr.readAsDataURL(f); });
+      await dbPush('chats/' + roomKey(myId, activeChat), { from: cleanId(myId), img: url, txt: '', t: Date.now(), seen: false });
+      this.value = '';
+    };
+    bar.appendChild(fInp);
+    bar.insertBefore(imgB, textBox.nextSibling);
+  }
+
+  if (!document.getElementById('navaRealVidBtn')) {
+    const vidB = document.createElement('button');
+    vidB.id = 'navaRealVidBtn'; vidB.type = 'button'; vidB.innerHTML = '🎥';
+    vidB.style.cssText = 'width:34px;height:34px;border-radius:50%;border:none;background:#0ea5e9;color:#fff;font-size:16px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;margin:0 2px;';
+    vidB.onclick = e => {
+      e.preventDefault(); e.stopPropagation();
+      if (typeof openNavaVidCam === 'function') openNavaVidCam('chat');
+      else alert('لطفاً یک بار صفحه را رفرش کنید');
+    };
+    bar.insertBefore(vidB, textBox.nextSibling);
+  }
+}, 800);
+</script>
 
 </body>
  </html>

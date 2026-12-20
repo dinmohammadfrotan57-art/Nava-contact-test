@@ -5354,6 +5354,81 @@ window.addEventListener('load', () => {
     font-size: 14px !important;
   }
 </style>
+<!-- === چیدمان دقیق واتساپ با برند و رنگ‌های اختصاصی نوا === -->
+<style>
+  /* ۱. آوردن نوار جستجو به بالای بخش چت‌ها و کپسولی کردن آن مثل واتساپ */
+  #t-chats > .box {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  #chatSearchInp {
+    order: -2 !important;
+    margin-bottom: 12px !important;
+    background: #18262e !important;
+    border: 1px solid rgba(0, 196, 180, 0.22) !important;
+    border-radius: 25px !important;
+    padding: 11px 18px !important;
+    font-size: 14px !important;
+  }
+
+  /* ۲. تبدیل دکمه‌های بالای لیست چت به ردیف کپسولی (Pill Chips) دقیقاً مثل واتساپ */
+  #t-chats > .box > .row:first-child {
+    order: -1 !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    gap: 8px !important;
+    padding-bottom: 6px !important;
+    margin-bottom: 8px !important;
+    scrollbar-width: none !important;
+  }
+  #t-chats > .box > .row:first-child > b {
+    display: none !important; /* مخفی کردن تیتر اضافی برای باز شدن فضا مثل واتساپ */
+  }
+  #t-chats > .box > .row:first-child button,
+  #toggleCntDrawerBtn {
+    flex: 0 0 auto !important;
+    height: 32px !important;
+    border-radius: 16px !important;
+    padding: 0 14px !important;
+    font-size: 12px !important;
+    background: #18262e !important;
+    color: #00c4b4 !important;
+    border: 1px solid rgba(0, 196, 180, 0.3) !important;
+    white-space: nowrap !important;
+  }
+  #t-chats button[onclick*="openCreateGroup"] {
+    background: rgba(0, 196, 180, 0.16) !important;
+    color: #00e5d1 !important;
+    border: 1px solid rgba(0, 196, 180, 0.5) !important;
+  }
+
+  /* ۳. تبدیل آواتارهای استوری بالا به کارت‌های مستطیلی مدرن واتساپ */
+  [id*="story" i] > div[onclick],
+  .story-item {
+    min-width: 76px !important;
+    height: 108px !important;
+    border-radius: 16px !important;
+    background: linear-gradient(180deg, #16252e, #0e181e) !important;
+    border: 1.5px solid rgba(0, 196, 180, 0.35) !important;
+    padding: 8px 4px !important;
+    display: inline-flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+  }
+
+  /* ۴. دکمه شناور پایین سمت چپ دقیقاً شبیه واتساپ */
+  #fabNewChat, .fab-btn {
+    width: 54px !important;
+    height: 54px !important;
+    border-radius: 16px !important;
+    background: linear-gradient(135deg, #00a884, #00c4b4) !important;
+    color: #081218 !important;
+    box-shadow: 0 6px 18px rgba(0, 196, 180, 0.35) !important;
+  }
+</style>
 
 </body>
 </html>

@@ -6354,6 +6354,84 @@ window.addEventListener('load', () => {
   }, 400);
 })();
 </script>
+<!-- === پارچه ۱۱: تبدیل دکمه دوربین به انتخاب عکس + حذف کامل موشک سفید + دکمه ایموجی === -->
+<style>
+  /* مخفی کردن قطعی موشک سفید اضافی */
+  #navaFixImgBtn { display: none !important; }
+  
+  /* ظاهر تمیز دکمه دوربین (انتخاب عکس) در سمت چپ کادر */
+  #navaCamRecBtn, #navaCleanClipBtn {
+    width: 42px !important; height: 42px !important; min-width: 42px !important;
+    border-radius: 50% !important; background: #202c33 !important;
+    color: #00c4b4 !important; border: 1px solid rgba(0, 196, 180, 0.35) !important;
+    font-size: 18px !important; display: inline-flex !important;
+    align-items: center !important; justify-content: center !important;
+    flex-shrink: 0 !important; cursor: pointer !important;
+  }
+</style>
+
+<script>
+(function fixPhotoCamAndEmoji() {
+  // ساخت ورودی مخفی انتخاب عکس از گالری
+  const galInp = document.createElement('input');
+  galInp.type = 'file';
+  galInp.accept = 'image/*';
+  galInp.style.display = 'none';
+  document.body.appendChild(galInp);
+
+  galInp.onchange = async function() {
+    const f = this.files && this.files[0];
+    if (!f || typeof activeChat === 'undefined' || !activeChat) return;
+    try {
+      const url = (typeof compImg === 'function')
+        ? await compImg(f)
+        : await new Promise(r => { const fr = new FileReader(); fr.onload = e => r(e.target.result); fr.readAsDataURL(f); });
+      await dbPush('chats/' + roomKey(myId, activeChat), {
+        from: cleanId(myId), img: url, txt: '', t: Date.now(), seen: false
+      });
+    } catch (e) {}
+    this.value = '';
+  };
+
+  setInterval(() => {
+    // ۱. حذف فیزیکی موشک سفید از نوار پایین چت
+    const whiteRocket = document.getElementById('navaFixImgBtn');
+    if (whiteRocket) whiteRocket.remove();
+
+    // ۲. اتصال دکمه دوربین سمت چپ کادر پیام فقط به انتخاب عکس (ویدیو در منوی سه‌نقطه بالا می‌ماند)
+    const camBtn = document.getElementById('navaCamRecBtn') || document.getElementById('navaCleanClipBtn');
+    if (camBtn && !camBtn.dataset.photoOnly) {
+      camBtn.dataset.photoOnly = '1';
+      camBtn.innerHTML = '📷';
+      camBtn.title = 'انتخاب و ارسال عکس';
+      camBtn.onclick = (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        galInp.click();
+      };
+    }
+
+    // ۳. افزودن دکمه ایموجی (😊) داخل کادر نوشتن پیام
+    const mInp = document.getElementById('mInp');
+    if (mInp && mInp.parentElement && !document.getElementById('navaEmojiInBox')) {
+      const em = document.createElement('button');
+      em.id = 'navaEmojiInBox';
+      em.type = 'button';
+      em.innerHTML = '😊';
+      em.style.cssText = 'background:none;border:none;font-size:21px;padding:0 6px;cursor:pointer;flex-shrink:0;';
+      em.onclick = (e) => {
+        e.stopPropagation();
+        const pop = document.getElementById('navaEmojiPopup');
+        if (pop) {
+          pop.style.bottom = '72px';
+          pop.style.display = (pop.style.display === 'grid') ? 'none' : 'grid';
+        }
+      };
+      mInp.parentElement.insertBefore(em, mInp);
+    }
+  }, 400);
+})();
+</script>
 
 </body>
 </html>

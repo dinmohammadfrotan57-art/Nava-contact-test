@@ -6844,6 +6844,72 @@ setInterval(() => {
   }, 500);
 })();
 </script>
+<!-- === پارچه ۲۰: شلیک اعلان برای تمام پیام‌ها + ثبت تماس بی‌پاسخ + وضعیت در حال تماس/زنگ خوردن === -->
+<script>
+(function upgradeCallAndMsgAlerts() {
+  // ۱. اتصال مستقیم به تابع ارسال پیام در دیتابیس (هر پیام، عکس یا ویس فرستاده شود، اعلان می‌رود)
+  const checkDbPush = setInterval(() => {
+    if (typeof window.dbPush === 'function' && !window._osDbHooked) {
+      window._osDbHooked = true;
+      clearInterval(checkDbPush);
+      const origDbPush = window.dbPush;
+      window.dbPush = function(path, data) {
+        try {
+          if (String(path).startsWith('chats/') && data && typeof activeChat !== 'undefined' && activeChat) {
+            const me = (typeof myId !== 'undefined') ? cleanId(myId) : '';
+            if (me && cleanId(data.from) === me && typeof window.sendNavaWakePush === 'function') {
+              const senderName = (typeof myName !== 'undefined' && myName) ? myName : 'پیام جدید نوا';
+              let bodyTxt = 'یک پیام جدید برای شما ارسال شد';
+              if (data.txt) bodyTxt = String(data.txt).slice(0, 60);
+              else if (data.img) bodyTxt = '📷 یک تصویر برای شما ارسال شد';
+              else if (data.aud) bodyTxt = '🎤 یک پیام صوتی برای شما ارسال شد';
+              window.sendNavaWakePush(activeChat, '💬 ' + senderName, bodyTxt, false);
+            }
+          }
+        } catch (e) {}
+        return origDbPush.apply(this, arguments);
+      };
+    }
+  }, 400);
+
+  // ۲. تغییر متن به «در حال تماس...» و تبدیل به «در حال زنگ خوردن...» پس از رسیدن سیگنال + ثبت تماس بی‌پاسخ
+  let wasRinging = false;
+  let lastCallTarget = '';
+
+  setInterval(() => {
+    const statusBadge = Array.from(document.querySelectorAll('div, span')).find(el => {
+      const t = (el.textContent || '').trim();
+      return (t === 'در حال زنگ خوردن...' || t === 'در حال تماس...') && el.offsetParent !== null;
+    });
+
+    if (statusBadge) {
+      if (!wasRinging) {
+        wasRinging = true;
+        lastCallTarget = (typeof activeChat !== 'undefined' && activeChat) ? activeChat : (document.getElementById('trgId')?.value || '');
+        statusBadge.textContent = 'در حال تماس...';
+        // ۱.۵ ثانیه بعد که سیگنال به سرور رسید، تبدیل شود به «در حال زنگ خوردن...»
+        setTimeout(() => {
+          if (wasRinging && statusBadge) statusBadge.textContent = 'در حال زنگ خوردن...';
+        }, 1600);
+      }
+    } else if (wasRinging) {
+      // تماس تمام شد؛ بررسی اینکه آیا وصل شده بود یا بی‌پاسخ ماند
+      wasRinging = false;
+      const callDur = document.getElementById('callDur');
+      const connected = callDur && callDur.textContent && !callDur.textContent.includes('00:00');
+      if (!connected && lastCallTarget && typeof window.dbPush === 'function' && typeof roomKey === 'function') {
+        const nowTime = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+        window.dbPush('chats/' + roomKey(myId, lastCallTarget), {
+          from: cleanId(myId),
+          txt: '📵 تماس بی‌پاسخ (' + nowTime + ')',
+          t: Date.now(),
+          seen: false
+        });
+      }
+    }
+  }, 400);
+})();
+</script>
 
 </body>
 </html>

@@ -4587,30 +4587,84 @@ window.addEventListener('load', () => {
   }, 200);
 })();
 </script>
-<!-- === اصلاحیه قطعی: جلوگیری از زنگ تکراری و قطع نشدن صدا در پس‌زمینه === -->
+<!-- === اصلاحیه نهایی و یکجا: صدای پس‌زمینه تماس تصویری + بوق دراز + حذف زنگ مزاحم === -->
 <script>
 (function() {
   let navaInCall = false;
   let handledOfferSdp = '';
+  let bgVoiceEl = null;
+  let dialToneTmr = null;
+  let dialCtx = null;
 
-  // ۱. پاک کردن فوری offer از دیتابیس به محض زدن دکمه پاسخ تا هیچ حلقه پس‌زمینه‌ای دوباره زنگ نزند
+  function ensureBgVoice() {
+    if (!bgVoiceEl) {
+      bgVoiceEl = document.createElement('audio');
+      bgVoiceEl.id = 'navaBgVoice';
+      bgVoiceEl.autoplay = true;
+      bgVoiceEl.playsInline = true;
+      bgVoiceEl.style.display = 'none';
+      document.body.appendChild(bgVoiceEl);
+    }
+    return bgVoiceEl;
+  }
+
+  // ۱. بازگرداندن بوق دراز و واضح تماس خروجی (بدون قطع شدن توسط محافظ ضد زنگ)
+  window.stopDialTone = function() {
+    if (dialToneTmr) { clearInterval(dialToneTmr); dialToneTmr = null; }
+    if (typeof dialTmr !== 'undefined' && dialTmr) { clearInterval(dialTmr); dialTmr = null; }
+    if (dialCtx) { try { dialCtx.close(); } catch (e) {} dialCtx = null; }
+  };
+
+  window.startDialTone = function() {
+    window.stopDialTone();
+    const playLongRingback = () => {
+      // اگر مکالمه وصل شد بوق را قطع کن
+      if (typeof pc !== 'undefined' && pc && pc.currentRemoteDescription) {
+        window.stopDialTone();
+        return;
+      }
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!dialCtx || dialCtx.state === 'closed') dialCtx = new AC();
+        if (dialCtx.state === 'suspended') dialCtx.resume();
+        const now = dialCtx.currentTime;
+        const osc = dialCtx.createOscillator();
+        const gain = dialCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(425, now);
+
+        // بوق استاندارد و دراز ۱.۸ ثانیه‌ای
+        gain.gain.setValueAtTime(0.01, now);
+        gain.gain.linearRampToValueAtTime(0.85, now + 0.05);
+        gain.gain.setValueAtTime(0.85, now + 1.75);
+        gain.gain.linearRampToValueAtTime(0.001, now + 1.85);
+
+        // اتصال مستقیم به خروجی بدون فیلتر محافظ
+        osc.connect(gain);
+        gain.connect(dialCtx.destination);
+        osc.start(now);
+        osc.stop(now + 1.9);
+      } catch (e) {}
+    };
+
+    playLongRingback();
+    dialToneTmr = setInterval(playLongRingback, 3600);
+  };
+
+  // ۲. پاک کردن فوری offer از دیتابیس هنگام پاسخ دادن
   if (typeof window.ansCall === 'function') {
     const _origAns = window.ansCall;
     window.ansCall = async function() {
       navaInCall = true;
-      if (typeof incData !== 'undefined' && incData && incData.sdp) {
-        handledOfferSdp = incData.sdp;
-      }
+      window.stopDialTone();
+      if (typeof incData !== 'undefined' && incData && incData.sdp) handledOfferSdp = incData.sdp;
       if (typeof window.stopRing === 'function') window.stopRing();
       const uid = (typeof myId !== 'undefined' && myId) ? myId : localStorage.getItem('nava_id');
-      if (uid && typeof dbDel === 'function') {
-        dbDel('calls/' + uid + '/offer').catch(() => {});
-      }
+      if (uid && typeof dbDel === 'function') dbDel('calls/' + uid + '/offer').catch(() => {});
       return _origAns.apply(this, arguments);
     };
   }
 
-  // ۲. قفل کردن کامل زنگ در زمان تماس خروجی یا مکالمه فعال
   if (typeof window.goCall === 'function') {
     const _origGo = window.goCall;
     window.goCall = function() {
@@ -4624,42 +4678,54 @@ window.addEventListener('load', () => {
     window.endC = async function() {
       navaInCall = false;
       handledOfferSdp = '';
+      window.stopDialTone();
+      if (bgVoiceEl) { bgVoiceEl.pause(); bgVoiceEl.srcObject = null; }
       if (typeof window.stopRing === 'function') window.stopRing();
       return _origEnd.apply(this, arguments);
     };
   }
 
-  // ۳. جلوگیری از اجرای مجدد startRing روی همان تماس یا وسط مکالمه
   if (typeof window.startRing === 'function') {
     const _origRing = window.startRing;
     window.startRing = function() {
-      const isTalking = (typeof pc !== 'undefined' && pc !== null) ||
-                        navaInCall ||
+      const isTalking = (typeof pc !== 'undefined' && pc !== null) || navaInCall ||
                         (typeof incData !== 'undefined' && incData && incData.sdp && incData.sdp === handledOfferSdp);
       if (isTalking) return;
       return _origRing.apply(this, arguments);
     };
   }
 
-  // ۴. زنده نگه داشتن صدای مکالمه و میکروفون هنگام رفتن برنامه به پس‌زمینه یا قفل شدن صفحه
+  // ۳. انتقال ترک صوتی تماس به تگ <audio> مستقل تا با توقف <video> در پس‌زمینه قطع نشود
   function keepCallAudioAlive() {
     const activeCall = (typeof pc !== 'undefined' && pc !== null) || navaInCall;
     if (!activeCall) return;
 
-    // مطمئن شو صدای طرف مقابل در remV قطع نشده باشد
-    const remV = document.getElementById('remV');
-    if (remV && remV.srcObject) {
-      remV.muted = false;
-      remV.volume = 1.0;
-      if (remV.paused) remV.play().catch(() => {});
+    // اگر تماس وصل شده بوق را حتماً قطع کن
+    if (typeof pc !== 'undefined' && pc && pc.currentRemoteDescription) {
+      window.stopDialTone();
     }
 
-    // زنده نگه داشتن ترک‌های صوتی ارسالی (میکروفون)
+    const remV = document.getElementById('remV');
+    if (remV && remV.srcObject) {
+      const audioTracks = remV.srcObject.getAudioTracks();
+      if (audioTracks.length > 0) {
+        const aud = ensureBgVoice();
+        if (!aud.srcObject || aud.srcObject.getAudioTracks()[0] !== audioTracks[0]) {
+          aud.srcObject = new MediaStream(audioTracks);
+        }
+        aud.muted = false;
+        aud.volume = 1.0;
+        if (aud.paused) aud.play().catch(() => {});
+
+        remV.muted = document.hidden;
+        if (!document.hidden && remV.paused) remV.play().catch(() => {});
+      }
+    }
+
     if (typeof strm !== 'undefined' && strm && typeof mut !== 'undefined' && !mut) {
       strm.getAudioTracks().forEach(t => { if (!t.enabled) t.enabled = true; });
     }
 
-    // آپدیت MediaSession برای اینکه سیستم‌عامل اندروید/کروم تب پس‌زمینه را نخواباند
     if ('mediaSession' in navigator) {
       navigator.mediaSession.playbackState = 'playing';
     }
@@ -4667,10 +4733,11 @@ window.addEventListener('load', () => {
 
   document.addEventListener('visibilitychange', () => {
     keepCallAudioAlive();
-    setTimeout(keepCallAudioAlive, 400);
+    setTimeout(keepCallAudioAlive, 300);
+    setTimeout(keepCallAudioAlive, 1200);
   });
 
-  setInterval(keepCallAudioAlive, 1500);
+  setInterval(keepCallAudioAlive, 1000);
 })();
 </script>
 

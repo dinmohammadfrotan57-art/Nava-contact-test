@@ -5228,6 +5228,20 @@ window.addEventListener('load', () => {
   }, 600);
 })();
 </script>
+ <script>
+(function() {
+  setInterval(() => {
+    const firstBtn = document.querySelector('#chatRoom .cr-hdr button:first-of-type');
+    if (firstBtn && !firstBtn.dataset.styledBack) {
+      firstBtn.dataset.styledBack = '1';
+      firstBtn.style.cssText = 'width:38px !important;height:38px !important;min-width:38px !important;border-radius:50% !important;font-size:20px !important;background:rgba(255,255,255,0.1) !important;color:#e9edef !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;padding:0 !important;border:none !important;cursor:pointer !important;';
+      const svg = firstBtn.querySelector('svg');
+      if (svg) { svg.style.width = '20px'; svg.style.height = '20px'; }
+    }
+  }, 600);
+})();
+</script>
+
 </body>
 </html>
 

@@ -4586,7 +4586,7 @@ window.addEventListener('load', () => {
   }, 200);
 })();
 </script>
-<!-- === اصلاحیه نهایی: پخش مداوم صدا در پس‌زمینه اندروید + بوق آزاد === -->
+<!-- === اصلاحیه نهایی قطعی: قفل saveMissedCall + پخش بدون وقفه در پس‌زمینه === -->
 <script>
 (function() {
   let realConnected = false;
@@ -4596,7 +4596,6 @@ window.addEventListener('load', () => {
   let bgVoice = null;
   let silentKeeper = null;
 
-  // ساخت یک فایل صوتی واقعی WAV بسیار ضعیف تا کروم اندروید مجوز پخش پس‌زمینه را صادر کند
   function getSilentWavUrl() {
     const sampleRate = 8000;
     const numSamples = sampleRate * 2;
@@ -4612,7 +4611,6 @@ window.addEventListener('load', () => {
     return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
   }
 
-  // فعال‌سازی فوری پخش‌کننده پس‌زمینه در لحظه لمس دکمه تماس یا پاسخ (User Gesture)
   function unlockBackgroundAudio() {
     if (!bgVoice) {
       bgVoice = document.createElement('audio');
@@ -4640,18 +4638,14 @@ window.addEventListener('load', () => {
     if ('mediaSession' in navigator) {
       try {
         navigator.mediaSession.metadata = new MediaMetadata({
-          title: 'تماس صوتی و تصویری نوا',
-          artist: 'Nava Call',
-          album: 'در حال مکالمه'
+          title: 'مکالمه نوا',
+          artist: 'Nava'
         });
         navigator.mediaSession.playbackState = 'playing';
-        navigator.mediaSession.setActionHandler('play', () => { silentKeeper.play().catch(() => {}); });
-        navigator.mediaSession.setActionHandler('pause', () => { silentKeeper.play().catch(() => {}); });
       } catch (e) {}
     }
   }
 
-  // ۱. بوق آزاد تماس خروجی
   function stopCustomDialTone() {
     dialingNow = false;
     if (dialTimer) { clearInterval(dialTimer); dialTimer = null; }
@@ -4687,8 +4681,30 @@ window.addEventListener('load', () => {
 
     setTimeout(() => { if (dialingNow && !realConnected) { beep(); dialTimer = setInterval(beep, 3500); } }, 500);
   }
+  if (typeof window.startRing === 'function') {
+    const _origRing = window.startRing;
+    window.startRing = function() {
+      if (realConnected || (typeof pc !== 'undefined' && pc !== null)) return;
+      return _origRing.apply(this, arguments);
+    };
+  }
 
-  // ۲. اتصال به توابع تماس و باز کردن قفل صوتی در لحظه کلیک
+  if (typeof window.saveMissedCall === 'function') {
+    const _origSaveMissed = window.saveMissedCall;
+    window.saveMissedCall = function() {
+      if (realConnected || (typeof pc !== 'undefined' && pc !== null)) return;
+      return _origSaveMissed.apply(this, arguments);
+    };
+  }
+
+  const _origSetItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function(k, v) {
+    if ((k === 'nava_missed_calls_log' || k.includes('missed')) && (realConnected || (typeof pc !== 'undefined' && pc !== null))) {
+      return;
+    }
+    return _origSetItem(k, v);
+  };
+
   if (typeof window.goCall === 'function') {
     const _go = window.goCall;
     window.goCall = function() {
@@ -4725,7 +4741,6 @@ window.addEventListener('load', () => {
     };
   }
 
-  // ۳. همگام‌سازی مداوم صدای مکالمه با bgVoice
   function keepBackgroundAudio() {
     if (typeof pc !== 'undefined' && pc && pc.currentRemoteDescription) {
       if (!realConnected) {
@@ -4739,29 +4754,23 @@ window.addEventListener('load', () => {
 
     if (silentKeeper && silentKeeper.paused) silentKeeper.play().catch(() => {});
 
-    // در پس‌زمینه فقط دوربین خاموش شود تا کروم تب را نبندد، ولی میکروفون باز بماند
-    if (typeof strm !== 'undefined' && strm) {
-      strm.getVideoTracks().forEach(vt => { vt.enabled = !document.hidden; });
-      if (typeof mut !== 'undefined' && !mut) {
-        strm.getAudioTracks().forEach(at => { if (!at.enabled) at.enabled = true; });
-      }
+    if (typeof strm !== 'undefined' && strm && typeof mut !== 'undefined' && !mut) {
+      strm.getAudioTracks().forEach(at => { if (!at.enabled) at.enabled = true; });
     }
 
     const remV = document.getElementById('remV');
     if (remV && remV.srcObject) {
+      remV.muted = false;
+      remV.volume = 1.0;
+      if (remV.paused) remV.play().catch(() => {});
+
       const aTracks = remV.srcObject.getAudioTracks();
       if (aTracks.length > 0 && bgVoice) {
         if (!bgVoice.srcObject || bgVoice.srcObject.getAudioTracks()[0] !== aTracks[0]) {
           bgVoice.srcObject = new MediaStream(aTracks);
           bgVoice.play().catch(() => {});
         }
-        bgVoice.muted = false;
-        bgVoice.volume = 1.0;
         if (bgVoice.paused) bgVoice.play().catch(() => {});
-
-        // وقتی صفحه باز است از remV و وقتی مخفی است از bgVoice پخش شود
-        remV.muted = document.hidden;
-        if (!document.hidden && remV.paused) remV.play().catch(() => {});
       }
     }
 
@@ -4774,6 +4783,7 @@ window.addEventListener('load', () => {
     keepBackgroundAudio();
     setTimeout(keepBackgroundAudio, 150);
     setTimeout(keepBackgroundAudio, 600);
+    setTimeout(keepBackgroundAudio, 2000);
   });
 
   setInterval(keepBackgroundAudio, 500);

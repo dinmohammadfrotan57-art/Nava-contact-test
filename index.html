@@ -6510,6 +6510,105 @@ window.addEventListener('load', () => {
   }, 350);
 })();
 </script>
+<!-- === پارچه ۱۳: نمایش قطعی دکمه ایموجی (😊) کنار دکمه دوربین === -->
+<style>
+  #navaEmojiCircleBtn {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    border-radius: 50% !important;
+    background: #202c33 !important;
+    border: 1px solid rgba(0, 196, 180, 0.35) !important;
+    font-size: 19px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+    padding: 0 !important;
+  }
+</style>
+
+<script>
+(function forceShowEmojiBtn() {
+  setInterval(() => {
+    const camBtn = document.getElementById('navaCamRecBtn') || document.getElementById('navaCleanClipBtn');
+    const txtInp = document.querySelector('#chatRoom input[type="text"], #chatRoom input:not([type])');
+    if (!camBtn || !camBtn.parentElement || !txtInp) return;
+
+    if (!document.getElementById('navaEmojiCircleBtn')) {
+      const em = document.createElement('button');
+      em.id = 'navaEmojiCircleBtn';
+      em.type = 'button';
+      em.textContent = '😊';
+      em.onclick = (e) => {
+        e.stopPropagation();
+        let pop = document.getElementById('navaEmojiPopup');
+        if (!pop) {
+          pop = document.createElement('div');
+          pop.id = 'navaEmojiPopup';
+          pop.style.cssText = 'position:fixed;bottom:72px;left:16px;right:16px;background:#1f2c34;border:1px solid rgba(0,196,180,0.45);border-radius:18px;padding:10px;display:none;grid-template-columns:repeat(8,1fr);gap:6px;z-index:999999;box-shadow:0 8px 25px rgba(0,0,0,0.55);';
+          ['❤️','😂','👍','🙏','🔥','😍','👏','🌹','😊','😭','👌','🎉','💯','🤝','🥰','😎'].forEach(ico => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = ico;
+            b.style.cssText = 'background:none;border:none;font-size:22px;padding:4px;cursor:pointer;';
+            b.onclick = () => { txtInp.value = (txtInp.value || '') + ico; txtInp.focus(); };
+            pop.appendChild(b);
+          });
+          document.body.appendChild(pop);
+        }
+        pop.style.display = (pop.style.display === 'grid') ? 'none' : 'grid';
+      };
+      camBtn.parentElement.insertBefore(em, camBtn);
+    }
+  }, 400);
+})();
+</script>
+<!-- === پارچه ۱۴: قفل شدن منوی ایموجی بالای کیبورد (جلوگیری از بسته شدن خودکار) === -->
+<script>
+(function fixEmojiStayOpen() {
+  setInterval(() => {
+    const emBtn = document.getElementById('navaEmojiCircleBtn');
+    const txtInp = document.querySelector('#chatRoom input[type="text"], #chatRoom input:not([type])');
+    if (!emBtn || !txtInp || emBtn.dataset.fixedStay) return;
+
+    emBtn.dataset.fixedStay = '1';
+    emBtn.onclick = (e) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      let box = document.getElementById('navaFreshEmojiBox');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'navaFreshEmojiBox';
+        box.style.cssText = 'position:fixed;bottom:76px;left:14px;right:14px;background:#18252d;border:1.5px solid #00c4b4;border-radius:18px;padding:12px;display:none;grid-template-columns:repeat(8,1fr);gap:8px;z-index:9999999;box-shadow:0 10px 30px rgba(0,0,0,0.7);';
+        
+        ['❤️','😂','👍','🙏','🔥','😍','👏','🌹','😊','😭','👌','🎉','💯','🤝','🥰','😎','😘','🥺','🤣','💔','✨','🌟','💐','🎂'].forEach(ico => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = ico;
+          b.style.cssText = 'background:rgba(255,255,255,0.05);border:none;border-radius:10px;font-size:22px;padding:6px 0;cursor:pointer;';
+          b.onclick = (ev) => {
+            ev.stopPropagation();
+            txtInp.value = (txtInp.value || '') + ico;
+          };
+          box.appendChild(b);
+        });
+        document.body.appendChild(box);
+
+        document.addEventListener('click', (ev) => {
+          if (ev.target !== emBtn && !box.contains(ev.target)) {
+            box.style.display = 'none';
+          }
+        });
+      }
+
+      box.style.display = (box.style.display === 'grid') ? 'none' : 'grid';
+    };
+  }, 400);
+})();
+</script>
 
 </body>
 </html>

@@ -6115,6 +6115,99 @@ window.addEventListener('load', () => {
   }, 500);
 })();
 </script>
+<!-- === پارچه ۶: افزودن عکس بزرگ پروفایل در تب پروفایل و صرافی === -->
+<style>
+  #navaBigProfCard {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 14px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  #navaBigProfAv {
+    width: 74px;
+    height: 74px;
+    min-width: 74px;
+    border-radius: 50%;
+    border: 2.5px solid #00c4b4;
+    background: linear-gradient(135deg, #1f2c34, #0f1a20);
+    color: #00c4b4;
+    font-size: 28px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0, 196, 180, 0.25);
+  }
+  #navaBigProfAv img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  #navaBigProfCamBadge {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(0, 0, 0, 0.65);
+    color: #fff;
+    font-size: 10px;
+    text-align: center;
+    padding: 2px 0;
+  }
+</style>
+
+<script>
+(function injectBigProfileAvatar() {
+  function buildBigProf() {
+    const profTab = document.getElementById('t-prof');
+    if (!profTab) return;
+    const firstBox = profTab.querySelector('.box');
+    if (!firstBox || document.getElementById('navaBigProfCard')) return;
+
+    const card = document.createElement('div');
+    card.id = 'navaBigProfCard';
+    card.innerHTML = `
+      <div id="navaBigProfAv" title="تغییر عکس پروفایل">
+        <span id="navaBigProfFallback">👤</span>
+        <div id="navaBigProfCamBadge">📷 تغییر</div>
+      </div>
+      <div style="flex:1;">
+        <div style="font-size:18px;font-weight:bold;color:#e9edef;" id="navaBigProfTitle">${typeof myName !== 'undefined' ? myName : 'کاربر نوا'}</div>
+        <div style="font-size:12px;color:#00c4b4;margin-top:4px;direction:ltr;text-align:right;">شناسه: ${typeof myId !== 'undefined' ? (localStorage.getItem('nava_raw') || myId) : ''}</div>
+        <div style="display:inline-flex;align-items:center;gap:5px;background:rgba(16,185,129,0.15);color:#34d399;padding:3px 10px;border-radius:12px;font-size:11px;margin-top:6px;">● آنلاین</div>
+      </div>
+    `;
+
+    card.querySelector('#navaBigProfAv').onclick = () => {
+      const fInp = profTab.querySelector('input[type="file"]');
+      if (fInp) fInp.click();
+    };
+
+    firstBox.insertBefore(card, firstBox.firstChild);
+  }
+
+  setInterval(() => {
+    buildBigProf();
+    const avBox = document.getElementById('navaBigProfAv');
+    const titleEl = document.getElementById('navaBigProfTitle');
+    if (titleEl && typeof myName !== 'undefined') titleEl.textContent = myName;
+
+    if (avBox && typeof myId !== 'undefined' && myId) {
+      const url = (window._navaAvatars && window._navaAvatars[cleanId(myId)]) || localStorage.getItem('n_av_' + myId) || '';
+      if (url && !avBox.querySelector('img')) {
+        avBox.innerHTML = '<img src="' + url + '"><div id="navaBigProfCamBadge">📷 تغییر</div>';
+      } else if (url && avBox.querySelector('img') && avBox.querySelector('img').src !== url) {
+        avBox.querySelector('img').src = url;
+      }
+    }
+  }, 700);
+})();
+</script>
 
 </body>
 </html>

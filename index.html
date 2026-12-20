@@ -4574,40 +4574,6 @@ setInterval(() => {
   }
 }, 250);
 </script>
-<script>
-(function() {
-  let inCall = false;
-  const baseFetch = window.fetch;
-
-  window.fetch = function(url, opts) {
-    const target = typeof url === 'string' ? url : (url && url.url) || '';
-    if (target.includes('workers.dev') && (inCall || document.hidden)) {
-      return Promise.resolve(new Response('{}', { status: 200 }));
-    }
-    return baseFetch.apply(this, arguments);
-  };
-
-  setInterval(() => {
-    document.querySelectorAll('video').forEach(v => {
-      if (v.srcObject && v.readyState >= 2) inCall = true;
-    });
-  }, 400);
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      inCall = true;
-      document.querySelectorAll('audio').forEach(a => {
-        if (!a.srcObject) { a.pause(); a.currentTime = 0; }
-      });
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(regs => {
-          regs.forEach(r => r.getNotifications().then(ns => ns.forEach(n => n.close())));
-        });
-      }
-    }
-  });
-})();
-</script>
 
 </body>
 </html>

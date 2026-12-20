@@ -4563,6 +4563,18 @@ window.addEventListener('load', () => {
   };
 })();
 </script>
+ <!-- === بستن خودکار نوتیفیکیشن تماس در حین مکالمه و پس‌زمینه === -->
+<script>
+setInterval(() => {
+  const inActiveCall = Array.from(document.querySelectorAll('video')).some(v => v.srcObject && v.readyState >= 2);
+  if (inActiveCall && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => {
+      regs.forEach(reg => reg.getNotifications({ tag: 'nava-incoming-call' }).then(list => list.forEach(n => n.close())));
+    });
+  }
+}, 250);
+</script>
+
 </body>
 </html>
 

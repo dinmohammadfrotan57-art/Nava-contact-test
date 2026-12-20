@@ -5701,6 +5701,15 @@ window.addEventListener('load', () => {
   }, 700);
 })();
 </script>
+<style>
+  /* بازگرداندن فوری صفحات اصلی و نمایش پنجره چت فقط وقتی چت باز است */
+  #chatRoom:not(.on):not([style*="display: flex"]):not([style*="display:flex"]) {
+    display: none !important;
+  }
+  #storyBar > div:first-child, [id*="story" i] > div:first-child {
+    display: block !important;
+  }
+</style>
 
 </body>
 </html>

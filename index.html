@@ -4587,161 +4587,152 @@ window.addEventListener('load', () => {
   }, 200);
 })();
 </script>
-<!-- === اصلاحیه قطعی: رفع قطع تماس ۲۵ ثانیه‌ای + صدای پس‌زمینه + بوق بلند === -->
+<!-- === اصلاحیه قطعی نهایی: صدای پس‌زمینه + بوق آزاد + حذف تماس بی‌پاسخ اشتباه === -->
 <script>
 (function() {
-  let navaInCall = false;
-  let handledOfferSdp = '';
-  let bgVoiceEl = null;
-  let dialToneTmr = null;
-  let dialCtx = null;
+  let realConnected = false;
+  let dialingNow = false;
+  let dialTimer = null;
+  let dialAudioCtx = null;
+  let bgVoice = null;
+  let wakeOsc = null;
 
-  function ensureBgVoice() {
-    if (!bgVoiceEl) {
-      bgVoiceEl = document.createElement('audio');
-      bgVoiceEl.id = 'navaBgVoice';
-      bgVoiceEl.autoplay = true;
-      bgVoiceEl.playsInline = true;
-      bgVoiceEl.style.display = 'none';
-      document.body.appendChild(bgVoiceEl);
-    }
-    return bgVoiceEl;
+  // ۱. ساخت بوق آزاد (زنگ خور) با AudioContext مستقل که ماژول‌های قدیمی نتونن خفه‌اش کنن
+  function stopCustomDialTone() {
+    dialingNow = false;
+    if (dialTimer) { clearInterval(dialTimer); dialTimer = null; }
+    if (dialAudioCtx) { try { dialAudioCtx.close(); } catch (e) {} dialAudioCtx = null; }
   }
 
-  // ۱. کنترل بوق دراز (اجرا بعد از باز شدن میکروفون تا اندروید صدایش را قطع نکند)
-  window.stopDialTone = function() {
-    if (dialToneTmr) { clearInterval(dialToneTmr); dialToneTmr = null; }
-    if (typeof dialTmr !== 'undefined' && dialTmr) { clearInterval(dialTmr); dialTmr = null; }
-    if (dialCtx) { try { dialCtx.close(); } catch (e) {} dialCtx = null; }
-  };
+  function startCustomDialTone() {
+    stopCustomDialTone();
+    dialingNow = true;
+    realConnected = false;
 
-  window.startDialTone = function() {
-    window.stopDialTone();
-    const playLongRingback = () => {
-      if (typeof pc !== 'undefined' && pc && pc.currentRemoteDescription) {
-        window.stopDialTone();
-        return;
-      }
+    const beep = () => {
+      if (!dialingNow || realConnected) { stopCustomDialTone(); return; }
       try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!dialCtx || dialCtx.state === 'closed') dialCtx = new AC();
-        if (dialCtx.state === 'suspended') dialCtx.resume();
-        const now = dialCtx.currentTime;
-        const osc = dialCtx.createOscillator();
-        const gain = dialCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(425, now);
-
-        gain.gain.setValueAtTime(0.01, now);
-        gain.gain.linearRampToValueAtTime(0.9, now + 0.05);
-        gain.gain.setValueAtTime(0.9, now + 1.75);
-        gain.gain.linearRampToValueAtTime(0.001, now + 1.85);
-
-        osc.connect(gain);
-        gain.connect(dialCtx.destination);
-        osc.start(now);
-        osc.stop(now + 1.9);
+        const RawAC = window._rawAC || window.AudioContext || window.webkitAudioContext;
+        if (!dialAudioCtx || dialAudioCtx.state === 'closed') dialAudioCtx = new RawAC();
+        if (dialAudioCtx.state === 'suspended') dialAudioCtx.resume();
+        const t = dialAudioCtx.currentTime;
+        const o = dialAudioCtx.createOscillator();
+        const g = dialAudioCtx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(425, t);
+        g.gain.setValueAtTime(0.01, t);
+        g.gain.linearRampToValueAtTime(0.85, t + 0.04);
+        g.gain.setValueAtTime(0.85, t + 1.65);
+        g.gain.linearRampToValueAtTime(0.001, t + 1.75);
+        o.connect(g);
+        g.connect(dialAudioCtx.destination);
+        o.start(t);
+        o.stop(t + 1.8);
       } catch (e) {}
     };
 
-    // ۵۰۰ میلی‌ثانیه تأخیر تا getUserMedia میکروفون را باز کند و بعد بوق پخش شود
-    setTimeout(() => {
-      if (navaInCall && (!pc || !pc.currentRemoteDescription)) {
-        playLongRingback();
-        dialToneTmr = setInterval(playLongRingback, 3600);
-      }
-    }, 600);
-  };
+    // ۵۰۰ میلی‌ثانیه بعد از باز شدن میکروفون شروع به بوق زدن می‌کنه
+    setTimeout(() => { if (dialingNow && !realConnected) { beep(); dialTimer = setInterval(beep, 3500); } }, 500);
+  }
 
-  // ۲. پاک کردن فوری offer و جلوگیری از ثبت تماس بی‌پاسخ هنگام پاسخ دادن
-  if (typeof window.ansCall === 'function') {
-    const _origAns = window.ansCall;
-    window.ansCall = async function() {
-      navaInCall = true;
-      window.stopDialTone();
-      if (typeof incData !== 'undefined' && incData && incData.sdp) handledOfferSdp = incData.sdp;
-      if (typeof window.stopRing === 'function') window.stopRing();
-      const uid = (typeof myId !== 'undefined' && myId) ? myId : localStorage.getItem('nava_id');
-      if (uid && typeof dbDel === 'function') dbDel('calls/' + uid + '/offer').catch(() => {});
-      return _origAns.apply(this, arguments);
+  // ۲. هوک کردن تابع تماس خروجی، پاسخ و پایان
+  if (typeof window.goCall === 'function') {
+    const _go = window.goCall;
+    window.goCall = function() {
+      startCustomDialTone();
+      return _go.apply(this, arguments);
     };
   }
 
-  if (typeof window.goCall === 'function') {
-    const _origGo = window.goCall;
-    window.goCall = function() {
-      navaInCall = true;
-      return _origGo.apply(this, arguments);
+  if (typeof window.ansCall === 'function') {
+    const _ans = window.ansCall;
+    window.ansCall = async function() {
+      realConnected = true;
+      stopCustomDialTone();
+      if (typeof window.stopRing === 'function') window.stopRing();
+      const uid = (typeof myId !== 'undefined' && myId) ? myId : localStorage.getItem('nava_id');
+      if (uid && typeof dbDel === 'function') dbDel('calls/' + uid + '/offer').catch(() => {});
+      return _ans.apply(this, arguments);
     };
   }
 
   if (typeof window.endC === 'function') {
-    const _origEnd = window.endC;
+    const _end = window.endC;
     window.endC = async function() {
-      navaInCall = false;
-      handledOfferSdp = '';
+      realConnected = false;
+      stopCustomDialTone();
       clearTimeout(window.callTimer);
-      window.stopDialTone();
-      if (bgVoiceEl) { bgVoiceEl.pause(); bgVoiceEl.srcObject = null; }
+      if (bgVoice) { bgVoice.pause(); bgVoice.srcObject = null; }
       if (typeof window.stopRing === 'function') window.stopRing();
-      return _origEnd.apply(this, arguments);
+      return _end.apply(this, arguments);
     };
   }
 
-  if (typeof window.startRing === 'function') {
-    const _origRing = window.startRing;
-    window.startRing = function() {
-      const isTalking = (typeof pc !== 'undefined' && pc !== null) || navaInCall ||
-                        (typeof incData !== 'undefined' && incData && incData.sdp && incData.sdp === handledOfferSdp);
-      if (isTalking) return;
-      return _origRing.apply(this, arguments);
-    };
-  }
+  // ۳. جلوگیری از ثبت تماس بی‌پاسخِ الکی در زمان مکالمه یا پس‌زمینه
+  const _origSetItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function(k, v) {
+    if (k === 'nava_missed_calls_log' && (realConnected || (typeof pc !== 'undefined' && pc !== null))) {
+      return; // وقتی در حال مکالمه هستیم، هیچ تماس بی‌پاسخی ذخیره نکن!
+    }
+    return _origSetItem(k, v);
+  };
 
-  // ۳. ابطال قطعی تایمر ۲۵ ثانیه‌ای به محض وصل شدن مکالمه + زنده نگه داشتن صدا در پس‌زمینه
-  function keepCallAudioAlive() {
-    const activeCall = (typeof pc !== 'undefined' && pc !== null) || navaInCall;
-    if (!activeCall) return;
-
-    // به محض اینکه تماس وصل شد (answer آمد یا در حال مکالمه شد)، تایمر قطع خودکار را بکش!
+  // ۴. زنده نگه داشتن قطعی صدای مکالمه در پس‌زمینه (جدا از تگ ویدیو + بیدارنگه‌دار صوتی)
+  function keepBackgroundAudio() {
+    // تشخیص وصل شدن واقعی مکالمه
     if (typeof pc !== 'undefined' && pc && pc.currentRemoteDescription) {
-      clearTimeout(window.callTimer);
-      window.stopDialTone();
+      if (!realConnected) {
+        realConnected = true;
+        stopCustomDialTone();
+        clearTimeout(window.callTimer);
+      }
     }
 
+    if (!realConnected && (!pc || pc === null)) return;
+
+    // انتقال صدای طرف مقابل به یک <audio> مستقل که با قفل شدن <video> در پس‌زمینه قطع نشود
     const remV = document.getElementById('remV');
     if (remV && remV.srcObject) {
-      const audioTracks = remV.srcObject.getAudioTracks();
-      if (audioTracks.length > 0) {
-        const aud = ensureBgVoice();
-        if (!aud.srcObject || aud.srcObject.getAudioTracks()[0] !== audioTracks[0]) {
-          aud.srcObject = new MediaStream(audioTracks);
+      const aTracks = remV.srcObject.getAudioTracks();
+      if (aTracks.length > 0) {
+        if (!bgVoice) {
+          bgVoice = document.createElement('audio');
+          bgVoice.autoplay = true;
+          bgVoice.playsInline = true;
+          bgVoice.style.display = 'none';
+          document.body.appendChild(bgVoice);
         }
-        aud.muted = false;
-        aud.volume = 1.0;
-        if (aud.paused) aud.play().catch(() => {});
+        if (!bgVoice.srcObject || bgVoice.srcObject.getAudioTracks()[0] !== aTracks[0]) {
+          bgVoice.srcObject = new MediaStream(aTracks);
+        }
+        bgVoice.muted = false;
+        bgVoice.volume = 1.0;
+        if (bgVoice.paused) bgVoice.play().catch(() => {});
 
+        // وقتی صفحه مخفی است ویدیو بی‌صدا شود تا تداخل نکند و وقتی برگشت دوباره پخش شود
         remV.muted = document.hidden;
         if (!document.hidden && remV.paused) remV.play().catch(() => {});
       }
     }
 
+    // بیدار نگه داشتن میکروفون خودمان در پس‌زمینه
     if (typeof strm !== 'undefined' && strm && typeof mut !== 'undefined' && !mut) {
       strm.getAudioTracks().forEach(t => { if (!t.enabled) t.enabled = true; });
     }
 
+    // اعلام وضعیت پخش فعال به سیستم‌عامل اندروید تا تب پس‌زمینه را نخواباند
     if ('mediaSession' in navigator) {
       navigator.mediaSession.playbackState = 'playing';
     }
   }
 
   document.addEventListener('visibilitychange', () => {
-    keepCallAudioAlive();
-    setTimeout(keepCallAudioAlive, 300);
-    setTimeout(keepCallAudioAlive, 1200);
+    keepBackgroundAudio();
+    setTimeout(keepBackgroundAudio, 250);
+    setTimeout(keepBackgroundAudio, 1000);
   });
 
-  setInterval(keepCallAudioAlive, 800);
+  setInterval(keepBackgroundAudio, 700);
 })();
 </script>
 

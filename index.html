@@ -4993,6 +4993,79 @@ window.addEventListener('load', () => {
   }, 1000);
 })();
 </script>
+<!-- === اصلاح ظاهر آواتار لیست چت + باز شدن تنظیمات و عکس گروه با کلیک روی نام گروه === -->
+<style>
+  /* مرتب کردن دکمه‌های صوتی و تصویری گروهی در هدر چت */
+  #chatRoom .cr-hdr #crSub {
+    display: flex !important;
+    gap: 6px !important;
+    margin-top: 4px !important;
+  }
+  #chatRoom .cr-hdr #crSub button {
+    padding: 3px 8px !important;
+    font-size: 11px !important;
+    border-radius: 10px !important;
+    white-space: nowrap !important;
+  }
+</style>
+<script>
+(function() {
+  // ۱. اصلاح دایره آواتار در لیست چت‌ها تا متن داخل دایره نرود
+  setInterval(() => {
+    const list = document.getElementById('chatList');
+    if (!list || typeof cnts === 'undefined') return;
+    list.querySelectorAll('.cnt-item').forEach((row, idx) => {
+      const c = cnts[idx];
+      if (!c) return;
+      const cid = cleanId(c.num);
+      const av = row.querySelector('.wa-avatar');
+      const map = window._navaAvatars || {};
+
+      if (av) {
+        if (map[cid]) {
+          if (!av.querySelector('img')) {
+            av.innerHTML = '<img src="' + map[cid] + '" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">';
+          }
+        } else if (cid === 'nava_bot') {
+          av.innerHTML = '💠';
+          av.style.background = 'linear-gradient(135deg,#0284c7,#10b981)';
+        } else if (String(c.num).startsWith('grp_')) {
+          av.innerHTML = '👥';
+          av.style.background = 'linear-gradient(135deg,#00a884,#0f766e)';
+        }
+      }
+
+      // قرار دادن زیرعنوان درست در ستون متن (نه داخل آواتار)
+      const textCol = row.children[1];
+      if (textCol) {
+        const sub = textCol.querySelector('div');
+        if (sub) {
+          if (String(c.num).startsWith('grp_')) sub.textContent = 'گروه نوا';
+          else if (cid === 'nava_bot') sub.textContent = 'پشتیبانی رسمی نوا';
+        }
+      }
+    });
+  }, 800);
+
+  // ۲. با کلیک روی نام یا عکس گروه در بالای صفحه چت، پنجره «اعضا و تغییر عکس گروه» باز شود
+  setInterval(() => {
+    const titleEl = document.getElementById('crTitle');
+    const hdrAv = document.getElementById('navaCrPeerAv');
+    if (!titleEl || typeof activeChat === 'undefined' || !activeChat) return;
+
+    if (String(activeChat).startsWith('grp_')) {
+      const gid = activeChat;
+      const openGrpSettings = function(e) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (typeof openGrpMembers === 'function') openGrpMembers(gid);
+      };
+      if (titleEl.parentElement) titleEl.parentElement.onclick = openGrpSettings;
+      if (hdrAv) hdrAv.onclick = openGrpSettings;
+    }
+  }, 800);
+})();
+</script>
 
 </body>
 </html>

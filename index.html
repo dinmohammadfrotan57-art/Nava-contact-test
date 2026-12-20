@@ -5066,6 +5066,72 @@ window.addEventListener('load', () => {
   }, 800);
 })();
 </script>
+<!-- === پولیش نهایی عرضه به بازار: هماهنگی تم صفحات ورود + مرتب‌سازی هدر چت‌ها + مدرن‌سازی فرم‌ها === -->
+<style>
+  /* ۱. هماهنگ‌سازی صفحات معرفی و ورود با تم مدرن نوا/واتساپ */
+  .screen {
+    background: radial-gradient(circle at top, #11222c, #0b141a 75%) !important;
+  }
+  .ob-ico {
+    background: rgba(0, 196, 180, 0.12) !important;
+    border: 1.5px solid rgba(0, 196, 180, 0.35) !important;
+    box-shadow: 0 8px 25px rgba(0, 196, 180, 0.15) !important;
+  }
+  .screen h2, #scr-login h3 { color: #00c4b4 !important; }
+  .dots span.on { background: #00c4b4 !important; }
+
+  /* ۲. تمیز و تک‌خطی کردن هدر باکس «گفت‌وگوها و مخاطبین» */
+  #t-chats > .box > .row:first-child {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+  }
+  #t-chats > .box > .row:first-child > b {
+    font-size: 16px !important;
+    color: #e9edef !important;
+    margin-left: auto !important;
+  }
+  #t-chats > .box > .row:first-child button {
+    height: 34px !important;
+    border-radius: 17px !important;
+    padding: 0 12px !important;
+    font-size: 12px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+  }
+
+  /* ۳. مدرن‌سازی پیام‌های داخل چت و نوار بالا */
+  .cr-hdr {
+    padding: 10px 12px !important;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.25) !important;
+  }
+  .msg {
+    box-shadow: 0 1px 2px rgba(0,0,0,0.25) !important;
+  }
+  .tk-r { color: #53bdeb !important; } /* تیک آبی استاندارد خوانده شدن پیام */
+</style>
+
+<script>
+(function() {
+  // برچسب‌گذاری مرتب دکمه‌های بالای لیست چت‌ها تا ظاهر یک‌دست داشته باشند
+  setTimeout(() => {
+    const grpBtn = document.querySelector('#t-chats button[onclick*="openCreateGroup"]');
+    if (grpBtn && !grpBtn.dataset.labeled) {
+      grpBtn.dataset.labeled = '1';
+      grpBtn.innerHTML = '👥 گروه جدید';
+      grpBtn.style.background = '#00a884';
+      grpBtn.style.color = '#fff';
+    }
+    const cntDrwBtn = document.getElementById('toggleCntDrawerBtn');
+    if (cntDrwBtn && !cntDrwBtn.dataset.labeled) {
+      cntDrwBtn.dataset.labeled = '1';
+      cntDrwBtn.innerHTML = '📋 مخاطبین';
+    }
+  }, 900);
+})();
+</script>
 
 </body>
 </html>

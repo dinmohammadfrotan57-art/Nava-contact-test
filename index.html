@@ -5297,6 +5297,63 @@ window.addEventListener('load', () => {
   #navaStyledBack { transform: rotate(180deg) !important; }
   #navaStyledBack svg { transform: none !important; }
 </style>
+<!-- === طراحی باز، شفاف و مدرن الهام‌گرفته از واتساپ با رنگ‌های اختصاصی نوا === -->
+<style>
+  /* ۱. حذف کادرهای بسته دور باکس‌ها تا صفحه مثل واتساپ یک‌دست و باز شود */
+  #t-chats > .box {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 4px 0 !important;
+  }
+
+  /* ۲. تبدیل ردیف‌های چت به لیست باز و تمیز بدون حاشیه اضافه */
+  #chatList .cnt-item {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-radius: 0 !important;
+    padding: 12px 6px !important;
+    margin-bottom: 0 !important;
+  }
+  #chatList .cnt-item:active {
+    background: rgba(0, 196, 180, 0.08) !important;
+  }
+
+  /* ۳. تبدیل دایره‌های استوری بالا به کارت‌های مستطیلی مدرن (مثل بخش به‌روزرسانی‌های واتساپ) */
+  #storyBar {
+    gap: 10px !important;
+    padding: 6px 2px 12px 2px !important;
+  }
+  #storyBar > div {
+    min-width: 78px !important;
+    height: 112px !important;
+    border-radius: 16px !important;
+    background: linear-gradient(180deg, #16242d, #0f1a20) !important;
+    border: 1.5px solid rgba(0, 196, 180, 0.35) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 8px 4px !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+  }
+  #storyBar > div span, #storyBar > div div:last-child {
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    margin-top: 6px !important;
+    color: #e9edef !important;
+  }
+
+  /* ۴. کادر جستجوی کاملاً گرد و شفاف (Pill Search) مثل واتساپ */
+  #chatSearchInp {
+    background: #18252d !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 24px !important;
+    padding: 11px 16px !important;
+    font-size: 14px !important;
+  }
+</style>
 
 </body>
 </html>

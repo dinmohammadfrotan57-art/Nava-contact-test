@@ -6226,6 +6226,68 @@ window.addEventListener('load', () => {
   }, 400);
 })();
 </script>
+<!-- === پارچه ۹: تمیزکاری نهایی نوار چت، هم‌اندازه کردن دکمه‌ها و حذف کارت اضافی شماره‌گیر === -->
+<style>
+  /* ۱. حذف کامل موشک کوچک اضافی در نوار پایین چت */
+  #navaChatImgBtn, #navaRealImgBtn, #navaOkPicBtn, #navaDirectImgBtn {
+    display: none !important;
+  }
+
+  /* ۲. هم‌اندازه کردن دکمه میکروفون و گفتار به متن با دکمه سبز ارسال (44px) */
+  #navaMediaBar button,
+  #chatRoom .cr-inp > button[onclick*="rec"] {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    border-radius: 50% !important;
+    font-size: 18px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    background: #202c33 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+
+  /* ۳. هم‌اندازه کردن دکمه دوربین (عکس) سمت چپ کادر پیام */
+  #navaFixImgBtn, #navaCleanClipBtn {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    border-radius: 50% !important;
+    font-size: 19px !important;
+    background: #202c33 !important;
+    color: #00c4b4 !important;
+    border: 1px solid rgba(0, 196, 180, 0.35) !important;
+  }
+
+  /* ۴. مخفی کردن کارت اضافی «باز کردن جدول شماره‌گیر» در بالای تب تماس‌ها */
+  #navaCallHistoryBox > div:first-child {
+    display: none !important;
+  }
+</style>
+
+<script>
+(function finalPolishAll() {
+  setInterval(() => {
+    // حذف فیزیکی موشک کوچک اضافی اگر در نوار پایین باقی مانده باشد
+    const inpBar = document.querySelector('#chatRoom .cr-inp');
+    if (inpBar) {
+      inpBar.querySelectorAll('button').forEach(btn => {
+        if (btn.id === 'navaChatImgBtn' || btn.id === 'navaOkPicBtn' || btn.id === 'navaDirectImgBtn') {
+          btn.remove();
+        }
+      });
+    }
+
+    // یکدست کردن آیکون دوربین سمت چپ کادر چت
+    const camBtn = document.getElementById('navaFixImgBtn') || document.getElementById('navaCleanClipBtn');
+    if (camBtn && camBtn.querySelector('svg')) {
+      camBtn.innerHTML = '📷';
+    }
+  }, 400);
+})();
+</script>
 
 </body>
 </html>

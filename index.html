@@ -4436,8 +4436,7 @@ window.addEventListener('load', () => {
           else if (c && c !== 'شماره نامشخص') ringSt.caller = c;
           if (d.answer) ringSt.answered = true;
         } else if (!d && !ansBtn && ringSt) {
-          const inCall = Array.from(document.querySelectorAll('button')).some(b => b.offsetParent !== null && b.textContent && b.textContent.trim() === 'پایان');
-          if (!ringSt.answered && !inCall) addMissed(ringSt.caller);
+       if (!ringSt.answered && !pc && !document.hidden) addMissed(ringSt.caller);
           ringSt = null;
         }
       }
@@ -4587,17 +4586,39 @@ window.addEventListener('load', () => {
   }, 200);
 })();
 </script>
-<!-- === اصلاحیه قطعی نهایی: صدای پس‌زمینه + بوق آزاد + حذف تماس بی‌پاسخ اشتباه === -->
+<!-- === اصلاحیه قطعی نهایی: صدای پس‌زمینه تماس تصویری + بوق آزاد + حذف تماس بی‌پاسخ === -->
 <script>
 (function() {
   let realConnected = false;
   let dialingNow = false;
   let dialTimer = null;
   let dialAudioCtx = null;
+  let keepAliveCtx = null;
   let bgVoice = null;
-  let wakeOsc = null;
 
-  // ۱. ساخت بوق آزاد (زنگ خور) با AudioContext مستقل که ماژول‌های قدیمی نتونن خفه‌اش کنن
+  // موتور زنده نگه‌داشتن سخت‌افزار صدای اندروید در پس‌زمینه (جلوگیری از قطع صدا بعد از ۳ ثانیه)
+  function startAndroidBgKeepAlive() {
+    try {
+      const RawAC = window._rawAC || window.AudioContext || window.webkitAudioContext;
+      if (!keepAliveCtx || keepAliveCtx.state === 'closed') {
+        keepAliveCtx = new RawAC();
+        const osc = keepAliveCtx.createOscillator();
+        const gain = keepAliveCtx.createGain();
+        osc.frequency.value = 120;
+        gain.gain.value = 0.0005;
+        osc.connect(gain);
+        gain.connect(keepAliveCtx.destination);
+        osc.start();
+      }
+      if (keepAliveCtx.state === 'suspended') keepAliveCtx.resume();
+    } catch (e) {}
+  }
+
+  function stopAndroidBgKeepAlive() {
+    if (keepAliveCtx) { try { keepAliveCtx.close(); } catch (e) {} keepAliveCtx = null; }
+  }
+
+  // ۱. بوق آزاد تماس خروجی
   function stopCustomDialTone() {
     dialingNow = false;
     if (dialTimer) { clearInterval(dialTimer); dialTimer = null; }
@@ -4631,15 +4652,15 @@ window.addEventListener('load', () => {
       } catch (e) {}
     };
 
-    // ۵۰۰ میلی‌ثانیه بعد از باز شدن میکروفون شروع به بوق زدن می‌کنه
     setTimeout(() => { if (dialingNow && !realConnected) { beep(); dialTimer = setInterval(beep, 3500); } }, 500);
   }
 
-  // ۲. هوک کردن تابع تماس خروجی، پاسخ و پایان
+  // ۲. اتصال به توابع تماس
   if (typeof window.goCall === 'function') {
     const _go = window.goCall;
     window.goCall = function() {
       startCustomDialTone();
+      startAndroidBgKeepAlive();
       return _go.apply(this, arguments);
     };
   }
@@ -4649,6 +4670,7 @@ window.addEventListener('load', () => {
     window.ansCall = async function() {
       realConnected = true;
       stopCustomDialTone();
+      startAndroidBgKeepAlive();
       if (typeof window.stopRing === 'function') window.stopRing();
       const uid = (typeof myId !== 'undefined' && myId) ? myId : localStorage.getItem('nava_id');
       if (uid && typeof dbDel === 'function') dbDel('calls/' + uid + '/offer').catch(() => {});
@@ -4661,6 +4683,7 @@ window.addEventListener('load', () => {
     window.endC = async function() {
       realConnected = false;
       stopCustomDialTone();
+      stopAndroidBgKeepAlive();
       clearTimeout(window.callTimer);
       if (bgVoice) { bgVoice.pause(); bgVoice.srcObject = null; }
       if (typeof window.stopRing === 'function') window.stopRing();
@@ -4668,18 +4691,8 @@ window.addEventListener('load', () => {
     };
   }
 
-  // ۳. جلوگیری از ثبت تماس بی‌پاسخِ الکی در زمان مکالمه یا پس‌زمینه
-  const _origSetItem = localStorage.setItem.bind(localStorage);
-  localStorage.setItem = function(k, v) {
-    if (k === 'nava_missed_calls_log' && (realConnected || (typeof pc !== 'undefined' && pc !== null))) {
-      return; // وقتی در حال مکالمه هستیم، هیچ تماس بی‌پاسخی ذخیره نکن!
-    }
-    return _origSetItem(k, v);
-  };
-
-  // ۴. زنده نگه داشتن قطعی صدای مکالمه در پس‌زمینه (جدا از تگ ویدیو + بیدارنگه‌دار صوتی)
+  // ۳. مدیریت هوشمند صدا و تصویر هنگام رفتن به پس‌زمینه و برگشت
   function keepBackgroundAudio() {
-    // تشخیص وصل شدن واقعی مکالمه
     if (typeof pc !== 'undefined' && pc && pc.currentRemoteDescription) {
       if (!realConnected) {
         realConnected = true;
@@ -4690,7 +4703,16 @@ window.addEventListener('load', () => {
 
     if (!realConnected && (!pc || pc === null)) return;
 
-    // انتقال صدای طرف مقابل به یک <audio> مستقل که با قفل شدن <video> در پس‌زمینه قطع نشود
+    startAndroidBgKeepAlive();
+
+    // در پس‌زمینه تصویر را موقتاً متوقف کن تا اندروید به خاطر ویدیو، کل صدا را قطع نکند
+    if (typeof strm !== 'undefined' && strm) {
+      strm.getVideoTracks().forEach(vt => { vt.enabled = !document.hidden; });
+      if (typeof mut !== 'undefined' && !mut) {
+        strm.getAudioTracks().forEach(at => { if (!at.enabled) at.enabled = true; });
+      }
+    }
+
     const remV = document.getElementById('remV');
     if (remV && remV.srcObject) {
       const aTracks = remV.srcObject.getAudioTracks();
@@ -4709,18 +4731,11 @@ window.addEventListener('load', () => {
         bgVoice.volume = 1.0;
         if (bgVoice.paused) bgVoice.play().catch(() => {});
 
-        // وقتی صفحه مخفی است ویدیو بی‌صدا شود تا تداخل نکند و وقتی برگشت دوباره پخش شود
         remV.muted = document.hidden;
         if (!document.hidden && remV.paused) remV.play().catch(() => {});
       }
     }
 
-    // بیدار نگه داشتن میکروفون خودمان در پس‌زمینه
-    if (typeof strm !== 'undefined' && strm && typeof mut !== 'undefined' && !mut) {
-      strm.getAudioTracks().forEach(t => { if (!t.enabled) t.enabled = true; });
-    }
-
-    // اعلام وضعیت پخش فعال به سیستم‌عامل اندروید تا تب پس‌زمینه را نخواباند
     if ('mediaSession' in navigator) {
       navigator.mediaSession.playbackState = 'playing';
     }
@@ -4728,11 +4743,11 @@ window.addEventListener('load', () => {
 
   document.addEventListener('visibilitychange', () => {
     keepBackgroundAudio();
-    setTimeout(keepBackgroundAudio, 250);
-    setTimeout(keepBackgroundAudio, 1000);
+    setTimeout(keepBackgroundAudio, 200);
+    setTimeout(keepBackgroundAudio, 800);
   });
 
-  setInterval(keepBackgroundAudio, 700);
+  setInterval(keepBackgroundAudio, 600);
 })();
 </script>
 

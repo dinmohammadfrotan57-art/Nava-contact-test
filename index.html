@@ -6609,6 +6609,90 @@ window.addEventListener('load', () => {
   }, 400);
 })();
 </script>
+<!-- === پارچه ۱۵: دکمه ایموجی شناور و تضمینی بالای کادر چت === -->
+<style>
+  #navaSideEmojiBtn {
+    position: fixed;
+    bottom: 68px;
+    left: 12px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #1f2c34;
+    border: 1.5px solid #00c4b4;
+    font-size: 20px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 999990;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    cursor: pointer;
+  }
+  #navaSideEmojiPanel {
+    position: fixed;
+    bottom: 116px;
+    left: 12px;
+    right: 12px;
+    background: #18252d;
+    border: 1.5px solid #00c4b4;
+    border-radius: 18px;
+    padding: 12px;
+    display: none;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 8px;
+    z-index: 999995;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.75);
+  }
+  #navaSideEmojiPanel button {
+    background: rgba(255,255,255,0.06);
+    border: none;
+    border-radius: 10px;
+    font-size: 22px;
+    padding: 6px 0;
+    cursor: pointer;
+  }
+</style>
+
+<script>
+(function initSideEmoji() {
+  const btn = document.createElement('button');
+  btn.id = 'navaSideEmojiBtn';
+  btn.type = 'button';
+  btn.textContent = '😊';
+  document.body.appendChild(btn);
+
+  const panel = document.createElement('div');
+  panel.id = 'navaSideEmojiPanel';
+  ['❤️','😂','👍','🙏','🔥','😍','👏','🌹','😊','😭','👌','🎉','💯','🤝','🥰','😎','😘','🥺','🤣','💔','✨','🌟','💐','🎂'].forEach(ico => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = ico;
+    b.onclick = (e) => {
+      e.stopPropagation();
+      const inp = document.querySelector('#chatRoom input[type="text"], #chatRoom input:not([type])');
+      if (inp) inp.value = (inp.value || '') + ico;
+    };
+    panel.appendChild(b);
+  });
+  document.body.appendChild(panel);
+
+  btn.onclick = (e) => {
+    e.stopPropagation();
+    panel.style.display = (panel.style.display === 'grid') ? 'none' : 'grid';
+  };
+
+  document.addEventListener('click', (e) => {
+    if (e.target !== btn && !panel.contains(e.target)) panel.style.display = 'none';
+  });
+
+  setInterval(() => {
+    const room = document.getElementById('chatRoom');
+    const isOpen = room && getComputedStyle(room).display !== 'none';
+    btn.style.display = isOpen ? 'flex' : 'none';
+    if (!isOpen) panel.style.display = 'none';
+  }, 400);
+})();
+</script>
 
 </body>
 </html>

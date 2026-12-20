@@ -6765,6 +6765,66 @@ setInterval(() => {
   }
 }, 1000);
 </script>
+<!-- === پارچه ۱۷: مخفی شدن دکمه ایموجی هنگام تماس + جلوگیری از نوتیفیکیشن تکراری === -->
+<style>
+  /* مخفی کردن دکمه ایموجی وقتی صفحه تماس یا زنگ خوردن باز است */
+  body.in-active-call #navaSideEmojiBtn,
+  body.in-active-call #navaSideEmojiPanel {
+    display: none !important;
+  }
+</style>
+
+<script>
+(function hideEmojiDuringCall() {
+  setInterval(() => {
+    const callBox = document.getElementById('callBox');
+    const ringModal = document.getElementById('ringModal');
+    const isCalling = (callBox && getComputedStyle(callBox).display !== 'none') ||
+                      (ringModal && getComputedStyle(ringModal).display !== 'none');
+    document.body.classList.toggle('in-active-call', !!isCalling);
+  }, 300);
+})();
+</script>
+<!-- === پارچه ۱۸: استاندارد کردن دکمه‌های نوار پایین تماس و مخفی کردن قطعی ایموجی === -->
+<style>
+  /* مخفی شدن قطعی دکمه ایموجی هنگام برقراری تماس */
+  body.in-active-call #navaSideEmojiBtn,
+  body.in-active-call #navaSideEmojiPanel {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+  }
+</style>
+
+<script>
+(function fixCallControlsAndEmoji() {
+  setInterval(() => {
+    // ۱. تشخیص باز بودن صفحه تماس (پیدا کردن متن «در حال زنگ خوردن» یا دکمه «پایان»)
+    const isCalling = Array.from(document.querySelectorAll('button, div, span')).some(el => {
+      const txt = (el.textContent || '').trim();
+      return (txt === 'پایان' || txt === 'در حال زنگ خوردن...') && el.offsetParent !== null;
+    });
+    document.body.classList.toggle('in-active-call', isCalling);
+
+    // ۲. استاندارد کردن دو دکمه تلفن تکراری در نوار پایین تماس
+    const minBtn = document.getElementById('minBtn');
+    const addPBtn = document.getElementById('addPBtn');
+
+    if (minBtn && !minBtn.dataset.stdFixed) {
+      minBtn.dataset.stdFixed = '1';
+      minBtn.innerHTML = '💬';
+      minBtn.title = 'بازگشت به چت';
+      minBtn.style.cssText = 'width:42px !important;height:42px !important;border-radius:50% !important;background:#1f2c34 !important;color:#00c4b4 !important;font-size:18px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;padding:0 !important;';
+    }
+    if (addPBtn && !addPBtn.dataset.stdFixed) {
+      addPBtn.dataset.stdFixed = '1';
+      addPBtn.innerHTML = '👤+';
+      addPBtn.title = 'افزودن نفر به تماس';
+      addPBtn.style.cssText = 'width:42px !important;height:42px !important;border-radius:50% !important;background:#1f2c34 !important;color:#38bdf8 !important;font-size:16px !important;font-weight:bold !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;padding:0 !important;';
+    }
+  }, 300);
+})();
+</script>
 
 </body>
 </html>

@@ -4543,41 +4543,51 @@ window.addEventListener('load', () => {
   }, 300);
  })();
 </script>
-<!-- === اصلاحیه قطعی بوق زنگ و حذف نوتیفیکیشن تکراری === -->
+<!-- === اصلاحیه نهایی: حذف نوتیفیکیشن تکراری در گوشی دوم و تنظیم بوق === -->
 <script>
 (function() {
-  let pushSentForThisCall = false;
+  let callSessionActive = false;
   const realFetch = window.fetch;
 
-  // ۱. برای هر تماس فقط یک بار اجازه ارسال پوش به workers.dev بده
+  // ۱. مسدود کردن ارسال پوش مجدد از گوشی اول به محض شروع تماس یا برقراری ارتباط
   window.fetch = function(url, opts) {
     const u = typeof url === 'string' ? url : (url && url.url) || '';
     if (u.includes('workers.dev')) {
       const talking = document.body.innerText.includes('در حال مکالمه');
-      if (talking || pushSentForThisCall) {
+      if (talking || callSessionActive) {
         return Promise.resolve(new Response('{"ok":true}', { status: 200 }));
       }
-      pushSentForThisCall = true;
-      setTimeout(() => { pushSentForThisCall = false; }, 25000);
+      callSessionActive = true;
+      setTimeout(() => { callSessionActive = false; }, 35000);
     }
     return realFetch.apply(this, arguments);
   };
 
-  // ۲. به محض ظاهر شدن «در حال مکالمه»، نوتیفیکیشن تکراری را ببند
+  // ۲. بستن فوری نوتیفیکیشن تکراری و قطع صدای زنگ در گوشی دوم وقتی تماس وصل است
   setInterval(() => {
     const talking = document.body.innerText.includes('در حال مکالمه');
-    if (talking) {
-      pushSentForThisCall = true;
+    const hasVideo = Array.from(document.querySelectorAll('video')).some(v => v.srcObject && v.readyState >= 2);
+    
+    if (talking || hasVideo) {
+      callSessionActive = true;
+      // قطع هرگونه صدای زنگ یا بوق اضافه در حین مکالمه (بدون قطع صدای تماس زنده)
+      document.querySelectorAll('audio').forEach(a => {
+        if (!a.srcObject && !a.paused) {
+          a.pause();
+          a.currentTime = 0;
+        }
+      });
+      // پاک کردن نوتیفیکیشن «تماس ورود...» از نوار بالای گوشی دوم
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.getRegistrations().then(regs => {
           regs.forEach(r => r.getNotifications().then(ns => ns.forEach(n => n.close())));
         });
       }
     }
-  }, 500);
+  }, 200);
 })();
 </script>
- 
+
 </body>
 </html>
 

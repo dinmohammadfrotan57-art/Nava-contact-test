@@ -4543,38 +4543,41 @@ window.addEventListener('load', () => {
   }, 300);
  })();
 </script>
- <!-- === جلوگیری از ارسال نوتیفیکیشن تکراری هنگام رفتن صفحه به پس‌زمینه === -->
+<!-- === اصلاحیه قطعی بوق زنگ و حذف نوتیفیکیشن تکراری === -->
 <script>
 (function() {
-  if (window._navaBgPushBlock) return;
-  window._navaBgPushBlock = true;
-  let wasTalking = false;
-  setInterval(() => {
-    if (Array.from(document.querySelectorAll('video')).some(v => v.srcObject && v.readyState >= 2)) wasTalking = true;
-    else if (document.visibilityState === 'visible') wasTalking = false;
-  }, 500);
-  const origF = window.fetch;
+  let pushSentForThisCall = false;
+  const realFetch = window.fetch;
+
+  // ۱. برای هر تماس فقط یک بار اجازه ارسال پوش به workers.dev بده
   window.fetch = function(url, opts) {
-    const u = typeof url === 'string' ? url : (url && url.url ? url.url : '');
-    if (wasTalking && document.visibilityState === 'hidden' && u.includes('workers.dev')) {
-      return Promise.resolve(new Response('{}'));
+    const u = typeof url === 'string' ? url : (url && url.url) || '';
+    if (u.includes('workers.dev')) {
+      const talking = document.body.innerText.includes('در حال مکالمه');
+      if (talking || pushSentForThisCall) {
+        return Promise.resolve(new Response('{"ok":true}', { status: 200 }));
+      }
+      pushSentForThisCall = true;
+      setTimeout(() => { pushSentForThisCall = false; }, 25000);
     }
-    return origF.apply(this, arguments);
+    return realFetch.apply(this, arguments);
   };
+
+  // ۲. به محض ظاهر شدن «در حال مکالمه»، نوتیفیکیشن تکراری را ببند
+  setInterval(() => {
+    const talking = document.body.innerText.includes('در حال مکالمه');
+    if (talking) {
+      pushSentForThisCall = true;
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(regs => {
+          regs.forEach(r => r.getNotifications().then(ns => ns.forEach(n => n.close())));
+        });
+      }
+    }
+  }, 500);
 })();
 </script>
- <!-- === بستن خودکار نوتیفیکیشن تماس در حین مکالمه و پس‌زمینه === -->
-<script>
-setInterval(() => {
-  const inActiveCall = Array.from(document.querySelectorAll('video')).some(v => v.srcObject && v.readyState >= 2);
-  if (inActiveCall && 'serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistrations().then(regs => {
-      regs.forEach(reg => reg.getNotifications({ tag: 'nava-incoming-call' }).then(list => list.forEach(n => n.close())));
-    });
-  }
-}, 250);
-</script>
-
+ 
 </body>
 </html>
 

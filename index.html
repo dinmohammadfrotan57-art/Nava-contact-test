@@ -5710,6 +5710,45 @@ window.addEventListener('load', () => {
     display: block !important;
   }
 </style>
+<script>
+(function() {
+  setInterval(() => {
+    const inp = document.querySelector('input[placeholder*="پیام خود را"]');
+    if (!inp || document.getElementById('navaEmojiBtn2')) return;
+
+    let pop = document.getElementById('navaEmojiPopup');
+    if (!pop) {
+      pop = document.createElement('div');
+      pop.id = 'navaEmojiPopup';
+      pop.style.cssText = 'position:fixed;bottom:68px;left:16px;right:16px;background:#1f2c34;border:1px solid rgba(0,196,180,0.4);border-radius:18px;padding:10px;display:none;grid-template-columns:repeat(8,1fr);gap:6px;z-index:999999;box-shadow:0 8px 25px rgba(0,0,0,0.5);';
+      ['❤️','😂','👍','🙏','🔥','😍','👏','🌹','😊','😭','👌','🎉','💯','🤝','🥰','😎'].forEach(em => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = em;
+        b.style.cssText = 'background:none;border:none;font-size:22px;padding:4px;cursor:pointer;';
+        b.onclick = () => { inp.value = (inp.value || '') + em; inp.focus(); };
+        pop.appendChild(b);
+      });
+      document.body.appendChild(pop);
+    }
+
+    const btn = document.createElement('button');
+    btn.id = 'navaEmojiBtn2';
+    btn.type = 'button';
+    btn.textContent = '😊';
+    btn.style.cssText = 'background:none;border:none;font-size:21px;padding:0 6px;cursor:pointer;flex-shrink:0;';
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      pop.style.display = (pop.style.display === 'grid') ? 'none' : 'grid';
+    };
+
+    inp.parentElement.insertBefore(btn, inp);
+    document.addEventListener('click', (e) => {
+      if (e.target !== btn && !pop.contains(e.target)) pop.style.display = 'none';
+    });
+  }, 600);
+})();
+</script>
 
 </body>
 </html>

@@ -5280,7 +5280,14 @@ window.addEventListener('load', () => {
   }, 500);
 })();
 </script>
-
+<script>
+(function() {
+  setInterval(() => {
+    const b = document.getElementById('navaStyledBack');
+    if (b && b.textContent.trim() === '←') b.textContent = '→';
+  }, 500);
+})();
+</script>
 </body>
 </html>
 

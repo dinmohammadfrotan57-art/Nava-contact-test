@@ -6208,6 +6208,24 @@ window.addEventListener('load', () => {
   }, 700);
 })();
 </script>
+<!-- === پارچه ۸: تبدیل دکمه کوچک ارسال عکس به آیکون دوربین/عکس (📷) === -->
+<script>
+(function fixPhotoButtonIcon() {
+  setInterval(() => {
+    // پیدا کردن دکمه کوچک ارسال عکس و تبدیل شکل موشک آن به آیکون دوربین (📷)
+    const picBtn = document.getElementById('navaFixImgBtn') ||
+                   document.getElementById('navaCleanClipBtn') ||
+                   document.getElementById('navaOkPicBtn') ||
+                   document.getElementById('navaDirectImgBtn');
+
+    if (picBtn && picBtn.textContent.trim() !== '📷') {
+      picBtn.innerHTML = '📷';
+      picBtn.title = 'انتخاب و ارسال عکس';
+      picBtn.style.cssText = 'width:38px !important;height:38px !important;min-width:38px !important;border-radius:50% !important;background:#202c33 !important;color:#00c4b4 !important;border:1px solid rgba(0,196,180,0.35) !important;font-size:17px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;flex-shrink:0 !important;cursor:pointer !important;';
+    }
+  }, 400);
+})();
+</script>
 
 </body>
 </html>

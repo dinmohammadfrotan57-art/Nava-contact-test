@@ -4587,7 +4587,7 @@ window.addEventListener('load', () => {
   }, 200);
 })();
 </script>
-<!-- === اصلاحیه نهایی و یکجا: صدای پس‌زمینه تماس تصویری + بوق دراز + حذف زنگ مزاحم === -->
+<!-- === اصلاحیه قطعی: رفع قطع تماس ۲۵ ثانیه‌ای + صدای پس‌زمینه + بوق بلند === -->
 <script>
 (function() {
   let navaInCall = false;
@@ -4608,7 +4608,7 @@ window.addEventListener('load', () => {
     return bgVoiceEl;
   }
 
-  // ۱. بازگرداندن بوق دراز و واضح تماس خروجی (بدون قطع شدن توسط محافظ ضد زنگ)
+  // ۱. کنترل بوق دراز (اجرا بعد از باز شدن میکروفون تا اندروید صدایش را قطع نکند)
   window.stopDialTone = function() {
     if (dialToneTmr) { clearInterval(dialToneTmr); dialToneTmr = null; }
     if (typeof dialTmr !== 'undefined' && dialTmr) { clearInterval(dialTmr); dialTmr = null; }
@@ -4618,7 +4618,6 @@ window.addEventListener('load', () => {
   window.startDialTone = function() {
     window.stopDialTone();
     const playLongRingback = () => {
-      // اگر مکالمه وصل شد بوق را قطع کن
       if (typeof pc !== 'undefined' && pc && pc.currentRemoteDescription) {
         window.stopDialTone();
         return;
@@ -4633,13 +4632,11 @@ window.addEventListener('load', () => {
         osc.type = 'sine';
         osc.frequency.setValueAtTime(425, now);
 
-        // بوق استاندارد و دراز ۱.۸ ثانیه‌ای
         gain.gain.setValueAtTime(0.01, now);
-        gain.gain.linearRampToValueAtTime(0.85, now + 0.05);
-        gain.gain.setValueAtTime(0.85, now + 1.75);
+        gain.gain.linearRampToValueAtTime(0.9, now + 0.05);
+        gain.gain.setValueAtTime(0.9, now + 1.75);
         gain.gain.linearRampToValueAtTime(0.001, now + 1.85);
 
-        // اتصال مستقیم به خروجی بدون فیلتر محافظ
         osc.connect(gain);
         gain.connect(dialCtx.destination);
         osc.start(now);
@@ -4647,11 +4644,16 @@ window.addEventListener('load', () => {
       } catch (e) {}
     };
 
-    playLongRingback();
-    dialToneTmr = setInterval(playLongRingback, 3600);
+    // ۵۰۰ میلی‌ثانیه تأخیر تا getUserMedia میکروفون را باز کند و بعد بوق پخش شود
+    setTimeout(() => {
+      if (navaInCall && (!pc || !pc.currentRemoteDescription)) {
+        playLongRingback();
+        dialToneTmr = setInterval(playLongRingback, 3600);
+      }
+    }, 600);
   };
 
-  // ۲. پاک کردن فوری offer از دیتابیس هنگام پاسخ دادن
+  // ۲. پاک کردن فوری offer و جلوگیری از ثبت تماس بی‌پاسخ هنگام پاسخ دادن
   if (typeof window.ansCall === 'function') {
     const _origAns = window.ansCall;
     window.ansCall = async function() {
@@ -4678,6 +4680,7 @@ window.addEventListener('load', () => {
     window.endC = async function() {
       navaInCall = false;
       handledOfferSdp = '';
+      clearTimeout(window.callTimer);
       window.stopDialTone();
       if (bgVoiceEl) { bgVoiceEl.pause(); bgVoiceEl.srcObject = null; }
       if (typeof window.stopRing === 'function') window.stopRing();
@@ -4695,13 +4698,14 @@ window.addEventListener('load', () => {
     };
   }
 
-  // ۳. انتقال ترک صوتی تماس به تگ <audio> مستقل تا با توقف <video> در پس‌زمینه قطع نشود
+  // ۳. ابطال قطعی تایمر ۲۵ ثانیه‌ای به محض وصل شدن مکالمه + زنده نگه داشتن صدا در پس‌زمینه
   function keepCallAudioAlive() {
     const activeCall = (typeof pc !== 'undefined' && pc !== null) || navaInCall;
     if (!activeCall) return;
 
-    // اگر تماس وصل شده بوق را حتماً قطع کن
+    // به محض اینکه تماس وصل شد (answer آمد یا در حال مکالمه شد)، تایمر قطع خودکار را بکش!
     if (typeof pc !== 'undefined' && pc && pc.currentRemoteDescription) {
+      clearTimeout(window.callTimer);
       window.stopDialTone();
     }
 
@@ -4737,7 +4741,7 @@ window.addEventListener('load', () => {
     setTimeout(keepCallAudioAlive, 1200);
   });
 
-  setInterval(keepCallAudioAlive, 1000);
+  setInterval(keepCallAudioAlive, 800);
 })();
 </script>
 

@@ -5241,6 +5241,20 @@ window.addEventListener('load', () => {
   }, 600);
 })();
 </script>
+<script>
+(function() {
+  setInterval(() => {
+    const peerAv = document.getElementById('navaCrPeerAv');
+    const backEl = peerAv ? peerAv.previousElementSibling : null;
+    if (backEl && !backEl.dataset.styledBack) {
+      backEl.dataset.styledBack = '1';
+      backEl.style.cssText = 'width:38px !important;height:38px !important;min-width:38px !important;border-radius:50% !important;font-size:20px !important;font-weight:bold !important;background:rgba(255,255,255,0.1) !important;color:#e9edef !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;padding:0 !important;border:none !important;cursor:pointer !important;margin-left:4px !important;';
+      const svg = backEl.querySelector('svg');
+      if (svg) { svg.style.width = '20px'; svg.style.height = '20px'; }
+    }
+  }, 500);
+})();
+</script>
 
 </body>
 </html>

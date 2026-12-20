@@ -5255,6 +5255,31 @@ window.addEventListener('load', () => {
   }, 500);
 })();
 </script>
+<script>
+(function() {
+  setInterval(() => {
+    const cr = document.getElementById('chatRoom');
+    if (!cr) return;
+    // پیدا کردن اولین دکمه یا عنصر کلیک‌خور بازگشت در هدر چت
+    const backBtn = cr.querySelector('[onclick*="closeChat"], [onclick*="back"], button');
+    if (backBtn && backBtn.id !== 'navaStyledBack') {
+      backBtn.id = 'navaStyledBack';
+      backBtn.style.setProperty('width', '38px', 'important');
+      backBtn.style.setProperty('height', '38px', 'important');
+      backBtn.style.setProperty('min-width', '38px', 'important');
+      backBtn.style.setProperty('border-radius', '50%', 'important');
+      backBtn.style.setProperty('font-size', '20px', 'important');
+      backBtn.style.setProperty('background', 'rgba(255,255,255,0.1)', 'important');
+      backBtn.style.setProperty('color', '#e9edef', 'important');
+      backBtn.style.setProperty('display', 'inline-flex', 'important');
+      backBtn.style.setProperty('align-items', 'center', 'important');
+      backBtn.style.setProperty('justify-content', 'center', 'important');
+      backBtn.style.setProperty('padding', '0', 'important');
+      backBtn.style.setProperty('border', 'none', 'important');
+    }
+  }, 500);
+})();
+</script>
 
 </body>
 </html>

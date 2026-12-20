@@ -5132,6 +5132,63 @@ window.addEventListener('load', () => {
   }, 900);
 })();
 </script>
+<!-- === مدرن‌سازی یک‌دست دکمه‌ها در هر ۳ صفحه + نمایش مشخصات حساب در تب پروفایل === -->
+<style>
+  /* ۱. مدرن و هم‌رنگ کردن دکمه‌های «افزودن دوست»، «مخاطبین» و «گروه جدید» */
+  #t-chats > .box > .row:first-child button,
+  #toggleCntDrawerBtn {
+    background: #1f2c34 !important;
+    color: #00c4b4 !important;
+    border: 1px solid rgba(0, 196, 180, 0.35) !important;
+    border-radius: 18px !important;
+    height: 34px !important;
+    padding: 0 12px !important;
+    font-size: 12px !important;
+    font-weight: bold !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+  }
+  #t-chats button[onclick*="openCreateGroup"] {
+    background: linear-gradient(135deg, #00a884, #00c4b4) !important;
+    color: #081218 !important;
+    border: none !important;
+  }
+
+  /* ۲. بازگرداندن و مدرن کردن کارت مشخصات حساب در تب پروفایل و صرافی */
+  #t-prof > div:first-child {
+    display: block !important;
+  }
+  #t-prof .btn-f {
+    background: linear-gradient(135deg, #00a884, #00c4b4) !important;
+    color: #081218 !important;
+    border: none !important;
+    border-radius: 22px !important;
+    padding: 12px !important;
+    font-size: 14px !important;
+    font-weight: bold !important;
+    box-shadow: 0 4px 14px rgba(0, 196, 180, 0.25) !important;
+  }
+  #t-prof .btn-g {
+    background: #1f2c34 !important;
+    color: #00c4b4 !important;
+    border: 1px solid rgba(0, 196, 180, 0.35) !important;
+    border-radius: 14px !important;
+    padding: 8px 14px !important;
+  }
+</style>
+
+<script>
+(function() {
+  setTimeout(() => {
+    const grpBtn = document.querySelector('#t-chats button[onclick*="openCreateGroup"]');
+    if (grpBtn) grpBtn.innerHTML = '👥 گروه جدید';
+
+    const cntBtn = document.getElementById('toggleCntDrawerBtn');
+    if (cntBtn) cntBtn.innerHTML = '📋 مخاطبین';
+  }, 1000);
+})();
+</script>
 
 </body>
 </html>

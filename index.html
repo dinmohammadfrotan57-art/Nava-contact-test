@@ -4587,6 +4587,92 @@ window.addEventListener('load', () => {
   }, 200);
 })();
 </script>
+<!-- === اصلاحیه قطعی: جلوگیری از زنگ تکراری و قطع نشدن صدا در پس‌زمینه === -->
+<script>
+(function() {
+  let navaInCall = false;
+  let handledOfferSdp = '';
+
+  // ۱. پاک کردن فوری offer از دیتابیس به محض زدن دکمه پاسخ تا هیچ حلقه پس‌زمینه‌ای دوباره زنگ نزند
+  if (typeof window.ansCall === 'function') {
+    const _origAns = window.ansCall;
+    window.ansCall = async function() {
+      navaInCall = true;
+      if (typeof incData !== 'undefined' && incData && incData.sdp) {
+        handledOfferSdp = incData.sdp;
+      }
+      if (typeof window.stopRing === 'function') window.stopRing();
+      const uid = (typeof myId !== 'undefined' && myId) ? myId : localStorage.getItem('nava_id');
+      if (uid && typeof dbDel === 'function') {
+        dbDel('calls/' + uid + '/offer').catch(() => {});
+      }
+      return _origAns.apply(this, arguments);
+    };
+  }
+
+  // ۲. قفل کردن کامل زنگ در زمان تماس خروجی یا مکالمه فعال
+  if (typeof window.goCall === 'function') {
+    const _origGo = window.goCall;
+    window.goCall = function() {
+      navaInCall = true;
+      return _origGo.apply(this, arguments);
+    };
+  }
+
+  if (typeof window.endC === 'function') {
+    const _origEnd = window.endC;
+    window.endC = async function() {
+      navaInCall = false;
+      handledOfferSdp = '';
+      if (typeof window.stopRing === 'function') window.stopRing();
+      return _origEnd.apply(this, arguments);
+    };
+  }
+
+  // ۳. جلوگیری از اجرای مجدد startRing روی همان تماس یا وسط مکالمه
+  if (typeof window.startRing === 'function') {
+    const _origRing = window.startRing;
+    window.startRing = function() {
+      const isTalking = (typeof pc !== 'undefined' && pc !== null) ||
+                        navaInCall ||
+                        (typeof incData !== 'undefined' && incData && incData.sdp && incData.sdp === handledOfferSdp);
+      if (isTalking) return;
+      return _origRing.apply(this, arguments);
+    };
+  }
+
+  // ۴. زنده نگه داشتن صدای مکالمه و میکروفون هنگام رفتن برنامه به پس‌زمینه یا قفل شدن صفحه
+  function keepCallAudioAlive() {
+    const activeCall = (typeof pc !== 'undefined' && pc !== null) || navaInCall;
+    if (!activeCall) return;
+
+    // مطمئن شو صدای طرف مقابل در remV قطع نشده باشد
+    const remV = document.getElementById('remV');
+    if (remV && remV.srcObject) {
+      remV.muted = false;
+      remV.volume = 1.0;
+      if (remV.paused) remV.play().catch(() => {});
+    }
+
+    // زنده نگه داشتن ترک‌های صوتی ارسالی (میکروفون)
+    if (typeof strm !== 'undefined' && strm && typeof mut !== 'undefined' && !mut) {
+      strm.getAudioTracks().forEach(t => { if (!t.enabled) t.enabled = true; });
+    }
+
+    // آپدیت MediaSession برای اینکه سیستم‌عامل اندروید/کروم تب پس‌زمینه را نخواباند
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.playbackState = 'playing';
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    keepCallAudioAlive();
+    setTimeout(keepCallAudioAlive, 400);
+  });
+
+  setInterval(keepCallAudioAlive, 1500);
+})();
+</script>
 
 </body>
 </html>

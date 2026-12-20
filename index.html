@@ -4733,6 +4733,64 @@ window.addEventListener('load', () => {
   }, 600);
 })();
 </script>
+<script>
+(function() {
+  let wasVideo = false, switching = false, inCallNow = false;
+
+  // ۱. خاموش کردن واقعی دوربین در پس‌زمینه (track.stop) تا اندروید صدا را بعد از ۳ ثانیه قطع نکند
+  async function fixBgCam() {
+    if (switching || typeof pc === 'undefined' || !pc || typeof strm === 'undefined' || !strm) return;
+    const senders = pc.getSenders ? pc.getSenders() : [];
+    const vSender = senders.find(s => (s.track && s.track.kind === 'video') || (!s.track && wasVideo));
+    const vTracks = strm.getVideoTracks();
+
+    if (document.hidden) {
+      if (vTracks.length > 0 || (vSender && vSender.track)) {
+        wasVideo = true; switching = true;
+        try {
+          if (vSender && vSender.track) await vSender.replaceTrack(null);
+          vTracks.forEach(t => { try { t.stop(); } catch(e){} strm.removeTrack(t); });
+        } catch(e){}
+        switching = false;
+      }
+    } else if (wasVideo && vTracks.length === 0) {
+      switching = true;
+      try {
+        const cam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        const nt = cam.getVideoTracks()[0];
+        if (nt) {
+          strm.addTrack(nt);
+          const lv = document.getElementById('locV');
+          if (lv) { lv.srcObject = strm; lv.play().catch(()=>{}); }
+          if (vSender) await vSender.replaceTrack(nt);
+        }
+      } catch(e){}
+      switching = false;
+    }
+    const rv = document.getElementById('remV');
+    if (rv && rv.srcObject) { rv.muted = false; rv.volume = 1; if (rv.paused) rv.play().catch(()=>{}); }
+  }
+
+  // ۲. پاک کردن خودکار هر تماس بی‌پاسخِ الکی که وسط مکالمه یا پس‌زمینه ثبت شود
+  let baselineMissed = '';
+  setInterval(() => {
+    const active = inCallNow || (typeof pc !== 'undefined' && pc !== null) || document.hidden;
+    if (!active) {
+      baselineMissed = localStorage.getItem('nava_missed_calls_log') || '[]';
+    } else if (baselineMissed) {
+      const cur = localStorage.getItem('nava_missed_calls_log') || '[]';
+      if (cur !== baselineMissed) localStorage.setItem('nava_missed_calls_log', baselineMissed);
+    }
+    if (typeof pc !== 'undefined' && pc && pc.currentRemoteDescription) inCallNow = true;
+    if (inCallNow || (typeof pc !== 'undefined' && pc)) fixBgCam();
+  }, 400);
+
+  if (typeof window.goCall === 'function') { const g = window.goCall; window.goCall = function() { wasVideo = false; inCallNow = true; return g.apply(this, arguments); }; }
+  if (typeof window.ansCall === 'function') { const a = window.ansCall; window.ansCall = function() { wasVideo = false; inCallNow = true; return a.apply(this, arguments); }; }
+  if (typeof window.endC === 'function') { const e = window.endC; window.endC = function() { wasVideo = false; inCallNow = false; return e.apply(this, arguments); }; }
+  document.addEventListener('visibilitychange', fixBgCam);
+})();
+</script>
 
 </body>
 </html>

@@ -5541,6 +5541,76 @@ window.addEventListener('load', () => {
   }, 800);
 })();
 </script>
+<!-- === یک‌دست‌سازی کامل تم روز + فعال‌سازی نوار ایموجی چت + والپیپر شیک صفحه چت === -->
+<style>
+  /* ۱. یک‌دست کردن پس‌زمینه استوری‌ها، جستجو و نوار پایین در تم روز (سفید کامل) */
+  body.nava-light, body.nava-light * {
+    --bg-dark: #ffffff;
+  }
+  body.nava-light > div, body.nava-light #t-chats, body.nava-light #t-dial, body.nava-light #t-prof {
+    background: #ffffff !important;
+  }
+  body.nava-light #chatSearchInp {
+    background: #f0f2f5 !important;
+    color: #111b21 !important;
+    border: 1px solid #e2e8f0 !important;
+  }
+  body.nava-light .tabs {
+    background: #ffffff !important;
+    border-top: 1px solid #e2e8f0 !important;
+  }
+
+  /* ۲. اضافه کردن طرح گرافیکی ملایم (شبیه واتساپ) به پس‌زمینه صفحه چت */
+  #chatMsgs, #msgs {
+    background-image: radial-gradient(rgba(0, 196, 180, 0.06) 1.5px, transparent 1.5px) !important;
+    background-size: 22px 22px !important;
+  }
+
+  /* ۳. استایل نوار ایموجی سریع در صفحه چت */
+  #navaQuickEmojiBar {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 6px 8px;
+    background: #111b21;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    width: 100%;
+  }
+  body.nava-light #navaQuickEmojiBar { background: #f8fafc; border-color: #e2e8f0; }
+  #navaQuickEmojiBar button {
+    background: none !important;
+    border: none !important;
+    font-size: 20px !important;
+    padding: 2px 5px !important;
+    cursor: pointer !important;
+  }
+</style>
+
+<script>
+(function() {
+  // پیدا کردن خودکار کادر تایپ داخل صفحه چت و گذاشتن نوار ایموجی بالای آن
+  setInterval(() => {
+    const cr = document.getElementById('chatRoom');
+    if (!cr || document.getElementById('navaQuickEmojiBar')) return;
+    const txtInp = cr.querySelector('input[type="text"], textarea');
+    if (!txtInp || !txtInp.parentElement || !txtInp.parentElement.parentElement) return;
+
+    const bar = document.createElement('div');
+    bar.id = 'navaQuickEmojiBar';
+    ['❤️', '😂', '👍', '🙏', '🔥', '😍', '👏', '🌹'].forEach(em => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = em;
+      b.onclick = () => {
+        txtInp.value = (txtInp.value || '') + em;
+        txtInp.focus();
+      };
+      bar.appendChild(b);
+    });
+    txtInp.parentElement.parentElement.insertBefore(bar, txtInp.parentElement);
+  }, 700);
+})();
+</script>
 
 </body>
 </html>

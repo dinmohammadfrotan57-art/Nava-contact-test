@@ -6432,6 +6432,84 @@ window.addEventListener('load', () => {
   }, 400);
 })();
 </script>
+<!-- === پارچه ۱۲: حذف قطعی موشک سفید دوم + رفع کادر آبی + نمایش ایموجی === -->
+<style>
+  /* مخفی کردن دکمه سوم از سمت راست در نوار پایین چت (همان موشک سفید اضافی) */
+  #chatRoom .cr-inp > button:nth-of-type(2) {
+    display: none !important;
+  }
+
+  /* حذف کادر مزاحم دور آیکون گفتار به متن (کله آبی) و تراز کردن با میکروفون */
+  #navaMediaBar button {
+    background: #202c33 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 50% !important;
+  }
+
+  /* ظاهر دکمه ایموجی کنار کادر نوشتن پیام */
+  #navaRealEmojiBtn {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    border-radius: 50% !important;
+    background: #202c33 !important;
+    border: 1px solid rgba(0, 196, 180, 0.35) !important;
+    font-size: 19px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+    padding: 0 !important;
+  }
+</style>
+
+<script>
+(function lockFinalChatBar() {
+  setInterval(() => {
+    const inpBar = document.querySelector('#chatRoom .cr-inp');
+    const mInp = document.getElementById('mInp');
+    if (!inpBar || !mInp) return;
+
+    // ۱. پیدا کردن و حذف هر دکمه‌ای که آیکون موشک سفید دارد (به جز دکمه سبز اصلی)
+    inpBar.querySelectorAll('button').forEach(btn => {
+      if (btn.id !== 'navaFixSendBtn' && btn.querySelector('svg path[d*="22 2L11 13"]')) {
+        btn.style.setProperty('display', 'none', 'important');
+      }
+    });
+
+    // ۲. ساخت دکمه ایموجی (😊) دقیقاً کنار کادر متن
+    if (!document.getElementById('navaRealEmojiBtn')) {
+      const emBtn = document.createElement('button');
+      emBtn.id = 'navaRealEmojiBtn';
+      emBtn.type = 'button';
+      emBtn.textContent = '😊';
+      emBtn.onclick = (e) => {
+        e.stopPropagation();
+        let pop = document.getElementById('navaEmojiPopup');
+        if (!pop) {
+          pop = document.createElement('div');
+          pop.id = 'navaEmojiPopup';
+          pop.style.cssText = 'position:fixed;bottom:72px;left:16px;right:16px;background:#1f2c34;border:1px solid rgba(0,196,180,0.45);border-radius:18px;padding:10px;display:none;grid-template-columns:repeat(8,1fr);gap:6px;z-index:999999;box-shadow:0 8px 25px rgba(0,0,0,0.55);';
+          ['❤️','😂','👍','🙏','🔥','😍','👏','🌹','😊','😭','👌','🎉','💯','🤝','🥰','😎'].forEach(em => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = em;
+            b.style.cssText = 'background:none;border:none;font-size:22px;padding:4px;cursor:pointer;';
+            b.onclick = () => { mInp.value = (mInp.value || '') + em; mInp.focus(); };
+            pop.appendChild(b);
+          });
+          document.body.appendChild(pop);
+        }
+        pop.style.display = (pop.style.display === 'grid') ? 'none' : 'grid';
+      };
+      inpBar.insertBefore(emBtn, mInp);
+    }
+  }, 350);
+})();
+</script>
 
 </body>
 </html>

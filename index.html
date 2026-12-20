@@ -6825,6 +6825,25 @@ setInterval(() => {
   }, 300);
 })();
 </script>
+<!-- === پارچه ۱۹: ارسال اعلان بیدارباش هنگام فرستادن پیام در چت === -->
+<script>
+(function hookPushToMessages() {
+  setInterval(() => {
+    const sendBtn = document.getElementById('navaFixSendBtn') || document.querySelector('#chatRoom .cr-inp button.ok');
+    const txtInp = document.querySelector('#chatRoom input[type="text"], #chatRoom input:not([type])');
+    if (!sendBtn || sendBtn.dataset.msgPushHooked) return;
+
+    sendBtn.dataset.msgPushHooked = '1';
+    sendBtn.addEventListener('click', () => {
+      if (typeof activeChat !== 'undefined' && activeChat && typeof window.sendNavaWakePush === 'function') {
+        const sender = (typeof myName !== 'undefined' && myName) ? myName : 'پیام جدید نوا';
+        const preview = (txtInp && txtInp.value.trim()) ? txtInp.value.trim().slice(0, 60) : 'یک پیام جدید برای شما ارسال شد';
+        window.sendNavaWakePush(activeChat, '💬 ' + sender, preview, false);
+      }
+    }, true);
+  }, 500);
+})();
+</script>
 
 </body>
 </html>

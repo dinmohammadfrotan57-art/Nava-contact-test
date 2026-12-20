@@ -4791,6 +4791,24 @@ window.addEventListener('load', () => {
   document.addEventListener('visibilitychange', fixBgCam);
 })();
 </script>
+<script>
+(function() {
+  localStorage.removeItem('nava_missed_calls_log');
+  const origSet = Storage.prototype.setItem;
+  Storage.prototype.setItem = function(k, v) {
+    if (k && k.toLowerCase().includes('missed')) return;
+    return origSet.apply(this, arguments);
+  };
+  setInterval(() => {
+    if (localStorage.getItem('nava_missed_calls_log')) {
+      localStorage.removeItem('nava_missed_calls_log');
+    }
+    document.querySelectorAll('[id*="missed" i], [class*="missed" i]').forEach(el => {
+      if (el.tagName === 'SPAN' || el.className.includes('badge')) el.style.display = 'none';
+    });
+  }, 300);
+})();
+</script>
 
 </body>
 </html>

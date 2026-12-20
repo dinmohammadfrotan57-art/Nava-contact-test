@@ -5833,6 +5833,161 @@ window.addEventListener('load', () => {
   }, 500);
 })();
 </script>
+<!-- === پارچه ۱ از ۳: ظاهر افسانه‌ای نوا (استایل‌ها) === -->
+<style>
+  :root {
+    --nv-bg: #0b141a;
+    --nv-card: #111b21;
+    --nv-elevated: #1f2c34;
+    --nv-teal: #00a884;
+    --nv-cyan: #00c4b4;
+    --nv-text: #e9edef;
+    --nv-muted: #8696a0;
+    --nv-border: rgba(255, 255, 255, 0.08);
+  }
+  body:not(.nava-light) {
+    background: var(--nv-bg) !important;
+    color: var(--nv-text) !important;
+    padding-bottom: 82px !important;
+  }
+  body:not(.nava-light) .hdr {
+    background: rgba(17, 27, 33, 0.96) !important;
+    border-bottom: 1px solid var(--nv-border) !important;
+    padding: 12px 16px !important;
+  }
+  .brand { color: var(--nv-cyan) !important; font-size: 18px !important; }
+  #stBar {
+    display: flex !important;
+    gap: 14px !important;
+    padding: 14px 16px !important;
+    background: var(--nv-bg) !important;
+    border-bottom: 1px solid var(--nv-border) !important;
+  }
+  #stBar .st-cir {
+    min-width: auto !important;
+    height: auto !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+  }
+  #stBar .st-ring {
+    width: 62px !important;
+    height: 62px !important;
+    border-radius: 50% !important;
+    padding: 2.5px !important;
+    background: linear-gradient(135deg, var(--nv-cyan), var(--nv-teal)) !important;
+    border: none !important;
+  }
+  #stBar .st-ring.add {
+    background: var(--nv-elevated) !important;
+    border: 1.5px dashed var(--nv-cyan) !important;
+    color: var(--nv-cyan) !important;
+    font-size: 24px !important;
+  }
+  #stBar .st-lbl { font-size: 11px !important; color: var(--nv-text) !important; max-width: 66px !important; }
+</style>
+<!-- === پارچه ۲ از ۳: استایل کشوی تماس و کارت‌های ارز === -->
+<style>
+  #t-chats > .box { background: transparent !important; border: none !important; margin: 4px 10px !important; padding: 4px 0 !important; }
+  #chatList .cnt-item { background: transparent !important; border: none !important; border-bottom: 1px solid rgba(255,255,255,0.05) !important; border-radius: 14px !important; padding: 12px 10px !important; }
+  .wa-avatar { width: 50px !important; height: 50px !important; min-width: 50px !important; background: linear-gradient(135deg, #00a884, #007a6e) !important; }
+  #t-call { padding: 10px 12px !important; }
+  #navaCallHistoryBox { background: var(--nv-card); border: 1px solid var(--nv-border); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
+  .nava-call-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 4px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .nava-call-row:last-child { border-bottom: none; }
+  #t-call > .box {
+    position: fixed !important; bottom: 66px !important; left: 10px !important; right: 10px !important; margin: 0 !important; z-index: 40 !important;
+    background: #162229 !important; border: 1px solid rgba(0,196,180,0.35) !important; border-radius: 24px 24px 18px 18px !important;
+    box-shadow: 0 -10px 35px rgba(0,0,0,0.75) !important; transition: transform 0.3s ease, opacity 0.25s ease !important;
+  }
+  #t-call > .box.dial-closed { transform: translateY(120%) !important; opacity: 0 !important; pointer-events: none !important; }
+  #navaDialToggleFab {
+    position: fixed; bottom: 80px; left: 18px; width: 56px; height: 56px; border-radius: 18px;
+    background: linear-gradient(135deg, #00a884, #00c4b4); color: #081218; font-size: 24px; border: none;
+    box-shadow: 0 6px 20px rgba(0,196,180,0.4); z-index: 45; display: none; align-items: center; justify-content: center; cursor: pointer;
+  }
+  #t-prof .box { background: var(--nv-card) !important; border: 1px solid var(--nv-border) !important; border-radius: 18px !important; margin: 10px 12px !important; padding: 14px !important; }
+  #rateBox { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; margin-top: 10px !important; width: 100% !important; }
+  .nava-rate-pill { background: var(--nv-elevated); border: 1px solid rgba(0,196,180,0.22); border-radius: 14px; padding: 10px 6px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .nava-rate-pill .r-lbl { font-size: 10px; color: var(--nv-muted); }
+  .nava-rate-pill .r-val { font-size: 13px; font-weight: bold; color: var(--nv-cyan); direction: ltr; }
+  .nav { background: rgba(17,27,33,0.98) !important; border-top: 1px solid var(--nv-border) !important; height: 64px !important; }
+  .nav button.act { color: var(--nv-cyan) !important; }
+</style>
+<!-- === پارچه ۳ از ۳: اسکریپت چیدمان نرخ ارز و کشوی تماس === -->
+<script>
+(function initNavaLegendUI() {
+  function formatHorizontalRates() {
+    const rb = document.getElementById('rateBox');
+    if (!rb || rb.dataset.styledCards) return;
+    const txt = rb.innerText || '';
+    const afn = txt.match(/افغانی:\s*([0-9.,۰-۹]+)/);
+    const irr = txt.match(/تومان:\s*([0-9.,۰-۹]+)/);
+    const tryR = txt.match(/لیر:\s*([0-9.,۰-۹]+)/);
+    if (afn && irr && tryR) {
+      rb.dataset.styledCards = '1';
+      const pRow = rb.closest('.row');
+      if (pRow) { pRow.style.flexDirection = 'column'; pRow.style.alignItems = 'stretch'; }
+      rb.innerHTML =
+        '<div class="nava-rate-pill"><span>🇦🇫</span><span class="r-lbl">دلار به افغانی</span><span class="r-val">' + afn[1] + '</span></div>' +
+        '<div class="nava-rate-pill"><span>🇮🇷</span><span class="r-lbl">دلار به تومان</span><span class="r-val">' + irr[1] + '</span></div>' +
+        '<div class="nava-rate-pill"><span>🇹🇷</span><span class="r-lbl">دلار به لیر</span><span class="r-val">' + tryR[1] + '</span></div>';
+    }
+  }
+
+  function setupCallsTabUI() {
+    const callTab = document.getElementById('t-call');
+    if (!callTab || document.getElementById('navaCallHistoryBox')) return;
+    const dialBox = callTab.querySelector('.box');
+    if (!dialBox) return;
+
+    const handle = document.createElement('div');
+    handle.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.08);';
+    handle.innerHTML = '<span style="font-size:13px;font-weight:bold;color:#00c4b4;">🔢 شماره‌گیر سریع نوا</span><button type="button" id="closeDialBtn" style="background:#202c33;color:#e9edef;padding:4px 10px;border-radius:10px;font-size:12px;">✕ بستن</button>';
+    dialBox.insertBefore(handle, dialBox.firstChild);
+
+    const histBox = document.createElement('div');
+    histBox.id = 'navaCallHistoryBox';
+    histBox.innerHTML = '<div onclick="document.getElementById(\'t-call\').querySelector(\'.box\').classList.remove(\'dial-closed\')" style="display:flex;align-items:center;gap:12px;padding-bottom:12px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.07);cursor:pointer;"><div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#00a884,#00c4b4);color:#081218;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;">🔢</div><div><div style="font-weight:bold;font-size:14px;color:#e9edef;">باز کردن جدول شماره‌گیر</div><div style="font-size:11px;color:#8696a0;">شماره‌گیری مستقیم یا وارد کردن آیدی</div></div></div><div style="font-size:12px;font-weight:bold;color:#00c4b4;margin-bottom:8px;">مخاطبین برای تماس سریع</div><div id="navaQuickCallList"></div>';
+    callTab.insertBefore(histBox, dialBox);
+
+    const fab = document.createElement('button');
+    fab.id = 'navaDialToggleFab';
+    fab.type = 'button';
+    fab.innerHTML = '🔢';
+    document.body.appendChild(fab);
+
+    fab.onclick = () => dialBox.classList.toggle('dial-closed');
+    document.getElementById('closeDialBtn').onclick = () => dialBox.classList.add('dial-closed');
+  }
+
+  function renderQuickCallContacts() {
+    const qList = document.getElementById('navaQuickCallList');
+    if (!qList || typeof cnts === 'undefined') return;
+    const valid = cnts.filter(c => c && !String(c.num).startsWith('grp_') && c.num !== 'nava_bot');
+    if (!valid.length) { qList.innerHTML = '<div style="font-size:12px;color:#8696a0;text-align:center;padding:10px;">مخاطبی ثبت نشده است.</div>'; return; }
+    qList.innerHTML = valid.map(c => {
+      const sNum = String(c.num).replace(/'/g, "\\'");
+      const ch = (c.name || 'ن').trim().charAt(0);
+      return '<div class="nava-call-row"><div style="display:flex;align-items:center;gap:10px;"><div style="width:40px;height:40px;border-radius:50%;background:#1f2c34;color:#00c4b4;font-weight:bold;display:flex;align-items:center;justify-content:center;">' + ch + '</div><div><div style="font-weight:bold;font-size:13px;color:#e9edef;">' + c.name + '</div><div style="font-size:11px;color:#8696a0;direction:ltr;text-align:right;">' + (c.raw || c.num) + '</div></div></div><div style="display:flex;gap:8px;"><button type="button" onclick="document.getElementById(\'trgId\').value=\'' + sNum + '\';goCall(false)" style="width:36px;height:36px;border-radius:50%;background:#1f2c34;color:#00c4b4;padding:0;">📞</button><button type="button" onclick="document.getElementById(\'trgId\').value=\'' + sNum + '\';goCall(true)" style="width:36px;height:36px;border-radius:50%;background:#00a884;color:#fff;padding:0;">📹</button></div></div>';
+    }).join('');
+  }
+
+  setInterval(() => {
+    formatHorizontalRates();
+    setupCallsTabUI();
+    renderQuickCallContacts();
+    const callTab = document.getElementById('t-call');
+    const fab = document.getElementById('navaDialToggleFab');
+    const room = document.getElementById('chatRoom');
+    const isChatOpen = room && getComputedStyle(room).display !== 'none';
+    if (fab && callTab) fab.style.display = (callTab.classList.contains('act') && !isChatOpen) ? 'flex' : 'none';
+  }, 600);
+})();
+</script>
 
 </body>
 </html>

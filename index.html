@@ -5788,6 +5788,51 @@ window.addEventListener('load', () => {
   }, 600);
 })();
 </script>
+<script>
+(function() {
+  setInterval(() => {
+    const inp = document.querySelector('[placeholder*="پیام خود را"]');
+    const isVisible = inp && inp.offsetParent !== null;
+    let btn = document.getElementById('navaFloatEmoji');
+    let pop = document.getElementById('navaEmojiPopup');
+
+    if (!isVisible) {
+      if (btn) btn.style.display = 'none';
+      if (pop) pop.style.display = 'none';
+      return;
+    }
+
+    if (!pop) {
+      pop = document.createElement('div');
+      pop.id = 'navaEmojiPopup';
+      pop.style.cssText = 'position:fixed;bottom:115px;left:16px;right:16px;background:#1f2c34;border:1px solid rgba(0,196,180,0.45);border-radius:18px;padding:10px;display:none;grid-template-columns:repeat(8,1fr);gap:6px;z-index:999999;box-shadow:0 8px 25px rgba(0,0,0,0.55);';
+      ['❤️','😂','👍','🙏','🔥','😍','👏','🌹','😊','😭','👌','🎉','💯','🤝','🥰','😎'].forEach(em => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = em;
+        b.style.cssText = 'background:none;border:none;font-size:22px;padding:4px;cursor:pointer;';
+        b.onclick = () => { inp.value = (inp.value || '') + em; inp.focus(); };
+        pop.appendChild(b);
+      });
+      document.body.appendChild(pop);
+    }
+
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.id = 'navaFloatEmoji';
+      btn.type = 'button';
+      btn.textContent = '😊';
+      btn.style.cssText = 'position:fixed;bottom:68px;right:14px;width:36px;height:36px;border-radius:50%;background:#1f2c34;border:1px solid rgba(0,196,180,0.45);font-size:19px;display:flex;align-items:center;justify-content:center;z-index:999998;box-shadow:0 3px 10px rgba(0,0,0,0.4);cursor:pointer;';
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        pop.style.display = (pop.style.display === 'grid') ? 'none' : 'grid';
+      };
+      document.body.appendChild(btn);
+    }
+    btn.style.display = 'flex';
+  }, 500);
+})();
+</script>
 
 </body>
 </html>

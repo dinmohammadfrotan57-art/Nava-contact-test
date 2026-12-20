@@ -5611,6 +5611,96 @@ window.addEventListener('load', () => {
   }, 700);
 })();
 </script>
+<!-- === اصلاح چیدمان کیبورد چت + دکمه ایموجی بدون مزاحمت + بازگشت پروفایل من === -->
+<style>
+  /* ۱. برگرداندن دایره پروفایل من در نوار استوری بالا */
+  #storyBar > div:first-child, [id*="story" i] > div:first-child {
+    display: inline-flex !important;
+  }
+
+  /* ۲. جلوگیری از سیاه شدن یا به هم ریختن صفحه چت هنگام باز شدن کیبورد */
+  #chatRoom {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+  #navaQuickEmojiBar { display: none !important; }
+
+  /* ۳. پنجره ایموجی شناور و شیک روی دکمه ایموجی داخل کادر چت */
+  #navaEmojiPopup {
+    position: fixed;
+    bottom: 68px;
+    left: 16px;
+    right: 16px;
+    background: #1f2c34;
+    border: 1px solid rgba(0, 196, 180, 0.35);
+    border-radius: 18px;
+    padding: 10px;
+    display: none;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
+    z-index: 99999;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.45);
+  }
+  #navaEmojiPopup button {
+    background: none !important;
+    border: none !important;
+    font-size: 22px !important;
+    padding: 4px !important;
+    cursor: pointer !important;
+  }
+</style>
+
+<script>
+(function() {
+  // حذف استایل مزاحم قبلی از روی div های اصلی
+  document.querySelectorAll('style').forEach(st => {
+    if (st.textContent.includes('body.nava-light > div')) st.remove();
+  });
+
+  // ساخت منوی ایموجی شناور و دکمه ایموجی کنار کادر تایپ (بدون اشغال ارتفاع صفحه)
+  setInterval(() => {
+    const cr = document.getElementById('chatRoom');
+    if (!cr || document.getElementById('navaEmojiToggleBtn')) return;
+    const txtInp = cr.querySelector('input[type="text"], textarea');
+    if (!txtInp || !txtInp.parentElement) return;
+
+    let popup = document.getElementById('navaEmojiPopup');
+    if (!popup) {
+      popup = document.createElement('div');
+      popup.id = 'navaEmojiPopup';
+      ['❤️','😂','👍','🙏','🔥','😍','👏','🌹','😊','😭','👌','🎉','💯','🤝','🥰','😎'].forEach(em => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = em;
+        b.onclick = () => {
+          txtInp.value = (txtInp.value || '') + em;
+          txtInp.focus();
+        };
+        popup.appendChild(b);
+      });
+      document.body.appendChild(popup);
+    }
+
+    const emBtn = document.createElement('button');
+    emBtn.id = 'navaEmojiToggleBtn';
+    emBtn.type = 'button';
+    emBtn.textContent = '😊';
+    emBtn.style.cssText = 'background:none;border:none;font-size:20px;padding:0 6px;cursor:pointer;flex-shrink:0;';
+    emBtn.onclick = (e) => {
+      e.stopPropagation();
+      popup.style.display = (popup.style.display === 'grid') ? 'none' : 'grid';
+    };
+
+    txtInp.parentElement.insertBefore(emBtn, txtInp);
+    document.addEventListener('click', (e) => {
+      if (e.target !== emBtn && !popup.contains(e.target)) popup.style.display = 'none';
+    });
+  }, 700);
+})();
+</script>
 
 </body>
 </html>

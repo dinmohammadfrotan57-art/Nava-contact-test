@@ -4574,6 +4574,43 @@ setInterval(() => {
   }
 }, 250);
 </script>
+// --- اصلاحیه قطعی جلوگیری از زنگ کوتاه و پوش تکراری در پس‌زمینه ---
+(function() {
+  let callAlreadyAnswered = false;
+  const origFetch = window.fetch;
+
+  // ۱. مسدود کردن ارسال پوش تکراری وقتی صفحه در پس‌زمینه است یا تماس وصل شده
+  window.fetch = function(url, options) {
+    if (typeof url === 'string' && url.includes('workers.dev')) {
+      if (document.hidden || callAlreadyAnswered) {
+        return Promise.resolve(new Response('{}', { status: 200 }));
+      }
+    }
+    return origFetch.apply(this, arguments);
+  };
+
+  // ۲. تشخیص لحظه پاسخ دادن به تماس یا برقراری ارتباط تصویری
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button, a, div');
+    if (btn && (btn.innerText?.includes('پاسخ') || btn.id?.toLowerCase().includes('ans'))) {
+      callAlreadyAnswered = true;
+    }
+  }, true);
+
+  // ۳. خفه کردن فوری هرگونه صدای زنگ کوتاه به محض رفتن به پس‌زمینه (بدون قطع تماس)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      callAlreadyAnswered = true;
+      document.querySelectorAll('audio').forEach(aud => {
+        // فقط صداهای غیر از جریان زنده تماس (srcObject) را متوقف کن
+        if (!aud.srcObject) {
+          aud.pause();
+          aud.currentTime = 0;
+        }
+      });
+    }
+  });
+})();
 
 </body>
 </html>

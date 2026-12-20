@@ -6067,6 +6067,54 @@ window.addEventListener('load', () => {
   }, 500);
 })();
 </script>
+<!-- === پارچه ۵: قفل شدن کارت‌های نرخ ارز بعد از به‌روزرسانی + تمیز کردن دکمه شماره‌گیر === -->
+<style>
+  /* بازگشت ظاهر طبیعی به متن‌ها وقتی نرخ ارز به‌روزرسانی می‌شود */
+  #rateBox.nava-raw-rates {
+    display: block !important;
+    line-height: 2.1 !important;
+  }
+  /* مرتب کردن کارت باز کردن شماره‌گیر در تب تماس‌ها */
+  #navaCallHistoryBox > div:first-child {
+    border: none !important;
+    padding-bottom: 4px !important;
+    margin-bottom: 12px !important;
+  }
+</style>
+
+<script>
+(function polishFinalTwoDetails() {
+  // الف) هر بار دکمه به‌روزرسانی نرخ ارز زده شد، دوباره ۳ ارز اصلی را در ۳ کارت افقی بچیند
+  const _origUpdRates = typeof updRates === 'function' ? updRates : null;
+  if (_origUpdRates) {
+    window.updRates = async function(showMore) {
+      const rb = document.getElementById('rateBox');
+      if (rb) { delete rb.dataset.styledCards; rb.classList.remove('nava-raw-rates'); }
+      await _origUpdRates.apply(this, arguments);
+      setTimeout(() => {
+        const box = document.getElementById('rateBox');
+        if (!box || box.querySelector('.nava-rate-pill')) return;
+        const txt = box.innerText || '';
+        const afn = txt.match(/افغانی:\s*([0-9.,۰-۹]+)/);
+        const irr = txt.match(/تومان:\s*([0-9.,۰-۹]+)/);
+        const tryR = txt.match(/لیر:\s*([0-9.,۰-۹]+)/);
+        if (afn && irr && tryR) {
+          box.innerHTML =
+            '<div class="nava-rate-pill"><span>🇦🇫</span><span class="r-lbl">دلار به افغانی</span><span class="r-val">' + afn[1] + '</span></div>' +
+            '<div class="nava-rate-pill"><span>🇮🇷</span><span class="r-lbl">دلار به تومان</span><span class="r-val">' + irr[1] + '</span></div>' +
+            '<div class="nava-rate-pill"><span>🇹🇷</span><span class="r-lbl">دلار به لیر</span><span class="r-val">' + tryR[1] + '</span></div>';
+        }
+      }, 400);
+    };
+  }
+
+  // ب) اصلاح آیکون دکمه شناور شماره‌گیر در تب دوم
+  setInterval(() => {
+    const fab = document.getElementById('navaDialToggleFab');
+    if (fab && fab.querySelector('svg')) fab.innerHTML = '🔢';
+  }, 500);
+})();
+</script>
 
 </body>
 </html>

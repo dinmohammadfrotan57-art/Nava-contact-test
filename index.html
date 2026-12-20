@@ -5429,6 +5429,118 @@ window.addEventListener('load', () => {
     box-shadow: 0 6px 18px rgba(0, 196, 180, 0.35) !important;
   }
 </style>
+<!-- === پکیج مدرن‌سازی پریمیوم نوا: دکمه تم روز/شب + نوار ایموجی سریع در چت + جلوه شیشه‌ای === -->
+<style>
+  /* جلوه شیشه‌ای مدرن در هدر و تب پایین */
+  .hdr, .cr-hdr, .tabs {
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+  }
+
+  /* تم روز (سفید و شفاف مثل واتساپ روشن) وقتی کلاس nava-light فعال است */
+  body.nava-light, body.nava-light #app, body.nava-light .page {
+    background: #ffffff !important;
+    color: #111b21 !important;
+  }
+  body.nava-light .hdr, body.nava-light .tabs, body.nava-light .cr-hdr {
+    background: rgba(255, 255, 255, 0.94) !important;
+    border-color: rgba(0, 0, 0, 0.08) !important;
+    color: #111b21 !important;
+  }
+  body.nava-light .box {
+    background: #f0f2f5 !important;
+    border-color: rgba(0, 0, 0, 0.06) !important;
+    color: #111b21 !important;
+  }
+  body.nava-light #t-chats > .box { background: transparent !important; }
+  body.nava-light #chatSearchInp {
+    background: #f0f2f5 !important;
+    color: #111b21 !important;
+    border: none !important;
+  }
+  body.nava-light #chatList .cnt-item {
+    border-bottom: 1px solid #f0f2f5 !important;
+    color: #111b21 !important;
+  }
+  body.nava-light #chatList .cnt-item b { color: #111b21 !important; }
+  body.nava-light .tab { color: #54656f !important; }
+  body.nava-light .tab.on { color: #00a884 !important; }
+
+  /* نوار ایموجی سریع بالای کادر تایپ در صفحه چت */
+  #navaQuickEmojiBar {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 5px 10px;
+    background: rgba(17, 27, 33, 0.85);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  body.nava-light #navaQuickEmojiBar { background: #f8fafc; border-color: #e2e8f0; }
+  #navaQuickEmojiBar button {
+    background: none !important;
+    border: none !important;
+    font-size: 19px !important;
+    padding: 2px 6px !important;
+    cursor: pointer !important;
+    transition: transform 0.15s ease;
+  }
+  #navaQuickEmojiBar button:active { transform: scale(1.35); }
+</style>
+
+<script>
+(function() {
+  // ۱. افزودن دکمه دایره‌ای تغییر تم روز/شب (☀️ / 🌙) به نوار بالای برنامه
+  function initThemeToggle() {
+    const hdr = document.querySelector('.hdr');
+    if (!hdr || document.getElementById('navaThemeBtn')) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'navaThemeBtn';
+    btn.type = 'button';
+    btn.title = 'تغییر تم روز و شب';
+    btn.style.cssText = 'width:34px;height:34px;min-width:34px;border-radius:50%;border:1px solid rgba(0,196,180,0.4);background:rgba(0,196,180,0.12);color:#00c4b4;font-size:16px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-right:6px;';
+
+    const applyTheme = (isLight) => {
+      document.body.classList.toggle('nava-light', isLight);
+      btn.textContent = isLight ? '🌙' : '☀️';
+      localStorage.setItem('nava_theme_mode', isLight ? 'light' : 'dark');
+    };
+
+    applyTheme(localStorage.getItem('nava_theme_mode') === 'light');
+    btn.onclick = () => applyTheme(!document.body.classList.contains('nava-light'));
+
+    const leftGroup = hdr.lastElementChild || hdr;
+    leftGroup.appendChild(btn);
+  }
+
+  // ۲. افزودن نوار ایموجی‌های سریع در صفحه چت
+  function initQuickEmojiBar() {
+    const inp = document.getElementById('msgInp');
+    if (!inp || document.getElementById('navaQuickEmojiBar')) return;
+    const footer = inp.parentElement;
+    if (!footer || !footer.parentElement) return;
+
+    const bar = document.createElement('div');
+    bar.id = 'navaQuickEmojiBar';
+    ['❤️', '😂', '👍', '🙏', '🔥', '😍', '👏', '🌹'].forEach(em => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = em;
+      b.onclick = () => {
+        inp.value = (inp.value || '') + em;
+        inp.focus();
+      };
+      bar.appendChild(b);
+    });
+    footer.parentElement.insertBefore(bar, footer);
+  }
+
+  setInterval(() => {
+    initThemeToggle();
+    initQuickEmojiBar();
+  }, 800);
+})();
+</script>
 
 </body>
 </html>

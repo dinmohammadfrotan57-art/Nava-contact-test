@@ -4918,6 +4918,81 @@ window.addEventListener('load', () => {
   setInterval(syncPeerProfilePhotos, 1200);
 })();
 </script>
+<!-- === پکیج نهایی آماده عرضه به بازار: عکس گروه + مرتب‌سازی لیست چت + مدیریت پروفایل === -->
+<script>
+(function() {
+  // ۱. افزودن دکمه «تغییر عکس گروه» داخل پنجره اعضای گروه (openGrpMembers)
+  if (typeof window.openGrpMembers === 'function') {
+    const _origGrpMem = window.openGrpMembers;
+    window.openGrpMembers = async function(gid) {
+      await _origGrpMem.apply(this, arguments);
+      const modal = document.getElementById('grpMemM');
+      if (!modal || document.getElementById('navaGrpPhotoBtn')) return;
+
+      const fInp = document.createElement('input');
+      fInp.type = 'file';
+      fInp.accept = 'image/*';
+      fInp.style.display = 'none';
+
+      const pBtn = document.createElement('button');
+      pBtn.id = 'navaGrpPhotoBtn';
+      pBtn.type = 'button';
+      pBtn.className = 'btn-b';
+      pBtn.style.cssText = 'width:100%;margin-bottom:10px;padding:10px;font-size:13px;';
+      pBtn.textContent = '📷 انتخاب یا تغییر عکس گروه';
+      pBtn.onclick = () => fInp.click();
+
+      fInp.onchange = async function() {
+        const f = this.files && this.files[0];
+        if (!f) return;
+        const url = (typeof compImg === 'function')
+          ? await compImg(f)
+          : await new Promise(r => { const fr = new FileReader(); fr.onload = e => r(e.target.result); fr.readAsDataURL(f); });
+        await dbSet('avatars/' + cleanId(gid), url);
+        if (window._navaAvatars) window._navaAvatars[cleanId(gid)] = url;
+        alert('عکس گروه با موفقیت ذخیره شد!');
+        openGrpMembers(gid);
+      };
+
+      const firstList = modal.querySelector('div[style*="overflow"]');
+      if (firstList) {
+        modal.insertBefore(pBtn, firstList);
+        modal.appendChild(fInp);
+      }
+    };
+  }
+
+  // ۲. مرتب‌سازی ظاهر ردیف‌های لیست چت (آواتار پشتیبانی نوا + تمیز کردن زیرعنوان)
+  setInterval(() => {
+    const list = document.getElementById('chatList');
+    if (!list || typeof cnts === 'undefined') return;
+    list.querySelectorAll('.cnt-item').forEach((row, idx) => {
+      const c = cnts[idx];
+      if (!c) return;
+      const cid = cleanId(c.num);
+      const av = row.querySelector('.wa-avatar');
+
+      // آواتار ویژه برای پشتیبانی نوا
+      if (cid === 'nava_bot' && av && !av.dataset.botIcon) {
+        av.dataset.botIcon = '1';
+        av.innerHTML = '💠';
+        av.style.background = 'linear-gradient(135deg,#0284c7,#10b981)';
+      }
+
+      // تمیز کردن نمایش آیدی/شماره در لیست اصلی
+      const subDiv = row.querySelector('div > div');
+      if (subDiv && !subDiv.dataset.cleanSub) {
+        subDiv.dataset.cleanSub = '1';
+        if (String(c.num).startsWith('grp_')) {
+          subDiv.textContent = 'گروه نوا';
+        } else if (cid === 'nava_bot') {
+          subDiv.textContent = 'پشتیبانی رسمی نوا';
+        }
+      }
+    });
+  }, 1000);
+})();
+</script>
 
 </body>
 </html>

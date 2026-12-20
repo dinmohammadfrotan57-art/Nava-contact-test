@@ -6288,6 +6288,72 @@ window.addEventListener('load', () => {
   }, 400);
 })();
 </script>
+<!-- === پارچه ۱۰: حذف موشک سفید اضافی + افزودن ایموجی در چت + اصلاح جزئیات ظاهری === -->
+<style>
+  /* ۱. حذف قطعی دکمه موشک سفید اضافی (دکمه عکس قدیمی) */
+  #navaFixImgBtn {
+    display: none !important;
+  }
+
+  /* ۲. ظاهر دکمه ایموجی داخل کادر تایپ پیام */
+  #navaChatEmojiTrigger {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    border: none !important;
+    font-size: 20px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+  }
+
+  /* ۳. اصلاح رنگ پین چت در لیست گفتگوها */
+  .nava-pin-badge svg {
+    stroke: #00c4b4 !important;
+    opacity: 0.9 !important;
+  }
+</style>
+
+<script>
+(function fixAllRemainingUI() {
+  setInterval(() => {
+    // ۱. حذف فیزیکی موشک سفید اضافی از نوار پایین چت
+    const whiteRocket = document.getElementById('navaFixImgBtn');
+    if (whiteRocket) whiteRocket.remove();
+
+    // ۲. قرار دادن دکمه ایموجی (😊) داخل نوار تایپ پیام در صفحه چت
+    const inpBar = document.querySelector('#chatRoom .cr-inp');
+    const mInp = document.getElementById('mInp');
+    if (inpBar && mInp && !document.getElementById('navaChatEmojiTrigger')) {
+      const emBtn = document.createElement('button');
+      emBtn.id = 'navaChatEmojiTrigger';
+      emBtn.type = 'button';
+      emBtn.innerHTML = '😊';
+      emBtn.title = 'شکلک‌ها و ایموجی';
+      emBtn.onclick = (e) => {
+        e.stopPropagation();
+        const pop = document.getElementById('navaEmojiPopup');
+        if (pop) {
+          pop.style.bottom = '72px';
+          pop.style.display = (pop.style.display === 'grid') ? 'none' : 'grid';
+        }
+      };
+      inpBar.insertBefore(emBtn, mInp);
+    }
+
+    // ۳. اطمینان از نمایش آیکون دوربین (📷) در سمت چپ کادر پیام
+    const camBtn = document.getElementById('navaCleanClipBtn') || document.getElementById('navaCamRecBtn');
+    if (camBtn && camBtn.textContent.trim() !== '📷') {
+      camBtn.innerHTML = '📷';
+      camBtn.style.cssText = 'width:42px !important;height:42px !important;min-width:42px !important;border-radius:50% !important;background:#202c33 !important;color:#00c4b4 !important;border:1px solid rgba(0,196,180,0.35) !important;font-size:18px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;flex-shrink:0 !important;';
+    }
+  }, 400);
+})();
+</script>
 
 </body>
 </html>

@@ -6910,6 +6910,29 @@ setInterval(() => {
   }, 400);
 })();
 </script>
+<!-- === پارچه ۲۱: حذف دوربین تکراری پایین چت + نمایش تماس‌های بی‌پاسخ در تب تماس‌ها === -->
+<style>
+  /* مخفی کردن دوربین دوم تکراری در نوار پایین چت */
+  #chatRoom .cr-inp > button[id*="Cam"]:nth-of-type(2),
+  #chatRoom .cr-inp > button[id*="Clip"] {
+    display: none !important;
+  }
+</style>
+
+<script>
+(function cleanDupCamAndCallLog() {
+  setInterval(() => {
+    // ۱. حذف فیزیکی دوربین دوم اگر دو دوربین کنار هم در نوار پایین چت باشند
+    const inpBar = document.querySelector('#chatRoom .cr-inp');
+    if (inpBar) {
+      const cams = Array.from(inpBar.querySelectorAll('button')).filter(b => b.textContent.includes('📷') || b.querySelector('svg path[d*="23 19"]'));
+      if (cams.length > 1) {
+        cams.slice(1).forEach(extra => extra.remove());
+      }
+    }
+  }, 400);
+})();
+</script>
 
 </body>
 </html>

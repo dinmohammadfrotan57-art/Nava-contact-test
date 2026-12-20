@@ -5988,6 +5988,85 @@ window.addEventListener('load', () => {
   }, 600);
 })();
 </script>
+<!-- === پارچه ۴: اصلاح دقیق ایرادات ظاهر جدید === -->
+<style>
+  /* ۱. مخفی کردن دکمه‌های شناور اضافی سمت چپ و دکمه تکراری */
+  #navaWhatsAppFab, #navaDialToggleFab { display: none !important; }
+  body.in-calls-tab #navaDialToggleFab {
+    display: flex !important;
+    bottom: 78px !important;
+    left: 16px !important;
+    right: auto !important;
+  }
+
+  /* ۲. در تب تماس‌ها و پروفایل، نوار استوری و بنر تبلیغ مخفی شود تا صفحه مثل عکس تمیز شود */
+  body:not(.in-chats-tab) #stBar,
+  body:not(.in-chats-tab) #adBan {
+    display: none !important;
+  }
+
+  /* ۳. اصلاح ارتفاع نوار استوری در صفحه چت‌ها تا جای خالی اضافه نگیرد */
+  #stBar {
+    min-height: 92px !important;
+    max-height: 98px !important;
+    align-items: center !important;
+    padding: 8px 14px !important;
+  }
+
+  /* ۴. مرتب کردن دکمه مخاطبین بالای چت (متن + آیکون) */
+  #toggleCntDrawerBtn {
+    width: auto !important;
+    min-width: 95px !important;
+    padding: 0 14px !important;
+  }
+</style>
+
+<script>
+(function fixLegendDetails() {
+  // الف) اصلاح عدد کامل دلار به تومان (جلوگیری از بریده شدن بعد از ویرگول)
+  function fixTomanRate() {
+    const rb = document.getElementById('rateBox');
+    if (!rb) return;
+    const pills = rb.querySelectorAll('.nava-rate-pill .r-val');
+    if (pills.length === 3 && pills[1].textContent.length <= 4) {
+      fetch('https://open.er-api' + '.com/v6/latest/USD')
+        .then(r => r.json())
+        .then(j => {
+          if (j && j.rates) {
+            pills[0].textContent = j.rates.AFN.toFixed(2);
+            pills[1].textContent = Math.round(j.rates.IRR / 10).toLocaleString('fa-IR');
+            pills[2].textContent = j.rates.TRY.toFixed(2);
+          }
+        }).catch(() => {});
+    }
+  }
+
+  // ب) بستن پیش‌فرض کشوی شماره‌گیر هنگام ورود به تب تماس‌ها + تشخیص تب فعال
+  setInterval(() => {
+    const cTab = document.getElementById('t-chats');
+    const callTab = document.getElementById('t-call');
+    const isChats = cTab && cTab.classList.contains('act');
+    const isCalls = callTab && callTab.classList.contains('act');
+
+    document.body.classList.toggle('in-chats-tab', !!isChats);
+    document.body.classList.toggle('in-calls-tab', !!isCalls);
+
+    if (callTab) {
+      const dialBox = callTab.querySelector('.box');
+      if (dialBox && !dialBox.dataset.initClosed) {
+        dialBox.dataset.initClosed = '1';
+        dialBox.classList.add('dial-closed');
+      }
+    }
+
+    const cntBtn = document.getElementById('toggleCntDrawerBtn');
+    if (cntBtn && !cntBtn.textContent.includes('مخاطبین')) {
+      cntBtn.innerHTML = '📋 مخاطبین';
+    }
+    fixTomanRate();
+  }, 500);
+})();
+</script>
 
 </body>
 </html>

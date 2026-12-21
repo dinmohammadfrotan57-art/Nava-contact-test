@@ -7381,6 +7381,94 @@ setInterval(() => {
   }, 1100);
 })();
 </script>
+<!-- ارتقای خودکار فضای تبلیغاتی نوا به نسخه طلایی و اسلایدری (مخصوص افزودن در انتهای فایل) -->
+<div id="navaAdModal" style="display:none; position:fixed; inset:0; background:rgba(5, 15, 19, 0.92); z-index:99998; align-items:center; justify-content:center; padding:16px; direction:rtl;">
+  <div style="max-width:380px; width:100%; background:#11262d; border:1px solid #d4af37; border-radius:20px; padding:20px; color:#fff; box-shadow:0 10px 30px rgba(0,0,0,0.6); text-align:center;">
+    <div style="font-size:32px; margin-bottom:8px;">✨</div>
+    <h3 id="modalAdTitle" style="color:#f5d77f; margin:0 0 10px 0; font-size:17px;">فضای تبلیغاتی ویژه نوا</h3>
+    <p id="modalAdFullText" style="color:#e2e8f0; font-size:13px; line-height:1.8; margin-bottom:16px;">
+      کسب‌وکار، صرافی یا شرکت باربری خود را در صفحه اول پیام‌رسان نوا به هزاران کاربر معرفی کنید.
+    </p>
+    <div style="background:#0b191e; border:1px solid #1f404b; border-radius:12px; padding:10px; margin-bottom:16px; font-size:13px; color:#34d399;" id="modalAdContact">
+      📞 تماس و پشتیبانی: ۰۵۳۸۰۸۸۵۰۵۷
+    </div>
+    <button onclick="document.getElementById('navaAdModal').style.display='none'" style="width:100%; padding:11px; background:#10b981; color:#04261c; font-weight:bold; border:none; border-radius:12px; font-family:inherit; font-size:14px; cursor:pointer;">بستن</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  const navaAdsList = [
+    {
+      title: "فضای تبلیغاتی ویژه نوا",
+      desc: "برای درج تبلیغ صرافی، کارگو و کسب‌وکار خود کلیک کنید",
+      fullText: "کسب‌وکار، صرافی یا شرکت باربری خود را در صفحه اول پیام‌رسان نوا به هزاران کاربر معرفی کنید.",
+      contact: "📞 ارتباط با مدیریت نوا: ۰۵۳۸۰۸۸۵۰۵۷"
+    },
+    {
+      title: "حواله سریع و مطمئن ارز",
+      desc: "ارسال آنی افغانی، لیر و تومان با نرخ لحظه‌ای بازار",
+      fullText: "انجام کلیه حواله‌جات ارزی با کمترین کارمزد و تسویه فوری در سراسر افغانستان، ترکیه و ایران.",
+      contact: "📍 ثبت تبلیغ صرافی شما در این جایگاه"
+    },
+    {
+      title: "کارگو و باربری هوایی و زمینی",
+      desc: "ارسال بسته و بار تجارتی از ترکیه و ایران به تمام ولایات",
+      fullText: "حمل مطمئن و سریع بسته‌های پستی، تجاری و لوازم منزل با تحویل درب منزل.",
+      contact: "📦 ثبت تبلیغ کارگوی شما در این جایگاه"
+    }
+  ];
+
+  let currentAdIndex = 0;
+
+  window.openNavaAdDetails = function() {
+    const ad = navaAdsList[currentAdIndex];
+    document.getElementById('modalAdTitle').innerText = ad.title;
+    document.getElementById('modalAdFullText').innerText = ad.fullText;
+    document.getElementById('modalAdContact').innerText = ad.contact;
+    document.getElementById('navaAdModal').style.display = 'flex';
+  };
+
+  // پیدا کردن خودکار بنر تبلیغاتی فعلی و تبدیل آن به بنر طلایی جدید
+  window.addEventListener('DOMContentLoaded', () => {
+    const allElements = document.querySelectorAll('div, section');
+    for (let el of allElements) {
+      if (el.innerText && el.innerText.includes('فضای تبلیغاتی ویژه نوا') && el.children.length <= 4 && el.offsetHeight < 150) {
+        el.style.position = 'relative';
+        el.style.background = 'linear-gradient(135deg, #132c33 0%, #0b191e 100%)';
+        el.style.border = '1px solid rgba(212, 175, 55, 0.55)';
+        el.style.borderRadius = '16px';
+        el.style.boxShadow = '0 4px 15px rgba(0,0,0,0.35)';
+        el.style.padding = '14px 16px';
+        el.innerHTML = `
+          <div style="position:absolute; right:0; top:0; bottom:0; width:4px; background:linear-gradient(to bottom, #f5d77f, #b4860b); border-radius:0 16px 16px 0;"></div>
+          <div style="flex:1; padding-left:10px; padding-right:6px; text-align:right;">
+            <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
+              <span style="font-size:14px;">📢</span>
+              <span id="navaAdTitle" style="color:#f5d77f; font-weight:bold; font-size:14px;">${navaAdsList[0].title}</span>
+            </div>
+            <div id="navaAdDesc" style="color:#cbd5e1; font-size:12px; line-height:1.5;">${navaAdsList[0].desc}</div>
+          </div>
+          <button onclick="openNavaAdDetails()" style="background:#0f3932; color:#34d399; border:1px solid #10b981; padding:8px 14px; border-radius:10px; font-family:inherit; font-size:12px; font-weight:bold; cursor:pointer; white-space:nowrap;">اطلاعات</button>
+        `;
+
+        // شروع چرخش خودکار تبلیغات هر ۶ ثانیه
+        setInterval(() => {
+          currentAdIndex = (currentAdIndex + 1) % navaAdsList.length;
+          const ad = navaAdsList[currentAdIndex];
+          const tEl = document.getElementById('navaAdTitle');
+          const dEl = document.getElementById('navaAdDesc');
+          if (tEl && dEl) {
+            tEl.innerText = ad.title;
+            dEl.innerText = ad.desc;
+          }
+        }, 6000);
+        break;
+      }
+    }
+  });
+})();
+</script>
 
 </body>
 </html>

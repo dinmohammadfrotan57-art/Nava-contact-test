@@ -7570,6 +7570,172 @@ setInterval(() => {
   });
 })();
 </script>
+ <!-- نسخه نهایی و یکسره نوا (بدون نیاز به پاک کردن کدهای قبلی) -->
+<style>
+  .nava-final-banner {
+    background: linear-gradient(110deg, #0d2622 0%, #163d37 65%, #1d4d45 100%) !important;
+    border: 1px solid rgba(197, 160, 89, 0.75) !important;
+    border-radius: 16px !important;
+    position: relative !important;
+    overflow: hidden !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+  }
+  .nava-final-banner::before {
+    content: ""; position: absolute; top: -18px; right: -18px;
+    width: 32px; height: 32px; background: #e5c158; transform: rotate(45deg); opacity: 0.7;
+    pointer-events: none;
+  }
+  .nava-final-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 8px !important;
+    padding: 6px 14px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .nava-final-btn {
+    background: rgba(19, 54, 48, 0.6) !important;
+    border: 1px solid rgba(45, 212, 191, 0.25) !important;
+    border-radius: 14px !important;
+    padding: 10px 4px !important;
+    text-align: center !important;
+    color: #e2e8f0 !important;
+    font-size: 11px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    cursor: pointer !important;
+    margin: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .nava-final-btn.is-maker {
+    border: 1.5px solid #2dd4bf !important;
+    background: rgba(45, 212, 191, 0.16) !important;
+  }
+</style>
+
+<div id="navaCardModalFinal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.9); z-index:9999999; overflow-y:auto; padding:16px; direction:rtl; font-family:Tahoma,sans-serif;">
+  <div style="max-width:400px; margin:10px auto; background:linear-gradient(160deg, #0d2622, #071311); border:1.5px solid #2dd4bf; border-radius:20px; padding:18px; color:#fff;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="margin:0; font-size:16px; color:#5eead4;">🎨 کارت‌ساز هوشمند نوا</h3>
+      <button onclick="document.getElementById('navaCardModalFinal').style.display='none'" style="background:none; border:none; color:#94a3b8; font-size:20px; cursor:pointer;">✕</button>
+    </div>
+    <select id="cThemeFinal" onchange="renderNavaCardFinal()" style="width:100%; padding:10px; border-radius:12px; background:#091916; color:#f5d77f; border:1px solid #d4af37; margin-bottom:10px;">
+      <option value="birthday">🎂 کارت تبریک تولد</option>
+      <option value="love">❤️ کارت تبریک و عاشقانه</option>
+      <option value="special">✨ کارت مناسبتی و ویژه</option>
+    </select>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+      <label style="background:#133630; border:1px dashed #2dd4bf; border-radius:12px; padding:10px; text-align:center; font-size:11px; cursor:pointer;">
+        🖼️ عکس اول
+        <input type="file" accept="image/*" style="display:none;" onchange="pickCardImgFinal(event, 1)">
+      </label>
+      <label style="background:#133630; border:1px dashed #d4af37; border-radius:12px; padding:10px; text-align:center; font-size:11px; cursor:pointer;">
+        🖼️ عکس دوم
+        <input type="file" accept="image/*" style="display:none;" onchange="pickCardImgFinal(event, 2)">
+      </label>
+    </div>
+    <input type="text" id="cTitleFinal" oninput="renderNavaCardFinal()" placeholder="عنوان کارت (مثلاً: تولدت مبارک)" style="width:100%; box-sizing:border-box; padding:10px; border-radius:12px; background:#091916; border:1px solid rgba(45,212,191,0.4); color:#fff; margin-bottom:8px; font-size:13px;">
+    <input type="text" id="cSubFinal" oninput="renderNavaCardFinal()" placeholder="متن پایین کارت..." style="width:100%; box-sizing:border-box; padding:10px; border-radius:12px; background:#091916; border:1px solid rgba(45,212,191,0.4); color:#fff; margin-bottom:10px; font-size:12px;">
+    <canvas id="cCanvasFinal" width="600" height="600" style="width:100%; border-radius:14px; border:1px solid #d4af37; display:block; margin-bottom:12px;"></canvas>
+    <button onclick="saveCardImgFinal()" style="width:100%; padding:11px; border:none; border-radius:12px; background:linear-gradient(90deg, #d4af37, #f5d77f); color:#071311; font-weight:bold; font-size:14px; cursor:pointer;">⬇️ دانلود عکس کارت</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  let p1 = null, p2 = null;
+  window.pickCardImgFinal = function(e, n) {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      const im = new Image();
+      im.onload = () => { if (n === 1) p1 = im; else p2 = im; renderNavaCardFinal(); };
+      im.src = ev.target.result;
+    };
+    r.readAsDataURL(f);
+  };
+
+  window.renderNavaCardFinal = function() {
+    const c = document.getElementById('cCanvasFinal');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    const th = document.getElementById('cThemeFinal')?.value || 'birthday';
+    const t1 = document.getElementById('cTitleFinal')?.value || 'تولدت مبارک عزیز دل 🎂';
+    const t2 = document.getElementById('cSubFinal')?.value || 'با بهترین آرزوها از طرف من';
+
+    const g = ctx.createLinearGradient(0, 0, 600, 600);
+    if (th === 'love') { g.addColorStop(0, '#2a0818'); g.addColorStop(1, '#12040a'); }
+    else if (th === 'special') { g.addColorStop(0, '#1e1b4b'); g.addColorStop(1, '#090d16'); }
+    else { g.addColorStop(0, '#0d2e28'); g.addColorStop(1, '#051411'); }
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 600, 600);
+
+    ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 8;
+    ctx.strokeRect(20, 20, 560, 560);
+
+    if (p1 && p2) { ctx.drawImage(p1, 55, 70, 230, 260); ctx.drawImage(p2, 315, 70, 230, 260); }
+    else if (p1) { ctx.drawImage(p1, 150, 65, 300, 270); }
+    else {
+      ctx.fillStyle = 'rgba(212, 175, 55, 0.12)'; ctx.fillRect(150, 75, 300, 250);
+      ctx.fillStyle = '#f5d77f'; ctx.font = '20px Tahoma'; ctx.textAlign = 'center';
+      ctx.fillText('عکس شما اینجا قرار می‌گیرد', 300, 205);
+    }
+
+    ctx.fillStyle = '#f5d77f'; ctx.font = 'bold 30px Tahoma'; ctx.textAlign = 'center';
+    ctx.fillText(t1, 300, 415);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = '20px Tahoma';
+    ctx.fillText(t2, 300, 470);
+    ctx.fillStyle = '#5eead4'; ctx.font = '15px Tahoma';
+    ctx.fillText('ساخته شده با پیام‌رسان نوا (Nava)', 300, 545);
+  };
+
+  window.saveCardImgFinal = function() {
+    const a = document.createElement('a');
+    a.download = 'Nava-Card.png';
+    a.href = document.getElementById('cCanvasFinal').toDataURL('image/png');
+    a.click();
+  };
+
+  function applyFinal() {
+    document.querySelectorAll('.nava-gold-card, .nava-gold-banner-full').forEach(el => {
+      el.classList.remove('nava-gold-card', 'nava-gold-banner-full');
+    });
+    const adTit = document.getElementById('adTit');
+    if (adTit) {
+      let b = adTit.parentElement;
+      while (b && b.offsetWidth < 280) b = b.parentElement;
+      if (b) b.classList.add('nava-final-banner');
+    }
+
+    if (!document.getElementById('navaFinalMakerBtn')) {
+      const cBtn = Array.from(document.querySelectorAll('button, div')).find(el => el.textContent && el.textContent.trim().includes('مخاطبین') && el.offsetHeight > 20 && el.offsetHeight < 75);
+      if (cBtn && cBtn.parentElement) {
+        const row = cBtn.parentElement;
+        row.className = 'nava-final-grid';
+        Array.from(row.children).forEach(ch => {
+          ch.style.display = 'flex';
+          ch.className = 'nava-final-btn';
+        });
+        const mk = document.createElement('button');
+        mk.id = 'navaFinalMakerBtn';
+        mk.type = 'button';
+        mk.className = 'nava-final-btn is-maker';
+        mk.innerHTML = '<span style="font-size:16px;">🎨</span><span>کارت‌ساز</span>';
+        mk.onclick = () => { document.getElementById('navaCardModalFinal').style.display = 'block'; renderNavaCardFinal(); };
+        row.appendChild(mk);
+      }
+    }
+  }
+
+  window.addEventListener('load', () => { applyFinal(); setTimeout(applyFinal, 700); });
+})();
+</script>
+
 </body>
 </html>
 

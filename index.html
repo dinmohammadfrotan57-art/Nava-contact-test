@@ -7381,41 +7381,31 @@ setInterval(() => {
   }, 1100);
 })();
 </script>
-<!-- تیکه اول: ظاهر بنر طلایی، ۴ دکمه شیشه‌ای و پنجره کارت‌ساز -->
+<!-- پارچه اول: استایل ظریف طلایی، ۴ دکمه شیشه‌ای و پنجره کارت‌ساز -->
 <style>
-  #adBannerBox, .ad-box-wrap {
-    background: transparent !important;
-    border: none !important;
-    padding: 0 !important;
-    box-shadow: none !important;
-  }
-  .nava-gold-card {
+  .nava-gold-banner-full {
     background: linear-gradient(110deg, #0d2622 0%, #163d37 65%, #1d4d45 100%) !important;
-    border: 1.5px solid #c5a059 !important;
+    border: 1px solid rgba(197, 160, 89, 0.7) !important;
     border-radius: 16px !important;
-    padding: 16px 18px !important;
-    margin: 10px 14px !important;
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
     position: relative !important;
     overflow: hidden !important;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4) !important;
-    cursor: pointer !important;
-    direction: rtl !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
   }
-  .nava-gold-card::before {
-    content: ""; position: absolute; top: -15px; right: -15px;
-    width: 55px; height: 55px; background: #e5c158; transform: rotate(45deg); opacity: 0.85;
+  .nava-gold-banner-full::before {
+    content: ""; position: absolute; top: -18px; right: -18px;
+    width: 34px; height: 34px; background: #e5c158; transform: rotate(45deg); opacity: 0.7;
+    pointer-events: none;
   }
   .nava-4grid {
     display: grid !important;
     grid-template-columns: repeat(4, 1fr) !important;
     gap: 8px !important;
     padding: 6px 14px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
   }
   .nava-4btn {
-    background: rgba(19, 54, 48, 0.55) !important;
+    background: rgba(19, 54, 48, 0.6) !important;
     border: 1px solid rgba(45, 212, 191, 0.25) !important;
     border-radius: 14px !important;
     padding: 12px 4px !important;
@@ -7428,10 +7418,12 @@ setInterval(() => {
     justify-content: center !important;
     gap: 5px !important;
     cursor: pointer !important;
+    margin: 0 !important;
+    width: 100% !important;
   }
   .nava-4btn.card-maker-btn {
     border: 1.5px solid #2dd4bf !important;
-    background: rgba(45, 212, 191, 0.15) !important;
+    background: rgba(45, 212, 191, 0.16) !important;
   }
 </style>
 
@@ -7463,7 +7455,7 @@ setInterval(() => {
     <button onclick="downloadNavaCard()" style="width:100%; padding:11px; border:none; border-radius:12px; background:linear-gradient(90deg, #d4af37, #f5d77f); color:#071311; font-weight:bold; font-size:14px; cursor:pointer;">⬇️ دانلود عکس کارت</button>
   </div>
 </div>
-<!-- تیکه دوم: موتور کارت‌ساز و طلایی کردن بنر -->
+<!-- پارچه دوم: موتور کارت‌ساز و تنظیم یکپارچه صفحه -->
 <script>
 (function() {
   let img1Obj = null, img2Obj = null;
@@ -7492,13 +7484,9 @@ setInterval(() => {
     const sub = document.getElementById('cardSubInput')?.value || 'با بهترین آرزوها از طرف من';
 
     const grad = ctx.createLinearGradient(0, 0, 600, 600);
-    if (theme === 'love') {
-      grad.addColorStop(0, '#2a0818'); grad.addColorStop(1, '#12040a');
-    } else if (theme === 'special') {
-      grad.addColorStop(0, '#1e1b4b'); grad.addColorStop(1, '#090d16');
-    } else {
-      grad.addColorStop(0, '#0d2e28'); grad.addColorStop(1, '#051411');
-    }
+    if (theme === 'love') { grad.addColorStop(0, '#2a0818'); grad.addColorStop(1, '#12040a'); }
+    else if (theme === 'special') { grad.addColorStop(0, '#1e1b4b'); grad.addColorStop(1, '#090d16'); }
+    else { grad.addColorStop(0, '#0d2e28'); grad.addColorStop(1, '#051411'); }
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 600, 600);
 
@@ -7542,32 +7530,46 @@ setInterval(() => {
     link.click();
   };
 
-  window.addEventListener('load', () => {
-    const adBox = document.getElementById('adBannerBox') || document.getElementById('adTit')?.closest('div');
-    if (adBox) adBox.classList.add('nava-gold-card');
-
-    const groupBtn = Array.from(document.querySelectorAll('button, div')).find(el => el.innerText && el.innerText.trim().includes('گروه جدید') && el.children.length <= 2);
-    if (groupBtn && groupBtn.parentElement && !document.getElementById('navaCardMakerQuickBtn')) {
-      const row = groupBtn.parentElement;
-      row.classList.add('nava-4grid');
-      Array.from(row.children).forEach(c => c.classList.add('nava-4btn'));
-
-      const cardBtn = document.createElement('div');
-      cardBtn.id = 'navaCardMakerQuickBtn';
-      cardBtn.className = 'nava-4btn card-maker-btn';
-      cardBtn.innerHTML = '<span style="font-size:18px;">🎨</span><span>کارت‌ساز</span>';
-      cardBtn.onclick = () => {
-        document.getElementById('navaCardMakerModal').style.display = 'block';
-        drawNavaCard();
-      };
-      row.appendChild(cardBtn);
+  function setupNavaUI() {
+    const adTit = document.getElementById('adTit');
+    if (adTit) {
+      const fullBanner = adTit.closest('div[style*="border"], div[class*="ad"], div[onclick]')?.parentElement || adTit.parentElement?.parentElement;
+      if (fullBanner && fullBanner.offsetWidth > 250) {
+        fullBanner.classList.add('nava-gold-banner-full');
+      }
     }
+
+    if (!document.getElementById('navaCardMakerQuickBtn')) {
+      const candidates = Array.from(document.querySelectorAll('button, div, span'));
+      const groupEl = candidates.find(el => el.textContent && el.textContent.includes('گروه جدید') && el.textContent.length < 25);
+      if (groupEl) {
+        let btnItem = groupEl.closest('button') || groupEl;
+        if (btnItem.parentElement && btnItem.parentElement.children.length < 3) btnItem = btnItem.parentElement;
+        const row = btnItem.parentElement;
+        if (row && row.children.length >= 3) {
+          row.classList.add('nava-4grid');
+          Array.from(row.children).forEach(c => c.classList.add('nava-4btn'));
+
+          const cardBtn = document.createElement('div');
+          cardBtn.id = 'navaCardMakerQuickBtn';
+          cardBtn.className = 'nava-4btn card-maker-btn';
+          cardBtn.innerHTML = '<span style="font-size:18px;">🎨</span><span>کارت‌ساز</span>';
+          cardBtn.onclick = () => {
+            document.getElementById('navaCardMakerModal').style.display = 'block';
+            drawNavaCard();
+          };
+          row.appendChild(cardBtn);
+        }
+      }
+    }
+  }
+
+  window.addEventListener('load', () => {
+    setupNavaUI();
+    setTimeout(setupNavaUI, 800);
   });
 })();
 </script>
-</body>
-</html>
-
 </body>
 </html>
 

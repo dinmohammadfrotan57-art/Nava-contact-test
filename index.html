@@ -7347,6 +7347,40 @@ setInterval(() => {
   setTimeout(setupAll, 700);
 })();
 </script>
+<script>
+(function() {
+  setTimeout(() => {
+    const adminBox = document.getElementById('navaAdminBox');
+    const profTab = document.getElementById('t-prof');
+    if (!adminBox || !profTab || document.getElementById('toggleAdminBtn')) return;
+
+    // انتقال پنل مدیریت به زیر کارت پروفایل و مخفی کردن اولیه آن
+    const firstCard = profTab.querySelector('.box.glass:not(#navaAdminBox)');
+    if (firstCard && firstCard.nextSibling) {
+      profTab.insertBefore(adminBox, firstCard.nextSibling);
+    }
+    adminBox.style.display = 'none';
+
+    // ساخت دکمه جمع‌شونده شیک زیر تصویر پروفایل
+    const btnWrap = document.createElement('div');
+    btnWrap.style.cssText = 'margin:0 12px 12px 12px;';
+    btnWrap.innerHTML = `
+      <button id="toggleAdminBtn" class="btn-g" style="width:100%;border:1px solid #f59e0b;color:#fbbf24;background:rgba(245,158,11,0.12);font-size:13px;padding:11px">
+        🛡️ باز کردن پنل مدیریت (نرخ ارز و تبلیغات) ▼
+      </button>
+    `;
+    profTab.insertBefore(btnWrap, adminBox);
+
+    document.getElementById('toggleAdminBtn').onclick = function() {
+      const isHidden = adminBox.style.display === 'none';
+      adminBox.style.display = isHidden ? 'block' : 'none';
+      this.innerText = isHidden
+        ? '🛡️ بستن پنل مدیریت ▲'
+        : '🛡️ باز کردن پنل مدیریت (نرخ ارز و تبلیغات) ▼';
+    };
+  }, 1100);
+})();
+</script>
 
 </body>
 </html>

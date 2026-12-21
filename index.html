@@ -7381,7 +7381,7 @@ setInterval(() => {
   }, 1100);
 })();
 </script>
-<!-- کد قطعی و نهایی: طلایی شدن بنر + افزودن دکمه کارت‌ساز و پنجره ساخت کارت -->
+<!-- نسخه کامل و دقیق: دکمه کنار گروه جدید + کارت‌ساز جامع (تولد، عید، عروسی، فوتی با متن‌های آماده) -->
 <style>
   .nava-gold-box-ok {
     background: linear-gradient(110deg, #0d2622 0%, #163d37 65%, #1d4d45 100%) !important;
@@ -7399,51 +7399,119 @@ setInterval(() => {
   #navaDirectMakerBtn {
     background: rgba(45, 212, 191, 0.16) !important;
     border: 1.5px solid #2dd4bf !important;
-    border-radius: 14px !important;
+    border-radius: 20px !important;
     color: #5eead4 !important;
     font-weight: bold !important;
-    font-size: 12px !important;
-    padding: 10px 14px !important;
+    font-size: 11px !important;
+    padding: 8px 12px !important;
     cursor: pointer !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 6px !important;
+    gap: 5px !important;
     white-space: nowrap !important;
   }
 </style>
 
-<!-- پنجره ساخت کارت تولد و تبریک با ۲ عکس -->
-<div id="navaCardModalOk" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.9); z-index:9999999; overflow-y:auto; padding:16px; direction:rtl; font-family:Tahoma,sans-serif;">
-  <div style="max-width:400px; margin:10px auto; background:linear-gradient(160deg, #0d2622, #071311); border:1.5px solid #2dd4bf; border-radius:20px; padding:18px; color:#fff;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h3 style="margin:0; font-size:16px; color:#5eead4;">🎨 کارت‌ساز هوشمند نوا</h3>
+<!-- پنجره ساخت کارت جامع نوا -->
+<div id="navaCardModalOk" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:9999999; overflow-y:auto; padding:14px; direction:rtl; font-family:Tahoma,sans-serif;">
+  <div style="max-width:410px; margin:6px auto; background:linear-gradient(160deg, #0d2622, #071311); border:1.5px solid #2dd4bf; border-radius:20px; padding:16px; color:#fff;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0; font-size:15px; color:#5eead4;">🎨 کارت‌ساز جامع نوا</h3>
       <button onclick="document.getElementById('navaCardModalOk').style.display='none'" style="background:none; border:none; color:#94a3b8; font-size:20px; cursor:pointer;">✕</button>
     </div>
-    <select id="cThemeOk" onchange="drawCardOk()" style="width:100%; padding:10px; border-radius:12px; background:#091916; color:#f5d77f; border:1px solid #d4af37; margin-bottom:10px;">
-      <option value="birthday">🎂 کارت تبریک تولد</option>
-      <option value="love">❤️ کارت تبریک و عاشقانه</option>
-      <option value="special">✨ کارت مناسبتی و ویژه</option>
+
+    <!-- ۱. انتخاب نوع مناسبت -->
+    <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:4px;">۱. مناسبت کارت را انتخاب کنید:</label>
+    <select id="cThemeOk" onchange="updatePresetTexts()" style="width:100%; padding:9px; border-radius:10px; background:#091916; color:#f5d77f; border:1px solid #d4af37; margin-bottom:8px; font-size:12px;">
+      <option value="birthday">🎂 تبریک تولد</option>
+      <option value="eid">🌙 تبریکی عید (فطر / قربان / نوروز)</option>
+      <option value="wedding">💍 تبریک عروسی و نامزدی</option>
+      <option value="condolence">🖤 کارت فوتی و تسلیت</option>
     </select>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
-      <label style="background:#133630; border:1px dashed #2dd4bf; border-radius:12px; padding:10px; text-align:center; font-size:11px; cursor:pointer;">
-        🖼️ عکس اول
+
+    <!-- ۲. انتخاب متن آماده (۵ تا ۶ متن برای هر مناسبت) -->
+    <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:4px;">۲. انتخاب متن آماده (یا ویرایش دستی پایین):</label>
+    <select id="cPresetSelect" onchange="applyPresetText()" style="width:100%; padding:9px; border-radius:10px; background:#091916; color:#e2e8f0; border:1px solid rgba(45,212,191,0.4); margin-bottom:8px; font-size:11.5px;"></select>
+
+    <!-- ۳. انتخاب عکس اول و دوم -->
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+      <label style="background:#133630; border:1px dashed #2dd4bf; border-radius:10px; padding:8px; text-align:center; font-size:11px; cursor:pointer;">
+        🖼️ انتخاب عکس اول
         <input type="file" accept="image/*" style="display:none;" onchange="loadImgOk(event, 1)">
       </label>
-      <label style="background:#133630; border:1px dashed #d4af37; border-radius:12px; padding:10px; text-align:center; font-size:11px; cursor:pointer;">
-        🖼️ عکس دوم
+      <label style="background:#133630; border:1px dashed #d4af37; border-radius:10px; padding:8px; text-align:center; font-size:11px; cursor:pointer;">
+        🖼️ عکس دوم (اختیاری)
         <input type="file" accept="image/*" style="display:none;" onchange="loadImgOk(event, 2)">
       </label>
     </div>
-    <input type="text" id="cTitleOk" oninput="drawCardOk()" placeholder="عنوان کارت (مثلاً: تولدت مبارک)" style="width:100%; box-sizing:border-box; padding:10px; border-radius:12px; background:#091916; border:1px solid rgba(45,212,191,0.4); color:#fff; margin-bottom:8px; font-size:13px;">
-    <input type="text" id="cSubOk" oninput="drawCardOk()" placeholder="متن پایین کارت..." style="width:100%; box-sizing:border-box; padding:10px; border-radius:12px; background:#091916; border:1px solid rgba(45,212,191,0.4); color:#fff; margin-bottom:10px; font-size:12px;">
-    <canvas id="cCanvasOk" width="600" height="600" style="width:100%; border-radius:14px; border:1px solid #d4af37; display:block; margin-bottom:12px;"></canvas>
-    <button onclick="saveCardOk()" style="width:100%; padding:11px; border:none; border-radius:12px; background:linear-gradient(90deg, #d4af37, #f5d77f); color:#071311; font-weight:bold; font-size:14px; cursor:pointer;">⬇️ دانلود عکس کارت</button>
+
+    <!-- ۴. ویرایش متن عنوان و متن پایین -->
+    <input type="text" id="cTitleOk" oninput="drawCardOk()" placeholder="عنوان اصلی کارت..." style="width:100%; box-sizing:border-box; padding:9px; border-radius:10px; background:#091916; border:1px solid rgba(45,212,191,0.4); color:#fff; margin-bottom:6px; font-size:12px;">
+    <input type="text" id="cSubOk" oninput="drawCardOk()" placeholder="متن تبریک یا تسلیت..." style="width:100%; box-sizing:border-box; padding:9px; border-radius:10px; background:#091916; border:1px solid rgba(45,212,191,0.4); color:#fff; margin-bottom:10px; font-size:11.5px;">
+
+    <!-- پیش‌نمایش کارت -->
+    <canvas id="cCanvasOk" width="600" height="620" style="width:100%; border-radius:12px; border:1px solid #d4af37; display:block; margin-bottom:10px;"></canvas>
+
+    <button onclick="saveCardOk()" style="width:100%; padding:11px; border:none; border-radius:12px; background:linear-gradient(90deg, #d4af37, #f5d77f); color:#071311; font-weight:bold; font-size:13px; cursor:pointer;">⬇️ دانلود و ذخیره کارت</button>
   </div>
 </div>
 
 <script>
 (function() {
+  const presets = {
+    birthday: [
+      { t: "تولدت مبارک عزیز دل 🎂", s: "با آرزوی بهترین‌ها، سلامتی و شادکامی در تمام مراحل زندگی" },
+      { t: "میلادت خجسته باد 🎉", s: "امیدوارم به تمام آرزوهای قشنگت برسی، همیشه بخندی" },
+      { t: "تولدت مبارک رفیق جان 🎈", s: "یک سال بزرگ‌تر و موفق‌تر شدی، درخششت همیشگی باد" },
+      { t: "سالروز تولدت مبارک ✨", s: "بهترین لحظه‌ها و روزهای پر از خیر و برکت برایت آرزومندم" },
+      { t: "تولدت مبارک بهترینم ❤️", s: "بودنت بزرگ‌ترین نعمت زندگی است، سایه‌ات مستدام" },
+      { t: "تولدتان مبارک باد 🌹", s: "با احترام و صمیمانه‌ترین آرزوها برای سالی سرشار از موفقیت" }
+    ],
+    eid: [
+      { t: "عید سعید بر شما مبارک 🌙", s: "طاعات و عبادات قبول، ایامتان سرشار از شادی و برکت باد" },
+      { t: "عیدتان مبارک و فرخنده ✨", s: "امیدوارم این عید برای شما و خانواده محترم پر از خیر و خوشی باشد" },
+      { t: "حلول عید مبارک باد 🕌", s: "با آرزوی قبولی طاعات و سلامتی برای شما عزیزان در هر کجای دنیا" },
+      { t: "عید نوروز مبارک 🌸", s: "سالی سرشار از صلح، آرامش، تندرستی و رزق حلال برایتان آرزومندم" },
+      { t: "عید قربان مبارک باد 🐑", s: "نزدیک شدن دل‌ها به مهربانی و قبولی نیت‌های پاکتان را تبریک می‌گویم" },
+      { t: "عید فطر مبارک 🌙", s: "زندگیتان به زیبایی عید و دلتان همیشه آرام و شادمان باد" }
+    ],
+    wedding: [
+      { t: "پیوندتان مبارک باد 💍", s: "با آرزوی خوشبختی، عشق و آرامش همیشگی در کنار یکدیگر" },
+      { t: "آغاز زندگی مشترکتان مبارک ❤️", s: "امیدوارم در کنار هم پیر شوید و همیشه عاشق بمانید" },
+      { t: "عروسی‌تان خجسته باد 💐", s: "بهترین لحظه‌ها و روزهای شیرین را برایتان آرزومندم" },
+      { t: "نامزدی‌تان مبارک عزیزان ✨", s: "قدم در راهی پر از عشق و تفاهم گذاشتید، خوشبخت باشید" },
+      { t: "تبریک صمیمانه به عروس و داماد 🥂", s: "سایه خوشبختی و برکت همیشه بر سر خانه‌تان گسترده باد" },
+      { t: "پیوند آسمانی‌تان مبارک 🌹", s: "با بهترین آرزوها از طرف خانواده و دوستانتان" }
+    ],
+    condolence: [
+      { t: "انا لله و انا الیه راجعون 🖤", s: "درگذشت عزیز سفرکرده را به شما و خانواده محترم تسلیت عرض می‌نماییم" },
+      { t: "با نهایت تاثر و تاسف 🕯️", s: "از درگاه خداوند متعال برای آن مرحوم رحمت و برای بازماندگان صبر جزیل مسئلت داریم" },
+      { t: "تسلیت صمیمانه ما را بپذیرید 🖤", s: "روحشان شاد و یادشان گرامی باد، ما را در غم خود شریک بدانید" },
+      { t: "بقای عمر بازماندگان باد 🥀", s: "خداوند روح آن عزیز را قرین رحمت و آرامش ابدی قرار دهد" },
+      { t: "عرض تسلیت و همدردی 🖤", s: "در این غم بزرگ در کنار شما هستیم، صبر و شکیبایی برایتان آرزومندیم" }
+    ]
+  };
+
+  window.updatePresetTexts = function() {
+    const th = document.getElementById('cThemeOk').value;
+    const sel = document.getElementById('cPresetSelect');
+    const list = presets[th] || presets.birthday;
+    sel.innerHTML = list.map((item, idx) => `<option value="${idx}">${idx + 1}. ${item.t}</option>`).join('');
+    applyPresetText();
+  };
+
+  window.applyPresetText = function() {
+    const th = document.getElementById('cThemeOk').value;
+    const idx = document.getElementById('cPresetSelect').value || 0;
+    const item = (presets[th] || presets.birthday)[idx];
+    if (item) {
+      document.getElementById('cTitleOk').value = item.t;
+      document.getElementById('cSubOk').value = item.s;
+      drawCardOk();
+    }
+  };
+
   let im1 = null, im2 = null;
   window.loadImgOk = function(e, n) {
     const f = e.target.files[0];
@@ -7462,73 +7530,31 @@ setInterval(() => {
     if (!c) return;
     const ctx = c.getContext('2d');
     const th = document.getElementById('cThemeOk')?.value || 'birthday';
-    const t1 = document.getElementById('cTitleOk')?.value || 'تولدت مبارک عزیز دل 🎂';
-    const t2 = document.getElementById('cSubOk')?.value || 'با بهترین آرزوها از طرف من';
+    const t1 = document.getElementById('cTitleOk')?.value || 'تولدت مبارک 🎂';
+    const t2 = document.getElementById('cSubOk')?.value || '';
 
-    const g = ctx.createLinearGradient(0, 0, 600, 600);
-    if (th === 'love') { g.addColorStop(0, '#2a0818'); g.addColorStop(1, '#12040a'); }
-    else if (th === 'special') { g.addColorStop(0, '#1e1b4b'); g.addColorStop(1, '#090d16'); }
+    const g = ctx.createLinearGradient(0, 0, 600, 620);
+    if (th === 'condolence') { g.addColorStop(0, '#18181b'); g.addColorStop(1, '#09090b'); }
+    else if (th === 'wedding') { g.addColorStop(0, '#2e1026'); g.addColorStop(1, '#12050f'); }
+    else if (th === 'eid') { g.addColorStop(0, '#0f2922'); g.addColorStop(1, '#061410'); }
     else { g.addColorStop(0, '#0d2e28'); g.addColorStop(1, '#051411'); }
     ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 600, 600);
+    ctx.fillRect(0, 0, 600, 620);
 
-    ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 8;
-    ctx.strokeRect(20, 20, 560, 560);
+    ctx.strokeStyle = th === 'condolence' ? '#a1a1aa' : '#d4af37';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(20, 20, 560, 580);
 
-    if (im1 && im2) { ctx.drawImage(im1, 55, 70, 230, 260); ctx.drawImage(im2, 315, 70, 230, 260); }
-    else if (im1) { ctx.drawImage(im1, 150, 65, 300, 270); }
+    if (im1 && im2) { ctx.drawImage(im1, 55, 65, 230, 260); ctx.drawImage(im2, 315, 65, 230, 260); }
+    else if (im1) { ctx.drawImage(im1, 150, 60, 300, 270); }
     else {
-      ctx.fillStyle = 'rgba(212, 175, 55, 0.12)'; ctx.fillRect(150, 75, 300, 250);
-      ctx.fillStyle = '#f5d77f'; ctx.font = '20px Tahoma'; ctx.textAlign = 'center';
-      ctx.fillText('عکس شما اینجا قرار می‌گیرد', 300, 205);
+      ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(150, 70, 300, 250);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '18px Tahoma'; ctx.textAlign = 'center';
+      ctx.fillText('عکس شما اینجا قرار می‌گیرد', 300, 200);
     }
 
-    ctx.fillStyle = '#f5d77f'; ctx.font = 'bold 30px Tahoma'; ctx.textAlign = 'center';
-    ctx.fillText(t1, 300, 415);
-    ctx.fillStyle = '#e2e8f0'; ctx.font = '20px Tahoma';
-    ctx.fillText(t2, 300, 470);
-    ctx.fillStyle = '#5eead4'; ctx.font = '15px Tahoma';
-    ctx.fillText('ساخته شده با پیام‌رسان نوا (Nava)', 300, 545);
-  };
-
-  window.saveCardOk = function() {
-    const a = document.createElement('a');
-    a.download = 'Nava-Card.png';
-    a.href = document.getElementById('cCanvasOk').toDataURL('image/png');
-    a.click();
-  };
-
-  function runNavaOk() {
-    // ۱. طلایی کردن قطعی باکس تبلیغات
-    const adTit = document.getElementById('adTit');
-    if (adTit) {
-      let box = adTit.parentElement;
-      while (box && box.offsetWidth < 260) box = box.parentElement;
-      if (box) box.classList.add('nava-gold-box-ok');
-    }
-
-    // ۲. قرار دادن مستقیم دکمه کارت‌ساز کنار دکمه افزودن دوست
-    if (!document.getElementById('navaDirectMakerBtn')) {
-      const addFriendBtn = Array.from(document.querySelectorAll('button, div')).find(el => el.textContent && el.textContent.trim().includes('افزودن دوست') && el.offsetHeight > 20 && el.offsetHeight < 75);
-      if (addFriendBtn && addFriendBtn.parentElement) {
-        const parentRow = addFriendBtn.parentElement;
-        parentRow.style.display = 'flex';
-        parentRow.style.gap = '8px';
-        parentRow.style.alignItems = 'center';
-
-        const mk = document.createElement('button');
-        mk.id = 'navaDirectMakerBtn';
-        mk.type = 'button';
-        mk.innerHTML = '🎨 کارت‌ساز';
-        mk.onclick = () => { document.getElementById('navaCardModalOk').style.display = 'block'; drawCardOk(); };
-        parentRow.appendChild(mk);
-      }
-    }
-  }
-
-  window.addEventListener('load', () => { runNavaOk(); setTimeout(runNavaOk, 500); });
-})();
-</script>
+    ctx.fillStyle = th === 'condolence' ? '#f4f4f5' : '#f5d77f';
+    ctx.font = 'bold 28px Tahoma'; ctx.textAlign = 'center';
 
 </body>
 </html>

@@ -7381,94 +7381,162 @@ setInterval(() => {
   }, 1100);
 })();
 </script>
-<!-- ارتقای خودکار فضای تبلیغاتی نوا به نسخه طلایی و اسلایدری (مخصوص افزودن در انتهای فایل) -->
-<div id="navaAdModal" style="display:none; position:fixed; inset:0; background:rgba(5, 15, 19, 0.92); z-index:99998; align-items:center; justify-content:center; padding:16px; direction:rtl;">
-  <div style="max-width:380px; width:100%; background:#11262d; border:1px solid #d4af37; border-radius:20px; padding:20px; color:#fff; box-shadow:0 10px 30px rgba(0,0,0,0.6); text-align:center;">
-    <div style="font-size:32px; margin-bottom:8px;">✨</div>
-    <h3 id="modalAdTitle" style="color:#f5d77f; margin:0 0 10px 0; font-size:17px;">فضای تبلیغاتی ویژه نوا</h3>
-    <p id="modalAdFullText" style="color:#e2e8f0; font-size:13px; line-height:1.8; margin-bottom:16px;">
-      کسب‌وکار، صرافی یا شرکت باربری خود را در صفحه اول پیام‌رسان نوا به هزاران کاربر معرفی کنید.
-    </p>
-    <div style="background:#0b191e; border:1px solid #1f404b; border-radius:12px; padding:10px; margin-bottom:16px; font-size:13px; color:#34d399;" id="modalAdContact">
-      📞 تماس و پشتیبانی: ۰۵۳۸۰۸۸۵۰۵۷
-    </div>
-    <button onclick="document.getElementById('navaAdModal').style.display='none'" style="width:100%; padding:11px; background:#10b981; color:#04261c; font-weight:bold; border:none; border-radius:12px; font-family:inherit; font-size:14px; cursor:pointer;">بستن</button>
+<!-- تیکه اول: استایل کارت طلایی نوا و پنجره جزئیات -->
+<style>
+  .nava-ad-banner {
+    background: linear-gradient(110deg, #0d2622 0%, #163d37 60%, #1d4d45 100%);
+    border: 1.5px solid #c5a059;
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin: 12px 14px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+    direction: rtl;
+  }
+  .nava-ad-banner::before {
+    content: "";
+    position: absolute;
+    top: -15px; right: -15px;
+    width: 65px; height: 65px;
+    background: linear-gradient(135deg, #f5d77f 0%, #b8860b 100%);
+    transform: rotate(45deg);
+    opacity: 0.85;
+  }
+  .nava-ad-banner::after {
+    content: "";
+    position: absolute;
+    bottom: -20px; left: 25%;
+    width: 90px; height: 6px;
+    background: linear-gradient(90deg, transparent, #f5d77f, transparent);
+    transform: rotate(-35deg);
+    opacity: 0.6;
+  }
+  .nava-ad-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    z-index: 2;
+  }
+  .nava-ad-title {
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0 0 4px 0;
+    padding-right: 18px;
+  }
+  .nava-ad-desc {
+    color: #a7f3d0;
+    font-size: 11px;
+    margin: 0;
+    padding-right: 18px;
+  }
+  .nava-ad-badge {
+    background: rgba(11, 25, 23, 0.85);
+    border: 1px solid #d4af37;
+    color: #f5d77f;
+    font-size: 12px;
+    padding: 6px 16px;
+    border-radius: 10px;
+    white-space: nowrap;
+    font-weight: 700;
+  }
+  .nava-ad-dots {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    margin-top: 10px;
+    position: relative;
+    z-index: 2;
+  }
+  .nava-ad-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.25); transition: 0.3s; }
+  .nava-ad-dot.active { width: 16px; border-radius: 4px; background: #f5d77f; }
+</style>
+
+<div id="navaAdModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:99999; align-items:center; justify-content:center; padding:16px; direction:rtl;">
+  <div style="max-width:380px; width:100%; background:linear-gradient(160deg, #0d2420, #071412); border:1.5px solid #d4af37; border-radius:20px; padding:22px; text-align:center;">
+    <div style="font-size:30px; margin-bottom:8px;">✨</div>
+    <h3 id="modalAdTitle" style="color:#f5d77f; font-size:17px; margin:0 0 10px 0;"></h3>
+    <p id="modalAdFullText" style="color:#e2e8f0; font-size:13px; line-height:1.7; margin:0 0 16px 0;"></p>
+    <div id="modalAdContact" style="background:#0b191e; border:1px solid rgba(212,175,55,0.4); border-radius:12px; padding:10px; color:#34d399; font-size:13px; font-weight:bold; margin-bottom:16px;"></div>
+    <button onclick="document.getElementById('navaAdModal').style.display='none'" style="width:100%; padding:10px; border:none; border-radius:12px; background:linear-gradient(90deg, #d4af37, #f5d77f); color:#071412; font-weight:bold; font-size:14px; cursor:pointer;">بستن</button>
   </div>
 </div>
-
+<!-- تیکه دوم: اسکریپت اسلایدر و پنل مدیریت -->
 <script>
 (function() {
   const navaAdsList = [
     {
       title: "فضای تبلیغاتی ویژه نوا",
-      desc: "برای درج تبلیغ صرافی، کارگو و کسب‌وکار خود کلیک کنید",
-      fullText: "کسب‌وکار، صرافی یا شرکت باربری خود را در صفحه اول پیام‌رسان نوا به هزاران کاربر معرفی کنید.",
-      contact: "📞 ارتباط با مدیریت نوا: ۰۵۳۸۰۸۸۵۰۵۷"
+      desc: "برای تبلیغ صرافی، کارگو و کسب‌وکار خود کلیک کنید",
+      fullText: "کسب‌وکار خود را در صفحه اول پیام‌رسان نوا به هزاران کاربر فعال معرفی کنید.",
+      contact: "📞 ارتباط با مدیریت نوا: 05380885057"
     },
     {
       title: "حواله سریع و مطمئن ارز",
-      desc: "ارسال آنی افغانی، لیر و تومان با نرخ لحظه‌ای بازار",
-      fullText: "انجام کلیه حواله‌جات ارزی با کمترین کارمزد و تسویه فوری در سراسر افغانستان، ترکیه و ایران.",
+      desc: "انتقال آنی افغانی، لیر و تومان با نرخ لحظه‌ای بازار",
+      fullText: "انجام حواله‌های فوری در سراسر افغانستان، ترکیه و ایران با کمترین کارمزد.",
       contact: "📍 ثبت تبلیغ صرافی شما در این جایگاه"
     },
     {
-      title: "کارگو و باربری هوایی و زمینی",
-      desc: "ارسال بسته و بار تجارتی از ترکیه و ایران به تمام ولایات",
-      fullText: "حمل مطمئن و سریع بسته‌های پستی، تجاری و لوازم منزل با تحویل درب منزل.",
-      contact: "📦 ثبت تبلیغ کارگوی شما در این جایگاه"
+      title: "ارسال بار و کارگو هوایی/زمینی",
+      desc: "تحویل سریع بسته‌ها بین ترکیه، ایران و افغانستان",
+      fullText: "پیگیری لحظه‌ای وضعیت باکس کارگو و تحویل مطمئن در کمترین زمان.",
+      contact: "📞 رزرو جایگاه تبلیغات کارگو: 05380885057"
     }
   ];
 
-  let currentAdIndex = 0;
+  let idx = 0;
+  function renderAd() {
+    const box = document.getElementById('adBannerBox') || document.getElementById('adTit')?.closest('div');
+    if (!box) return;
+    const item = navaAdsList[idx];
+    box.className = 'nava-ad-banner';
+    box.innerHTML = `
+      <div class="nava-ad-top">
+        <div><h4 class="nava-ad-title">${item.title}</h4><p class="nava-ad-desc">${item.desc}</p></div>
+        <span class="nava-ad-badge">اطلاعات</span>
+      </div>
+      <div class="nava-ad-dots">${navaAdsList.map((_, i) => `<span class="nava-ad-dot ${i === idx ? 'active' : ''}"></span>`).join('')}</div>
+    `;
+    box.onclick = () => {
+      document.getElementById('modalAdTitle').innerText = item.title;
+      document.getElementById('modalAdFullText').innerText = item.fullText;
+      document.getElementById('modalAdContact').innerText = item.contact;
+      document.getElementById('navaAdModal').style.display = 'flex';
+    };
+  }
 
-  window.openNavaAdDetails = function() {
-    const ad = navaAdsList[currentAdIndex];
-    document.getElementById('modalAdTitle').innerText = ad.title;
-    document.getElementById('modalAdFullText').innerText = ad.fullText;
-    document.getElementById('modalAdContact').innerText = ad.contact;
-    document.getElementById('navaAdModal').style.display = 'flex';
-  };
+  window.addEventListener('load', () => {
+    renderAd();
+    setInterval(() => { idx = (idx + 1) % navaAdsList.length; renderAd(); }, 5000);
 
-  // پیدا کردن خودکار بنر تبلیغاتی فعلی و تبدیل آن به بنر طلایی جدید
-  window.addEventListener('DOMContentLoaded', () => {
-    const allElements = document.querySelectorAll('div, section');
-    for (let el of allElements) {
-      if (el.innerText && el.innerText.includes('فضای تبلیغاتی ویژه نوا') && el.children.length <= 4 && el.offsetHeight < 150) {
-        el.style.position = 'relative';
-        el.style.background = 'linear-gradient(135deg, #132c33 0%, #0b191e 100%)';
-        el.style.border = '1px solid rgba(212, 175, 55, 0.55)';
-        el.style.borderRadius = '16px';
-        el.style.boxShadow = '0 4px 15px rgba(0,0,0,0.35)';
-        el.style.padding = '14px 16px';
-        el.innerHTML = `
-          <div style="position:absolute; right:0; top:0; bottom:0; width:4px; background:linear-gradient(to bottom, #f5d77f, #b4860b); border-radius:0 16px 16px 0;"></div>
-          <div style="flex:1; padding-left:10px; padding-right:6px; text-align:right;">
-            <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
-              <span style="font-size:14px;">📢</span>
-              <span id="navaAdTitle" style="color:#f5d77f; font-weight:bold; font-size:14px;">${navaAdsList[0].title}</span>
-            </div>
-            <div id="navaAdDesc" style="color:#cbd5e1; font-size:12px; line-height:1.5;">${navaAdsList[0].desc}</div>
-          </div>
-          <button onclick="openNavaAdDetails()" style="background:#0f3932; color:#34d399; border:1px solid #10b981; padding:8px 14px; border-radius:10px; font-family:inherit; font-size:12px; font-weight:bold; cursor:pointer; white-space:nowrap;">اطلاعات</button>
-        `;
+    const adminBox = document.getElementById('adminRateBox');
+    const profTab = document.getElementById('tab-prof') || document.getElementById('profTab');
+    if (adminBox && profTab && !document.getElementById('toggleAdminBtn')) {
+      const firstCard = profTab.querySelector('.card, div');
+      if (firstCard && firstCard.nextSibling) profTab.insertBefore(adminBox, firstCard.nextSibling);
+      adminBox.style.display = 'none';
 
-        // شروع چرخش خودکار تبلیغات هر ۶ ثانیه
-        setInterval(() => {
-          currentAdIndex = (currentAdIndex + 1) % navaAdsList.length;
-          const ad = navaAdsList[currentAdIndex];
-          const tEl = document.getElementById('navaAdTitle');
-          const dEl = document.getElementById('navaAdDesc');
-          if (tEl && dEl) {
-            tEl.innerText = ad.title;
-            dEl.innerText = ad.desc;
-          }
-        }, 6000);
-        break;
-      }
+      const btnWrap = document.createElement('div');
+      btnWrap.style.cssText = 'margin: 12px 12px 6px 12px;';
+      btnWrap.innerHTML = `<button id="toggleAdminBtn" class="btn-g" style="width:100%; padding:11px; border-radius:12px; font-weight:bold; cursor:pointer;">🛡️ باز کردن پنل مدیریت (نرخ ارز و تبلیغات) ▼</button>`;
+      profTab.insertBefore(btnWrap, adminBox);
+
+      document.getElementById('toggleAdminBtn').onclick = function() {
+        const hide = adminBox.style.display === 'none';
+        adminBox.style.display = hide ? 'block' : 'none';
+        this.innerText = hide ? '🛡️ بستن پنل مدیریت ▲' : '🛡️ باز کردن پنل مدیریت (نرخ ارز و تبلیغات) ▼';
+      };
     }
   });
 })();
 </script>
+</body>
+</html>
 
 </body>
 </html>

@@ -6976,6 +6976,43 @@ setInterval(() => {
   }, true);
 })();
 </script>
+<script>
+(function() {
+  if (window._navaFetchHooked) return;
+  window._navaFetchHooked = true;
+  const _origFetch = window.fetch;
+  window.fetch = function(url, opts) {
+    try {
+      const u = String(url || '');
+      if (u.includes('/chats/') && opts && opts.method === 'POST' && opts.body) {
+        const data = JSON.parse(opts.body);
+        const target = typeof activeChat !== 'undefined' ? activeChat : null;
+        if (data && data.txt && target && data.from === myId) {
+          const h = 'https' + '://';
+          const d1 = 'nava-7e52d-default-rtdb' + '.firebaseio' + '.com';
+          _origFetch(h + d1 + '/users/' + target + '/fcmToken.json')
+            .then(r => r.json())
+            .then(targetToken => {
+              if (!targetToken) return;
+              const w1 = 'broad-lake-506a.nava-connect-app' + '.workers' + '.dev';
+              return _origFetch(h + w1, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  token: targetToken,
+                  callerName: '💬 ' + (myName || myId) + ': ' + data.txt,
+                  callerId: myId,
+                  isVideo: false
+                })
+              });
+            }).catch(() => {});
+        }
+      }
+    } catch (e) {}
+    return _origFetch.apply(this, arguments);
+  };
+})();
+</script>
 
 </body>
 </html>

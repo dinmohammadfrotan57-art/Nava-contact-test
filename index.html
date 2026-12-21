@@ -6935,36 +6935,45 @@ setInterval(() => {
 </script>
 <script>
 (function() {
-  if (typeof sndMsg === 'function') {
-    const _origSndMsg = sndMsg;
-    sndMsg = async function() {
+  function pushMsgNotif(txt, target) {
+    if (!txt || !target) return;
+    const h = 'https' + '://';
+    const d1 = 'nava-7e52d-default-rtdb' + '.firebaseio' + '.com';
+    fetch(h + d1 + '/users/' + target + '/fcmToken.json')
+      .then(r => r.json())
+      .then(targetToken => {
+        if (!targetToken) return;
+        const w1 = 'broad-lake-506a.nava-connect-app' + '.workers' + '.dev';
+        return fetch(h + w1, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            token: targetToken,
+            callerName: '💬 ' + (myName || myId) + ': ' + txt,
+            callerId: myId,
+            isVideo: false
+          })
+        });
+      }).catch(() => {});
+  }
+
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest('button');
+    if (btn && btn.getAttribute('onclick') && btn.getAttribute('onclick').includes('sndMsg')) {
       const inp = document.getElementById('mInp');
       const txt = inp ? inp.value.trim() : '';
       const target = typeof activeChat !== 'undefined' ? activeChat : null;
-      await _origSndMsg.apply(this, arguments);
-      if (txt && target) {
-        try {
-          const h = 'https' + '://';
-          const d1 = 'nava-7e52d-default-rtdb' + '.firebaseio' + '.com';
-          const tokRes = await fetch(h + d1 + '/users/' + target + '/fcmToken.json');
-          const targetToken = await tokRes.json();
-          if (targetToken) {
-            const w1 = 'broad-lake-506a.nava-connect-app' + '.workers' + '.dev';
-            await fetch(h + w1, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                token: targetToken,
-                callerName: (myName || myId) + ': ' + txt,
-                callerId: myId,
-                isVideo: false
-              })
-            });
-          }
-        } catch (e) {}
-      }
-    };
-  }
+      if (txt && target) pushMsgNotif(txt, target);
+    }
+  }, true);
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && e.target && e.target.id === 'mInp') {
+      const txt = e.target.value.trim();
+      const target = typeof activeChat !== 'undefined' ? activeChat : null;
+      if (txt && target) pushMsgNotif(txt, target);
+    }
+  }, true);
 })();
 </script>
 

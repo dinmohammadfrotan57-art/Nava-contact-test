@@ -7079,6 +7079,118 @@ setInterval(() => {
   };
 })();
 </script>
+<script>
+(function() {
+  if (window._navaPashtoSarai) return;
+  window._navaPashtoSarai = true;
+
+  // ۱. افزودن دکمه تغییر زبان فارسی / پشتو به هدر بالا
+  const hdrRight = document.querySelector('.hdr > div:last-child');
+  let curLang = localStorage.getItem('nava_lang') || 'fa';
+
+  const dict = {
+    'گفت‌وگوها و مخاطبین': 'خبرې اترې او اړیکې',
+    '➕ افزودن دوست': '➕ ملګری زیات کړئ',
+    '👥 گروه جدید': '👥 نوې ډله',
+    '💬 چت‌ها': '💬 خبرې',
+    '📞 شماره‌گیر': '📞 شمېره',
+    '👤 پروفایل و صرافی': '👤 پېژندپاڼه او صرافي',
+    '📞 تماس صوتی': '📞 غږیزه اړیکه',
+    '📹 تماس تصویری': '📹 ویډیويي اړیکه',
+    'فضای تبلیغاتی ویژه نوا': 'د نوا ځانګړې اعلانونو برخه',
+    'برای درج تبلیغ صرافی و کسب‌وکار خود کلیک کنید': 'د خپلې صرافۍ او سوداګرۍ د اعلان لپاره دلته کلیک وکړئ'
+  };
+
+  function applyLang(lang) {
+    curLang = lang;
+    localStorage.setItem('nava_lang', lang);
+    const btn = document.getElementById('langSwitchBtn');
+    if (btn) btn.innerText = lang === 'fa' ? '🌐 پښتو' : '🌐 دری';
+
+    document.querySelectorAll('b, button, div, span').forEach(el => {
+      if (el.children.length === 0) {
+        const txt = el.innerText.trim();
+        if (lang === 'ps' && dict[txt]) {
+          el.setAttribute('data-fa', txt);
+          el.innerText = dict[txt];
+        } else if (lang === 'fa' && el.getAttribute('data-fa')) {
+          el.innerText = el.getAttribute('data-fa');
+        }
+      }
+    });
+  }
+
+  if (hdrRight && !document.getElementById('langSwitchBtn')) {
+    const lBtn = document.createElement('button');
+    lBtn.id = 'langSwitchBtn';
+    lBtn.className = 'btn-g';
+    lBtn.style.cssText = 'padding:5px 9px;font-size:11px;border:1px solid rgba(56,189,248,0.3);';
+    lBtn.innerText = curLang === 'fa' ? '🌐 پښتو' : '🌐 دری';
+    lBtn.onclick = () => applyLang(curLang === 'fa' ? 'ps' : 'fa');
+    hdrRight.insertBefore(lBtn, hdrRight.firstChild);
+    if (curLang === 'ps') setTimeout(() => applyLang('ps'), 400);
+  }
+
+  // ۲. افزودن کارت نرخ سرای شهزاده کابل + ماشین حساب تبدیل ارز به تب پروفایل
+  const profTab = document.getElementById('t-prof');
+  if (profTab && !document.getElementById('saraiCard')) {
+    const card = document.createElement('div');
+    card.id = 'saraiCard';
+    card.className = 'box glass';
+    card.innerHTML = `
+      <div class="row" style="margin-bottom:10px">
+        <b style="color:#38bdf8;font-size:14px">🏦 نرخ سرای شهزاده کابل (افغانی)</b>
+        <span id="saraiDate" style="font-size:11px;color:#34d399">به‌روز</span>
+      </div>
+      <div id="saraiRatesGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;margin-bottom:12px">
+        <div style="background:rgba(15,23,42,0.7);padding:8px;border-radius:10px">🇺🇸 ۱ دلار: <b id="r_usd" style="color:#38bdf8">70.50</b> ؋</div>
+        <div style="background:rgba(15,23,42,0.7);padding:8px;border-radius:10px">🇪🇺 ۱ یورو: <b id="r_eur" style="color:#38bdf8">76.20</b> ؋</div>
+        <div style="background:rgba(15,23,42,0.7);padding:8px;border-radius:10px">🇮🇷 ۱ هزار تومان: <b id="r_irr" style="color:#38bdf8">1.05</b> ؋</div>
+        <div style="background:rgba(15,23,42,0.7);padding:8px;border-radius:10px">🇵🇰 ۱ هزار کلدار: <b id="r_pkr" style="color:#38bdf8">252</b> ؋</div>
+        <div style="background:rgba(15,23,42,0.7);padding:8px;border-radius:10px;grid-column:span 2">🇹🇷 ۱ لیر ترکیه: <b id="r_try" style="color:#38bdf8">2.05</b> ؋</div>
+      </div>
+      <div style="border-top:1px solid rgba(56,189,248,0.2);padding-top:10px">
+        <div style="font-size:12px;color:#cbd5e1;margin-bottom:6px">🧮 ماشین‌حساب تبدیل سریع به افغانی:</div>
+        <div style="display:flex;gap:8px">
+          <input id="calcAmt" type="number" placeholder="مقدار..." style="flex:1;padding:8px" oninput="calcSarai()">
+          <select id="calcCur" style="flex:1;padding:8px" onchange="calcSarai()">
+            <option value="usd">دلار آمریکا ($)</option>
+            <option value="eur">یورو (€)</option>
+            <option value="irr">هزار تومان</option>
+            <option value="pkr">هزار کلدار</option>
+            <option value="try">لیر ترکیه (₺)</option>
+          </select>
+        </div>
+        <div id="calcRes" style="margin-top:8px;font-weight:bold;color:#34d399;font-size:14px;text-align:center">۰ افغانی</div>
+      </div>
+    `;
+    profTab.appendChild(card);
+
+    window.saraiRates = { usd: 70.5, eur: 76.2, irr: 1.05, pkr: 252, try: 2.05 };
+    window.calcSarai = function() {
+      const v = parseFloat(document.getElementById('calcAmt').value) || 0;
+      const c = document.getElementById('calcCur').value;
+      const total = (v * (window.saraiRates[c] || 0)).toFixed(2);
+      document.getElementById('calcRes').innerText = total + ' افغانی (AFN)';
+    };
+
+    // خواندن نرخ زنده سرای شهزاده از دیتابیس Firebase شما
+    const h = 'https' + '://';
+    fetch(h + 'nava-7e52d-default-rtdb' + '.firebaseio' + '.com/sarai_rates.json')
+      .then(r => r.json())
+      .then(d => {
+        if (d) {
+          window.saraiRates = Object.assign(window.saraiRates, d);
+          ['usd','eur','irr','pkr','try'].forEach(k => {
+            const el = document.getElementById('r_' + k);
+            if (el && d[k]) el.innerText = d[k];
+          });
+          if (d.updated) document.getElementById('saraiDate').innerText = d.updated;
+        }
+      }).catch(() => {});
+  }
+})();
+</script>
 
 </body>
 </html>

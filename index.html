@@ -7191,6 +7191,162 @@ setInterval(() => {
   }
 })();
 </script>
+<script>
+(function() {
+  if (window._navaSaraiAdminAll) return;
+  window._navaSaraiAdminAll = true;
+
+  const ADMIN_IDS = ['05380885057'];
+  const h = 'https' + '://';
+  const dbBase = h + 'nava-7e52d-default-rtdb' + '.firebaseio' + '.com';
+
+  const extraRates = {
+    usd: { label: '🇺🇸 ۱ دلار آمریکا', val: 70.50 },
+    eur: { label: '🇪🇺 ۱ یورو اروپا', val: 76.20 },
+    gbp: { label: '🇬🇧 ۱ پوند انگلیس', val: 89.40 },
+    aed: { label: '🇦🇪 ۱ درهم امارات', val: 19.20 },
+    sar: { label: '🇸🇦 ۱ ریال عربستان', val: 18.80 },
+    cad: { label: '🇨🇦 ۱ دلار کانادا', val: 51.10 },
+    aud: { label: '🇦🇺 ۱ دلار استرالیا', val: 46.30 },
+    sek: { label: '🇸🇪 ۱۰ کرون سوئد', val: 66.50 },
+    try: { label: '🇹🇷 ۱ لیر ترکیه', val: 2.05 },
+    pkr: { label: '🇵🇰 ۱ هزار کلدار', val: 252.00 },
+    irr: { label: '🇮🇷 ۱ هزار تومان', val: 1.05 }
+  };
+
+  function setupAll() {
+    // ۱. ارتقای کارت نرخ سرای شهزاده و ماشین‌حساب به ۱۱ ارز
+    const grid = document.getElementById('saraiRatesGrid');
+    const sel = document.getElementById('calcCur');
+    if (grid && sel) {
+      window.saraiRates = window.saraiRates || {};
+      grid.innerHTML = '';
+      sel.innerHTML = '';
+
+      Object.keys(extraRates).forEach(k => {
+        const item = extraRates[k];
+        if (!window.saraiRates[k]) window.saraiRates[k] = item.val;
+
+        const box = document.createElement('div');
+        box.style.cssText = 'background:rgba(15,23,42,0.75);padding:8px 10px;border-radius:10px;border:1px solid rgba(56,189,248,0.12)';
+        box.innerHTML = `${item.label}: <b id="r_${k}" style="color:#38bdf8">${window.saraiRates[k]}</b> ؋`;
+        grid.appendChild(box);
+
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.innerText = item.label;
+        sel.appendChild(opt);
+      });
+    }
+
+    // ۲. خواندن بنر تبلیغاتی و نرخ‌های زنده از دیتابیس
+    fetch(dbBase + '/nava_ad_banner.json')
+      .then(r => r.json())
+      .then(ad => {
+        if (ad && ad.title) {
+          const tEl = document.getElementById('adTit');
+          const sEl = document.getElementById('adSub');
+          if (tEl) tEl.innerText = '📢 ' + ad.title;
+          if (sEl && ad.sub) sEl.innerText = ad.sub;
+        }
+      }).catch(() => {});
+
+    fetch(dbBase + '/sarai_rates.json')
+      .then(r => r.json())
+      .then(d => {
+        if (d) {
+          Object.keys(d).forEach(k => {
+            if (extraRates[k]) {
+              window.saraiRates[k] = d[k];
+              const el = document.getElementById('r_' + k);
+              if (el) el.innerText = d[k];
+              const admInp = document.getElementById('adm_' + k);
+              if (admInp) admInp.value = d[k];
+            }
+          });
+          if (d.updated && document.getElementById('saraiDate')) {
+            document.getElementById('saraiDate').innerText = d.updated;
+          }
+        }
+      }).catch(() => {});
+
+    // ۳. نمایش پنل مدیریت مخفی فقط برای شماره مدیر
+    const uid = (typeof myId !== 'undefined' ? myId : localStorage.getItem('nava_id')) || '';
+    if (!ADMIN_IDS.includes(String(uid).trim())) return;
+
+    const profTab = document.getElementById('t-prof');
+    if (!profTab || document.getElementById('navaAdminBox')) return;
+
+    const adminBox = document.createElement('div');
+    adminBox.id = 'navaAdminBox';
+    adminBox.className = 'box glass';
+    adminBox.style.border = '1.5px solid #f59e0b';
+    adminBox.innerHTML = `
+      <div class="row" style="margin-bottom:10px">
+        <b style="color:#fbbf24;font-size:15px">🛡️ پنل مدیریت ویژه مدیر نوا</b>
+        <span style="font-size:11px;background:rgba(245,158,11,0.2);color:#fbbf24;padding:3px 8px;border-radius:8px">مخصوص مدیر</span>
+      </div>
+
+      <div style="font-size:12px;color:#38bdf8;font-weight:bold;margin:8px 0 6px">📢 مدیریت بنر تبلیغاتی بالای برنامه:</div>
+      <input id="admAdTitle" placeholder="عنوان تبلیغ (مثلاً: صرافی پامیر - حواله فوری)" style="margin-bottom:8px">
+      <input id="admAdSub" placeholder="توضیح کوتاه یا شماره تماس تبلیغ‌دهنده" style="margin-bottom:8px">
+      <button class="btn-b" style="width:100%;margin-bottom:14px" onclick="saveAdminAd()">🚀 انتشار بنر تبلیغاتی برای همه</button>
+
+      <div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:10px">
+        <div style="font-size:12px;color:#34d399;font-weight:bold;margin-bottom:8px">🏦 به‌روزرسانی نرخ سرای شهزاده کابل (افغانی):</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+          <div><label style="font-size:11px;color:#94a3b8">🇺🇸 دلار ($)</label><input id="adm_usd" type="number" step="0.01" value="${window.saraiRates.usd}"></div>
+          <div><label style="font-size:11px;color:#94a3b8">🇪🇺 یورو (€)</label><input id="adm_eur" type="number" step="0.01" value="${window.saraiRates.eur}"></div>
+          <div><label style="font-size:11px;color:#94a3b8">🇬🇧 پوند (£)</label><input id="adm_gbp" type="number" step="0.01" value="${window.saraiRates.gbp}"></div>
+          <div><label style="font-size:11px;color:#94a3b8">🇦🇪 درهم (AED)</label><input id="adm_aed" type="number" step="0.01" value="${window.saraiRates.aed}"></div>
+          <div><label style="font-size:11px;color:#94a3b8">🇸🇦 ریال (SAR)</label><input id="adm_sar" type="number" step="0.01" value="${window.saraiRates.sar}"></div>
+          <div><label style="font-size:11px;color:#94a3b8">🇨🇦 دلار کانادا</label><input id="adm_cad" type="number" step="0.01" value="${window.saraiRates.cad}"></div>
+          <div><label style="font-size:11px;color:#94a3b8">🇦🇺 دلار استرالیا</label><input id="adm_aud" type="number" step="0.01" value="${window.saraiRates.aud}"></div>
+          <div><label style="font-size:11px;color:#94a3b8">🇸🇪 ۱۰ کرون سوئد</label><input id="adm_sek" type="number" step="0.01" value="${window.saraiRates.sek}"></div>
+          <div><label style="font-size:11px;color:#94a3b8">🇹🇷 لیر ترکیه</label><input id="adm_try" type="number" step="0.01" value="${window.saraiRates.try}"></div>
+          <div><label style="font-size:11px;color:#94a3b8">🇵🇰 هزار کلدار</label><input id="adm_pkr" type="number" step="0.01" value="${window.saraiRates.pkr}"></div>
+          <div style="grid-column:span 2"><label style="font-size:11px;color:#94a3b8">🇮🇷 هزار تومان ایران</label><input id="adm_irr" type="number" step="0.01" value="${window.saraiRates.irr}"></div>
+        </div>
+        <button class="btn-gr" style="width:100%" onclick="saveAdminRates()">💾 ذخیره و انتشار آنی نرخ‌ها</button>
+      </div>
+    `;
+    profTab.insertBefore(adminBox, profTab.firstChild);
+  }
+
+  window.saveAdminAd = async function() {
+    const title = document.getElementById('admAdTitle').value.trim();
+    const sub = document.getElementById('admAdSub').value.trim();
+    if (!title) return alert('لطفاً عنوان تبلیغ را وارد کنید');
+    await fetch(dbBase + '/nava_ad_banner.json', {
+      method: 'PUT',
+      body: JSON.stringify({ title, sub, updated: Date.now() })
+    });
+    const tEl = document.getElementById('adTit');
+    const sEl = document.getElementById('adSub');
+    if (tEl) tEl.innerText = '📢 ' + title;
+    if (sEl) sEl.innerText = sub;
+    alert('✅ بنر تبلیغاتی برای تمام کاربران منتشر شد!');
+  };
+
+  window.saveAdminRates = async function() {
+    const keys = Object.keys(extraRates);
+    const payload = {};
+    keys.forEach(k => {
+      const v = parseFloat(document.getElementById('adm_' + k).value);
+      if (!isNaN(v) && v > 0) payload[k] = v;
+    });
+    payload.updated = new Date().toLocaleDateString('fa-IR');
+    await fetch(dbBase + '/sarai_rates.json', {
+      method: 'PUT',
+      body: JSON.stringify(payload)
+    });
+    alert('✅ نرخ‌های جدید سرای شهزاده برای تمام کاربران به‌روز شد!');
+    location.reload();
+  };
+
+  setTimeout(setupAll, 700);
+})();
+</script>
 
 </body>
 </html>

@@ -7381,7 +7381,51 @@ setInterval(() => {
   }, 1100);
 })();
 </script>
+<!-- === وصله نهایی (فقط اضافه): اعلان پیام + دکمه گزارش (الزامی پلی) === -->
+<script>
+(function(){
+  // ۱) اعلان پیام جدید وقتی اپ باز است ولی داخل آن چت نیستی
+  var lastSeen = {};
+  setInterval(async function(){
+    try{
+      if(typeof myId==='undefined'||!myId) return;
+      if(typeof cnts==='undefined'||!cnts||!cnts.length) return;
+      for(var i=0;i<cnts.length;i++){
+        var c=cnts[i]; if(!c||!c.num) continue;
+        var cid=cleanId(c.num), rk=roomKey(myId,cid);
+        var box=await dbGet('chats/'+rk); if(!box) continue;
+        var arr=Object.values(box).filter(m=>m&&m.t); if(!arr.length) continue;
+        arr.sort((a,b)=>a.t-b.t); var last=arr[arr.length-1];
+        if(last.from && last.from!==myId && !last.seen &&
+           (!lastSeen[rk]||last.t>lastSeen[rk]) && activeChat!==rk){
+          lastSeen[rk]=last.t;
+          showNotif('💬 '+(c.name||last.from), (last.txt?String(last.txt).slice(0,40):'پیام جدید'));
+          if(navigator.vibrate) navigator.vibrate([250,120,250]);
+        }
+      }
+    }catch(e){}
+  }, 4000);
 
+  // ۲) دکمه «🚩 گزارش تخلف» در هدر چت (بدون این، گوگل پلی Social ریجکت می‌کند)
+  setInterval(function(){
+    var hdr=document.querySelector('#chatRoom .cr-hdr > div:last-child');
+    if(!hdr||document.getElementById('navaReportBtn')) return;
+    var b=document.createElement('button');
+    b.id='navaReportBtn'; b.className='btn-g';
+    b.style.cssText='padding:7px 10px;background:#b45309;color:#fff;';
+    b.textContent='🚩'; b.title='گزارش تخلف';
+    b.onclick=async function(){
+      var reason=prompt('دلیل گزارش این گفتگو/مخاطب:'); if(!reason) return;
+      try{
+        await dbPush('reports/'+cleanId(activeChat||'unknown'),
+          {by:myId, target:activeChat, reason:reason, t:Date.now()});
+        alert('گزارش ثبت شد. تیم پشتیبانی نوا بررسی می‌کند. 🙏');
+      }catch(e){ alert('خطا در ثبت گزارش'); }
+    };
+    hdr.appendChild(b);
+  }, 1500);
+})();
+</script>
 </body>
 </html>
 

@@ -870,6 +870,59 @@ if(myId)bootApp();else if(localStorage.getItem('nava_welcomed'))showScr('scr-log
   },2000);
 })();
 </script>
+<script>
+(function(){
+  // ۱. رفع قطعی خطای برقراری تماس (اصلاح آدرس خراب‌شده STUN/TURN در iceCfg)
+  if(typeof iceCfg!=='undefined'){
+    iceCfg.iceServers=[
+      {urls:'stun:stun.l.google'+'.com:19302'},
+      {urls:'stun:stun1.l.google'+'.com:19302'},
+      {urls:'turn:global.relay.metered'+'.ca:80',username:'e8dd65b92f62d3e365b0780c',credential:'32w01M88y4R9lM2S'},
+      {urls:'turn:global.relay.metered'+'.ca:443',username:'e8dd65b92f62d3e365b0780c',credential:'32w01M88y4R9lM2S'}
+    ];
+  }
+
+  // ۲. قرار دادن دایره عکس پروفایل شما در ابتدای نوار استوری بالا (کنار وضعیت من)
+  const _origRndSt=window.rndSt;
+  window.rndSt=async function(){
+    await _origRndSt.apply(this,arguments);
+    const bar=document.getElementById('stBar');
+    if(!bar||document.getElementById('topMyProfCir'))return;
+    const url=avatarsMap[myId]||localStorage.getItem('n_av_'+myId)||'';
+    const d=document.createElement('div');
+    d.id='topMyProfCir';d.className='st-cir';
+    d.onclick=()=>document.getElementById('avInp').click();
+    d.innerHTML='<div class="st-ring" style="border:2px solid var(--cyan)">'+(url?'<img class="st-img" src="'+url+'">':'<div class="st-av">👤</div>')+'</div><div class="st-lbl">پروفایل من</div>';
+    bar.insertBefore(d,bar.firstChild);
+  };
+  if(myId)rndSt();
+
+  // ۳. پر کردن فضای خالی تب شماره‌گیر با لیست تماس سریع مخاطبین + دکمه‌های بزرگ و خوش‌دست
+  const tCall=document.getElementById('t-call');
+  if(tCall&&!document.getElementById('quickCallBox')){
+    const q=document.createElement('div');q.id='quickCallBox';q.className='box';
+    q.innerHTML='<b style="font-size:13px;color:var(--cyan);display:block;margin-bottom:8px">📞 تماس سریع با مخاطبین</b><div id="qcList"></div>';
+    tCall.insertBefore(q,tCall.firstChild);
+    const valid=(typeof cnts!=='undefined'?cnts:[]).filter(c=>c&&!String(c.num).startsWith('grp_')&&c.num!=='nava_bot');
+    document.getElementById('qcList').innerHTML=valid.length?valid.map(c=>'<div class="row" style="padding:9px 4px;border-bottom:1px solid var(--brd)"><div style="display:flex;align-items:center;gap:8px"><div class="wa-av" style="width:36px;height:36px;min-width:36px;margin:0;font-size:14px">'+(c.name||'ن')[0]+'</div><b>'+c.name+'</b></div><div style="display:flex;gap:6px"><button class="btn-g" style="padding:6px 10px" onclick="qCall(\''+c.num+'\',false)">📞</button><button class="btn-gr" style="padding:6px 10px" onclick="qCall(\''+c.num+'\',true)">📹</button></div></div>').join(''):'<div style="color:var(--mut);font-size:12px;text-align:center;padding:8px">مخاطبی ثبت نشده است</div>';
+  }
+
+  // ۴. جمع‌شونده کردن پنل مدیریت و جایگزینی مربع ؋ با «افغانی»
+  const adm=document.getElementById('adminBox'),prof=document.getElementById('t-prof');
+  if(adm&&prof&&adm.style.display!=='none'&&!document.getElementById('tgAdmBtn')){
+    adm.style.display='none';
+    const w=document.createElement('div');w.style.margin='10px 12px';
+    w.innerHTML='<button id="tgAdmBtn" class="btn-g" style="width:100%;border:1px solid #f59e0b;color:#fbbf24">🛡️ باز کردن پنل مدیریت (نرخ ارز و تبلیغات) ▼</button>';
+    prof.insertBefore(w,adm);
+    document.getElementById('tgAdmBtn').onclick=function(){
+      const h=adm.style.display==='none';adm.style.display=h?'block':'none';
+      this.textContent=h?'🛡️ بستن پنل مدیریت ▲':'🛡️ باز کردن پنل مدیریت (نرخ ارز و تبلیغات) ▼';
+    };
+  }
+  const sg=document.getElementById('saraiGrid');
+  if(sg)sg.innerHTML=sg.innerHTML.replace(/؋/g,'<small style="color:var(--mut)">افغانی</small>');
+})();
+</script>
 
 </body>
 </html>

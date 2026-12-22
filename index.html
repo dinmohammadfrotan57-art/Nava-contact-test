@@ -1722,7 +1722,7 @@ async function exportCardImg(mode) {
   };
 
   window.shareNavaInvite = function() {
-    const appLink = 'https://github.io';
+        const appLink = 'https://github.io';
     const text = `سلام! من از پیام‌رسان سریع و امن «نوا (Nava)» استفاده می‌کنم.\nآیدی من در نوا: ${myId || ''}\nاز طریق لینک زیر نصبش کن و پیام بده:\n${appLink}`;
     if (navigator.share) {
       navigator.share({ title: 'دعوت به پیام‌رسان نوا (Nava)', text: text, url: appLink }).catch(() => {});

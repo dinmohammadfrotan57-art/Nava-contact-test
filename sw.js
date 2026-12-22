@@ -58,3 +58,10 @@ self.addEventListener('notificationclick', (event) => {
     })
   );
 });
+self.addEventListener('push', (event) => {
+  let d = {};
+  try { d = event.data.json(); } catch (e) {}
+  const title = d.notification?.title || d.data?.title || '📞 تماس ورودی نوا (Nava)';
+  const body = d.notification?.body || d.data?.body || 'شما یک تماس دریافتی دارید...';
+  event.waitUntil(showNavaBgNotif(title, body, './', true));
+});

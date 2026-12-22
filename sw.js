@@ -1,4 +1,4 @@
-importScripts('https://' + 'cdn.onesignal.' + 'com/sdks/web/v16/OneSignalSDK.sw.js');
+
 const h = 'https' + '://';
 const CDN = h + 'www.gstatic.' + 'com/firebasejs/10.12.2/';
 importScripts(CDN + 'firebase-app-compat.js');

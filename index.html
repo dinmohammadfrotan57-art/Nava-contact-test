@@ -1670,6 +1670,108 @@ async function exportCardImg(mode) {
   }
 }
   </script>
+<!-- ===== پکیج حرفه‌ای: پیام‌های ذخیره‌شده + دعوت دوستان + قفل رمز ۴ رقمی ===== -->
+<div id="navaPinOverlay" style="display:none;position:fixed;inset:0;background:#0b141a;z-index:9999;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
+  <div style="font-size:44px;margin-bottom:10px">🔒</div>
+  <h3 style="color:#00c4b4;margin-bottom:6px">برنامه نوا قفل است</h3>
+  <p style="font-size:12px;color:#8696a0;margin-bottom:18px">لطفاً رمز ۴ رقمی خود را وارد کنید</p>
+  <input id="navaPinUnlockInp" type="password" inputmode="numeric" maxlength="4" placeholder="• • • •" style="max-width:180px;text-align:center;font-size:24px;letter-spacing:10px;margin-bottom:14px" oninput="checkNavaPin()">
+  <div id="navaPinErr" style="color:#f87171;font-size:12px;height:18px;margin-bottom:10px"></div>
+  <button class="btn-g" style="font-size:11px;margin-top:10px" onclick="if(confirm('با خروج از حساب، رمز قفل حذف می‌شود. ادامه می‌دهید؟')){localStorage.removeItem('nava_app_pin');logout();}">فراموشی رمز (خروج از حساب)</button>
+</div>
+
+<script>
+(function(){
+  // ۱. قفل رمز ۴ رقمی هنگام باز شدن برنامه
+  const savedPin = localStorage.getItem('nava_app_pin');
+  if (savedPin && localStorage.getItem('nava_id')) {
+    const ov = document.getElementById('navaPinOverlay');
+    if (ov) ov.style.display = 'flex';
+  }
+
+  window.checkNavaPin = function() {
+    const val = document.getElementById('navaPinUnlockInp').value.trim();
+    if (val.length === 4) {
+      if (val === localStorage.getItem('nava_app_pin')) {
+        document.getElementById('navaPinOverlay').style.display = 'none';
+        document.getElementById('navaPinUnlockInp').value = '';
+        document.getElementById('navaPinErr').textContent = '';
+      } else {
+        document.getElementById('navaPinErr').textContent = '❌ رمز اشتباه است!';
+        document.getElementById('navaPinUnlockInp').value = '';
+      }
+    }
+  };
+
+  window.setupNavaPin = function() {
+    const cur = localStorage.getItem('nava_app_pin');
+    if (cur) {
+      if (confirm('قفل رمز عبور هم‌اکنون فعال است. آیا می‌خواهید آن را غیرفعال کنید؟')) {
+        localStorage.removeItem('nava_app_pin');
+        alert('🔓 قفل رمز عبور غیرفعال شد.');
+        updPinBtnLabel();
+      }
+      return;
+    }
+    const p1 = prompt('یک رمز ۴ رقمی (فقط عدد) برای قفل برنامه وارد کنید:');
+    if (!p1) return;
+    if (!/^\d{4}$/.test(p1.trim())) return alert('لطفاً دقیقاً ۴ رقم عددی وارد کنید (مثلاً 1234)');
+    localStorage.setItem('nava_app_pin', p1.trim());
+    alert('✅ قفل رمز ۴ رقمی با موفقیت فعال شد!');
+    updPinBtnLabel();
+  };
+
+  window.shareNavaInvite = function() {
+    const appLink = 'https://github.io';
+    const text = `سلام! من از پیام‌رسان سریع و امن «نوا (Nava)» استفاده می‌کنم.\nآیدی من در نوا: ${myId || ''}\nاز طریق لینک زیر نصبش کن و پیام بده:\n${appLink}`;
+    if (navigator.share) {
+      navigator.share({ title: 'دعوت به پیام‌رسان نوا (Nava)', text: text, url: appLink }).catch(() => {});
+    } else {
+      navigator.clipboard.writeText(text);
+      alert('✅ متن دعوت‌نامه و لینک برنامه کپی شد! می‌توانید در واتساپ یا تلگرام برای دوستانتان بفرستید.');
+    }
+  };
+
+  function updPinBtnLabel() {
+    const b = document.getElementById('navaPinSetBtn');
+    if (b) b.textContent = localStorage.getItem('nava_app_pin') ? '🔒 قفل رمز: فعال' : '🔓 تنظیم رمز ۴ رقمی';
+  }
+
+  // ۲. افزودن دکمه‌های «دعوت دوستان» و «قفل رمز» به بخش پروفایل
+  const profActions = document.querySelector('#t-prof #myId')?.nextElementSibling;
+  if (profActions && !document.getElementById('navaInviteBtn')) {
+    profActions.style.flexWrap = 'wrap';
+    const invBtn = document.createElement('button');
+    invBtn.id = 'navaInviteBtn';
+    invBtn.className = 'btn-b';
+    invBtn.style.cssText = 'padding:5px 10px;font-size:11px';
+    invBtn.textContent = '📤 دعوت دوستان';
+    invBtn.onclick = shareNavaInvite;
+
+    const pinBtn = document.createElement('button');
+    pinBtn.id = 'navaPinSetBtn';
+    pinBtn.className = 'btn-g';
+    pinBtn.style.cssText = 'padding:5px 10px;font-size:11px;border-color:#00c4b4;color:#00c4b4';
+    pinBtn.onclick = setupNavaPin;
+
+    profActions.appendChild(invBtn);
+    profActions.appendChild(pinBtn);
+    updPinBtnLabel();
+  }
+
+  // ۳. افزودن خودکار «☁️ پیام‌های ذخیره‌شده» به لیست مخاطبین کاربر
+  setTimeout(() => {
+    if (typeof myId !== 'undefined' && myId && Array.isArray(cnts)) {
+      const hasSaved = cnts.some(c => cleanId(c.num) === myId);
+      if (!hasSaved) {
+        cnts.unshift({ name: '☁️ پیام‌های ذخیره‌شده', num: myId, raw: myId });
+        localStorage.setItem('n_cnts', JSON.stringify(cnts));
+        if (typeof rndC === 'function') rndC();
+      }
+    }
+  }, 1200);
+})();
+</script>
 
 </body
 </html>

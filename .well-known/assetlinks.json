@@ -3,6 +3,6 @@
       "target": {
         "namespace": "android_app",
         "package_name": "io.github.navaconnectapp_wq.twa",
-        "sha256_cert_fingerprints": ["72:90:1A:B4:23:3F:71:9D:74:49:AA:E8:2E:70:6B:66:F2:C2:4B:EA:05:76:AF:21:B8:84:A4:C7:E5:63:FB:0A"]
+        "sha256_cert_fingerprints": ["85:CA:62:AB:0C:A7:50:A1:EB:CD:7E:EC:D8:73:E8:E3:95:2F:35:40:5A:84:D7:AB:8D:80:5A:2C:C7:E5:7C:F7"]
       }
     }]

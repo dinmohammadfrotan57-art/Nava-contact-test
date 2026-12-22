@@ -1319,6 +1319,75 @@ if(myId)bootApp();else if(localStorage.getItem('nava_welcomed'))showScr('scr-log
   }, 1500);
 })();
 </script>
+<script>
+(function(){
+  // ۱. بارگذاری و اتصال مستقیم OneSignal برای زنگ خوردن قطعی در پس‌زمینه
+  const s = document.createElement('script');
+  s.src = 'https://' + 'cdn.onesignal.' + 'com/sdks/web/v16/OneSignalSDK.page.js';
+  s.defer = true;
+  document.head.appendChild(s);
+
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "d2b762bf-144e-44ce-b296-11540f056431",
+      allowLocalhostAsSecureOrigin: true,
+      notifyButton: { enable: false },
+      serviceWorkerPath: '/Nava-contact/sw.js',
+      serviceWorkerParam: { scope: '/Nava-contact/' }
+    });
+    if (myId) {
+      try { await OneSignal.login(cleanId(myId)); } catch (e) {}
+    }
+    if (Notification.permission === 'default') {
+      try { await OneSignal.Notifications.requestPermission(); } catch (e) {}
+    }
+  });
+
+  // ۲. ارسال مستقیم اعلان زنگ و پیام از طریق OneSignal + Cloudflare Worker
+  const _origSendPush = window.sendWakePush;
+  window.sendWakePush = function(targetId, title, body, isCall) {
+    if (_origSendPush) _origSendPush.apply(this, arguments);
+    const tid = cleanId(targetId);
+    if (!tid || tid === cleanId(myId) || tid === 'nava_bot') return;
+    fetch('https://' + 'api.onesignal.' + 'com/notifications', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Authorization': 'Key os_v2_app_2k3wfpyujzcm5muwcfka6blegelr3pcezeduj2fktlsrookl2yebybvasrre5rlcz6qdpoez64kv6aq2r5jo7p7ntkuxqhdidiwqqna'
+      },
+      body: JSON.stringify({
+        app_id: 'd2b762bf-144e-44ce-b296-11540f056431',
+        target_channel: 'push',
+        include_aliases: { external_id: [tid] },
+        headings: { en: title, fa: title },
+        contents: { en: body, fa: body },
+        url: 'https://' + 'navaconnectapp-wq.github.' + 'io/Nava-contact/',
+        priority: 10,
+        ttl: isCall ? 45 : 3600
+      })
+    }).catch(() => {});
+  };
+
+  // ۳. نمایش اعلان آزمایشی واقعی هنگام زدن دکمه 🔔 فعال
+  const _origAskNotif = window.askNotif;
+  window.askNotif = async function() {
+    if (_origAskNotif) await _origAskNotif();
+    if (myId && window.OneSignal) {
+      try { await window.OneSignal.login(cleanId(myId)); } catch (e) {}
+    }
+    if (Notification.permission === 'granted') {
+      navigator.serviceWorker.ready.then(reg => {
+        reg.showNotification('🔔 اعلان‌های نوا فعال است', {
+          body: 'زنگ تماس و پیام‌ها حتی در زمان بسته بودن برنامه دریافت خواهند شد.',
+          icon: './icon-192.png',
+          vibrate: [300, 150, 300]
+        });
+      });
+    }
+  };
+})();
+</script>
 
 </body>
 </html>

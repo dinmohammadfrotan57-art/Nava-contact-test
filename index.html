@@ -1388,6 +1388,45 @@ if(myId)bootApp();else if(localStorage.getItem('nava_welcomed'))showScr('scr-log
   };
 })();
 </script>
+<script>
+(function(){
+  const btn = document.getElementById('ntfBtn');
+  if (!btn) return;
+  btn.onclick = async function(e) {
+    e.stopImmediatePropagation();
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') return alert('اجازه اعلان داده نشد');
+    this.textContent = '⏳ تست سرور...';
+    try {
+      const reg = await navigator.serviceWorker.register('/Nava-contact/sw.js');
+      await navigator.serviceWorker.ready;
+      const tok = await window.fcmMessaging.getToken({
+        vapidKey: 'BFzv7GRE_5eEX2ve98fgLbOA4prCwkQhBODJOpkLcloyGm5sp6EwvZVTXCqWSbHXI-l_xCibBGhUGeHDUE-lQaI',
+        serviceWorkerRegistration: reg
+      });
+      if (!tok) return alert('❌ توکن فایربیس ساخته نشد');
+      await fetch(DB + '/users/' + cleanId(myId) + '/fcmToken.json', {
+        method: 'PUT', body: JSON.stringify(tok)
+      });
+      const res = await fetch('https://broad-lake-506a.nava-connect-app' + '.workers.dev', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token: tok,
+          callerName: 'تست زنگ نوا',
+          callerId: myId,
+          isVideo: true
+        })
+      });
+      const txt = await res.text();
+      this.textContent = '🔔 فعال';
+      alert('پاسخ سرور: ' + res.status + '\n' + txt);
+    } catch (err) {
+      alert('خطا: ' + err.message);
+    }
+  };
+})();
+</script>
 
 </body>
 </html>

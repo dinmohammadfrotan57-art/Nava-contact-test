@@ -1029,6 +1029,98 @@ if(myId)bootApp();else if(localStorage.getItem('nava_welcomed'))showScr('scr-log
   }, 1200);
 })();
 </script>
+<script>
+(function(){
+  // ۱. جابه‌جایی دکمه «باز کردن پنل مدیریت» به زیر باکس پروفایل (تا عکس پروفایل همیشه ثابت بالا بماند)
+  const tgBtn = document.getElementById('tgAdmBtn');
+  const admBox = document.getElementById('adminBox');
+  const profTab = document.getElementById('t-prof');
+  if (tgBtn && admBox && profTab) {
+    const firstCard = profTab.querySelector('.box:not(#adminBox):not(#saraiGrid)');
+    if (firstCard && firstCard.nextSibling) {
+      profTab.insertBefore(tgBtn.parentElement, firstCard.nextSibling);
+      profTab.insertBefore(admBox, tgBtn.parentElement.nextSibling);
+    }
+  }
+
+  // ۲. صدای بوق آزاد رسا و فوری در لحظه زدن دکمه تماس صوتی یا تصویری
+  function playLoudDialBeep() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(425, now);
+      g.gain.setValueAtTime(0.01, now);
+      g.gain.linearRampToValueAtTime(0.65, now + 0.05);
+      g.gain.setValueAtTime(0.65, now + 1.5);
+      g.gain.linearRampToValueAtTime(0.001, now + 1.6);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(now); o.stop(now + 1.65);
+    } catch (e) {}
+  }
+
+  window.startDialTone = function() {
+    window.stopDialTone();
+    playLoudDialBeep();
+    dialTmr = setInterval(() => {
+      if (pc && !pc.currentRemoteDescription) playLoudDialBeep();
+      else window.stopDialTone();
+    }, 3400);
+  };
+
+  // ۳. اعلان صوتی (دینگ) و نشانگر سبز پیام جدید وقتی بیرون از چت یا در تب دیگر هستی
+  function playMsgChime() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(880, now);
+      o.frequency.exponentialRampToValueAtTime(1320, now + 0.14);
+      g.gain.setValueAtTime(0.45, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(now); o.stop(now + 0.36);
+    } catch (e) {}
+  }
+
+  let knownMsgCounts = {}, firstMsgScan = true;
+  setInterval(async () => {
+    if (!myId || !Array.isArray(cnts)) return;
+    let badgeChanged = false;
+    for (const c of cnts) {
+      if (!c || !c.num) continue;
+      const cid = cleanId(c.num);
+      if (cid === cleanId(myId)) continue;
+      const data = await dbGet('chats/' + roomKey(myId, cid));
+      if (!data) continue;
+      const incoming = Object.values(data).filter(m => m && cleanId(m.from) !== cleanId(myId));
+      const count = incoming.length;
+      if (firstMsgScan) {
+        knownMsgCounts[cid] = count;
+      } else if (count > (knownMsgCounts[cid] || 0)) {
+        const diff = count - (knownMsgCounts[cid] || 0);
+        knownMsgCounts[cid] = count;
+        if (cleanId(activeChat) !== cid) {
+          unreadMap[cid] = (unreadMap[cid] || 0) + diff;
+          badgeChanged = true;
+          playMsgChime();
+          if (navigator.vibrate) navigator.vibrate([250, 100, 250]);
+          const last = incoming[incoming.length - 1];
+          showNotif('💬 ' + (c.name || cid), last?.txt ? String(last.txt).slice(0, 50) : 'پیام جدید دریافت شد');
+        }
+      }
+    }
+    firstMsgScan = false;
+    if (badgeChanged) rndC();
+  }, 2500);
+})();
+</script>
 
 </body>
 </html>

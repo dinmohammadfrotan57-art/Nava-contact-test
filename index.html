@@ -1388,7 +1388,7 @@ if(myId)bootApp();else if(localStorage.getItem('nava_welcomed'))showScr('scr-log
   };
 })();
 </script>
-<script>
+  <script>
 (function(){
   const btn = document.getElementById('ntfBtn');
   if (!btn) return;
@@ -1396,15 +1396,17 @@ if(myId)bootApp();else if(localStorage.getItem('nava_welcomed'))showScr('scr-log
     e.stopImmediatePropagation();
     const perm = await Notification.requestPermission();
     if (perm !== 'granted') return alert('اجازه اعلان داده نشد');
-    this.textContent = '⏳ تست سرور...';
+    this.textContent = '⏳ بازسازی توکن...';
     try {
       const reg = await navigator.serviceWorker.register('/Nava-contact/sw.js');
       await navigator.serviceWorker.ready;
+      // حذف توکن خراب قبلی و ساخت توکن کاملاً تازه
+      try { await window.fcmMessaging.deleteToken(); } catch (err) {}
       const tok = await window.fcmMessaging.getToken({
         vapidKey: 'BFzv7GRE_5eEX2ve98fgLbOA4prCwkQhBODJOpkLcloyGm5sp6EwvZVTXCqWSbHXI-l_xCibBGhUGeHDUE-lQaI',
         serviceWorkerRegistration: reg
       });
-      if (!tok) return alert('❌ توکن فایربیس ساخته نشد');
+      if (!tok) return alert('❌ توکن جدید ساخته نشد');
       await fetch(DB + '/users/' + cleanId(myId) + '/fcmToken.json', {
         method: 'PUT', body: JSON.stringify(tok)
       });
@@ -1428,5 +1430,5 @@ if(myId)bootApp();else if(localStorage.getItem('nava_welcomed'))showScr('scr-log
 })();
 </script>
 
-</body>
+</bbody
 </html>

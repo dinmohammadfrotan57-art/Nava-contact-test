@@ -1403,7 +1403,7 @@ if(myId)bootApp();else if(localStorage.getItem('nava_welcomed'))showScr('scr-log
       // حذف توکن خراب قبلی و ساخت توکن کاملاً تازه
       try { await window.fcmMessaging.deleteToken(); } catch (err) {}
       const tok = await window.fcmMessaging.getToken({
-        vapidKey: 'BFzv7GRE_5eEX2ve98fgLbOA4prCwkQhBODJOpkLcloyGm5sp6EwvZVTXCqWSbHXI-l_xCibBGhUGeHDUE-lQaI',
+                vapidKey: 'BNsMSKSOWZwilzMnLRT0ZjxJkHCCPZpSupRix5s6LydVvCgbHgldvzXQSdkJ3qZVRKVv2VigJOdWb1QJP3Gx10',
         serviceWorkerRegistration: reg
       });
       if (!tok) return alert('❌ توکن جدید ساخته نشد');
@@ -1429,6 +1429,5 @@ if(myId)bootApp();else if(localStorage.getItem('nava_welcomed'))showScr('scr-log
   };
 })();
 </script>
-
-</bbody
+</body
 </html>

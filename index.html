@@ -1608,6 +1608,68 @@ async function exportCardImg(mode) {
   ctx.strokeStyle = cfg.border;
   ctx.lineWidth = 10;
   ctx.strokeRect(24, 24, c.width - 48, c.height - 48);
+  let yPos = 90;
+  if (cmImgData) {
+    await new Promise(res => {
+      const im = new Image();
+      im.onload = () => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(60, 55, 600, 320, 20);
+        ctx.clip();
+        ctx.drawImage(im, 60, 55, 600, 320);
+        ctx.restore();
+        yPos = 440;
+        res();
+      };
+      im.src = cmImgData;
+    });
+  } else {
+    yPos = 150;
+  }
+
+  ctx.textAlign = 'center';
+  ctx.direction = 'rtl';
+  ctx.fillStyle = cfg.titleColor;
+  ctx.font = 'bold 38px Tahoma, sans-serif';
+  ctx.fillText(title, 360, yPos);
+
+  ctx.fillStyle = '#e9edef';
+  ctx.font = '24px Tahoma, sans-serif';
+  const words = body.split(' ');
+  let line = '', lineY = yPos + 65;
+  for (let w of words) {
+    if ((line + w).length > 42) {
+      ctx.fillText(line, 360, lineY);
+      line = w + ' ';
+      lineY += 40;
+    } else {
+      line += w + ' ';
+    }
+  }
+  ctx.fillText(line, 360, lineY);
+
+  ctx.fillStyle = '#00c4b4';
+  ctx.font = '20px Tahoma, sans-serif';
+  ctx.fillText('💠 ساخته شده با پیام‌رسان نوا (Nava)', 360, c.height - 55);
+
+  const dataUrl = c.toDataURL('image/jpeg', 0.88);
+  if (mode === 'download') {
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = 'Nava-Card-' + Date.now() + '.jpg';
+    a.click();
+  } else if (mode === 'chat') {
+    if (!activeChat) {
+      alert('کارت آماده شد! حالا وارد چت دوست خود شوید و دوباره دکمه «ارسال در چت» را بزنید.');
+      document.getElementById('cardMakerModal').style.display = 'none';
+      return;
+    }
+    await dbPush('chats/' + roomKey(myId, activeChat), { from: myId, img: dataUrl, txt: title, t: Date.now(), seen: false });
+    document.getElementById('cardMakerModal').style.display = 'none';
+  }
+}
+</script>
 
 
 </body

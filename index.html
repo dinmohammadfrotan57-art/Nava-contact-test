@@ -1429,5 +1429,186 @@ if(myId)bootApp();else if(localStorage.getItem('nava_welcomed'))showScr('scr-log
   };
 })();
 </script>
+  <!-- ===== پکیج کامل کارت‌ساز نوا (تک‌تکه کپی کنید و قبل از </body> بگذارید) ===== -->
+<div id="cardMakerModal" class="modal-ov" style="overflow-y:auto;justify-content:flex-start;padding-top:16px">
+  <div class="box" style="width:100%;max-width:400px;margin:0 auto 24px;border:1.5px solid var(--cyan)">
+    <div class="row" style="margin-bottom:10px">
+      <b style="color:var(--cyan);font-size:15px">🎴 کارت‌ساز اختصاصی نوا</b>
+      <button class="btn-g" style="padding:5px 10px" onclick="document.getElementById('cardMakerModal').style.display='none'">✕</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px" id="cmCatBtns">
+      <button class="btn-b" style="padding:8px 4px;font-size:11px" onclick="setCmCat('bday',this)">🎂 تولد</button>
+      <button class="btn-g" style="padding:8px 4px;font-size:11px" onclick="setCmCat('wed',this)">💍 عروسی</button>
+      <button class="btn-g" style="padding:8px 4px;font-size:11px" onclick="setCmCat('eid',this)">🌙 عیدی</button>
+      <button class="btn-g" style="padding:8px 4px;font-size:11px" onclick="setCmCat('cond',this)">🖤 تسلیت</button>
+    </div>
+
+    <div style="font-size:11px;color:var(--mut);margin-bottom:5px">✨ انتخاب جمله آماده (۱ تا ۸):</div>
+    <div id="cmPresets" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px"></div>
+
+    <div id="cmPreview" style="border-radius:16px;padding:18px 14px;text-align:center;background:linear-gradient(145deg,#0f292e,#071318);border:2px solid #d4af37;position:relative;margin-bottom:10px">
+      <img id="cmUserImg" style="display:none;width:100%;max-height:170px;object-fit:cover;border-radius:12px;margin-bottom:12px;border:1.5px solid rgba(212,175,55,0.5)">
+      <div id="cmTitleOut" style="font-size:19px;font-weight:bold;color:#fbbf24;margin-bottom:8px">تولدت مبارک عزیز دل 🎂</div>
+      <div id="cmBodyOut" style="font-size:13px;color:#e9edef;line-height:1.7;margin-bottom:14px">با بهترین آرزوها از طرف من؛ همیشه شاد و سلامت باشی</div>
+      <div style="font-size:11px;color:#00c4b4;border-top:1px solid rgba(255,255,255,0.1);padding-top:8px">💠 ساخته شده با پیام‌رسان نوا (Nava)</div>
+    </div>
+
+    <input id="cmTitleInp" placeholder="عنوان کارت..." style="margin-bottom:7px;font-size:13px" oninput="updCmPreview()">
+    <input id="cmBodyInp" placeholder="متن دلخواه شما..." style="margin-bottom:8px;font-size:13px" oninput="updCmPreview()">
+
+    <div style="display:flex;gap:6px;margin-bottom:10px">
+      <button class="btn-g" style="flex:1;font-size:12px" onclick="document.getElementById('cmImgInp').click()">🖼️ افزودن عکس به کارت</button>
+      <button class="btn-g" style="font-size:12px" onclick="clrCmImg()">حذف عکس</button>
+      <input id="cmImgInp" type="file" accept="image/*" style="display:none" onchange="loadCmImg(this)">
+    </div>
+
+    <div style="display:flex;gap:8px">
+      <button class="btn-b" style="flex:1" onclick="exportCardImg('download')">📥 ذخیره در گالری</button>
+      <button class="btn-gr" style="flex:1" onclick="exportCardImg('chat')">➤ ارسال در چت</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const row = document.querySelector('#t-chats .pill-row');
+  if (row && !document.getElementById('navaCardBtn')) {
+    const b = document.createElement('button');
+    b.id = 'navaCardBtn';
+    b.className = 'pill-btn';
+    b.style.cssText = 'background:rgba(245,158,11,0.18);border-color:#f59e0b;color:#fbbf24';
+    b.textContent = '🎴 کارت تبریک';
+    b.onclick = openCardMaker;
+    row.appendChild(b);
+  }
+})();
+
+const CM_DATA = {
+  bday: {
+    bg: ['#0f292e', '#071318'], border: '#d4af37', titleColor: '#fbbf24',
+    items: [
+      { t: 'تولدت مبارک عزیز دل 🎂', b: 'با بهترین آرزوها از طرف من؛ همیشه شاد، سلامت و موفق باشی.' },
+      { t: 'میلادت فرخنده باد 🎉', b: 'امروز قشنگ‌ترین روز دنیاست چون تو به دنیا آمدی. تولدت مبارک!' },
+      { t: 'یک سال بزرگ‌تر و درخشان‌تر ✨', b: 'آرزو می‌کنم تمام رویاهایت در این سال جدید به حقیقت بپیوندد.' },
+      { t: 'تولدت مبارک رفیق جان 🥳', b: 'رفاقتت بزرگ‌ترین نعمت زندگی است؛ صد سال به این سال‌ها!' },
+      { t: 'جشن میلادت مبارک 🎁', b: 'لبخندت همیشگی، دلت آرام و لحظه‌هایت سرشار از شادی باد.' },
+      { t: 'تولدت مبارک بهترینم 💖', b: 'دنیا با وجود تو جای قشنگ‌تری است. بهترین‌ها نصیب قلبت باشد.' },
+      { t: 'سالروز زمینی شدنت مبارک 🌟', b: 'برایت عمری با عزت، سلامتی کامل و موفقیت‌های بی‌پایان آرزومندم.' },
+      { t: 'تولدت هزاران بار مبارک 🎈', b: 'امیدوارم تک‌تک روزهای پیش رویت پر از خبرهای خوب و شیرین باشد.' }
+    ]
+  },
+  wed: {
+    bg: ['#2a1428', '#120914'], border: '#f472b6', titleColor: '#fbcfe8',
+    items: [
+      { t: 'پیوندتان مبارک عروس و داماد 💍', b: 'آغاز زندگی مشترک‌تان سرشار از عشق، آرامش و خوشبختی باد.' },
+      { t: 'آغاز یک عشق جاودانه ❤️', b: 'با آرزوی بهترین روزها در کنار هم؛ پیوند آسمانی‌تان مبارک.' },
+      { t: 'خوشبختی همیشگی نصیب‌تان 💐', b: 'امیدوارم در کنار هم به تمام آرزوهای زیبایتان برسید. مبارک باد!' },
+      { t: 'شب عروسی‌تان پرنور و شاد ✨', b: 'زندگی مشترک‌تان پر از برکت، لبخند و تفاهم همیشگی باشد.' },
+      { t: 'پیوند دل‌هایتان مبارک 🕊️', b: 'عشق‌تان پایدار و خانه‌تان همیشه گرم و پر از مهر و صفا باد.' },
+      { t: 'مبارک باد این وصال زیبا 🥂', b: 'از صمیم قلب برایتان سعادت، سلامتی و خوشبختی آرزو می‌کنم.' },
+      { t: 'به پای هم پیر شوید 💑', b: 'زندگی جدیدتان سرآغاز زیباترین فصل‌های عشق و آرامش باشد.' },
+      { t: 'تبریک صمیمانه بابت ازدواج‌تان 🌸', b: 'دعا می‌کنم سایه عشق و خوشبختی همیشه بر سر زندگی‌تان باشد.' }
+    ]
+  },
+  eid: {
+    bg: ['#0d2e22', '#061712'], border: '#10b981', titleColor: '#34d399',
+    items: [
+      { t: 'عیدتان مبارک و فرخنده باد 🌙', b: 'طاعات و عبادات‌تان قبول درگاه حق؛ عیدی سرشار از برکت برایتان آرزومندم.' },
+      { t: 'حلول عید سعید مبارک ✨', b: 'دلتان شاد، لبتان خندان و روزگارتان پر از خیر و برکت الهی باد.' },
+      { t: 'عید بر شما و خانواده محترم مبارک 🕌', b: 'سلامتی، آرامش و شادی مهمان همیشگی خانه شما باشد.' },
+      { t: 'بهترین آرزوها در این عید زیبا 🌺', b: 'امیدوارم این عید سرآغاز بهترین اتفاق‌ها و موفقیت‌ها در زندگی‌تان باشد.' },
+      { t: 'عیدتان سرشار از شادی و مهر 💚', b: 'خداوند در این روزهای مبارک بهترین تقدیرها را برایتان رقم بزند.' },
+      { t: 'تبریک صمیمانه به مناسبت عید 🌟', b: 'با آرزوی روزهایی پر از لبخند، سلامتی و پیروزی برای شما عزیز.' },
+      { t: 'عید سعید بر همه مبارک باد 🎊', b: 'لحظه‌هایتان شیرین، سفره‌تان پربرکت و دل‌هایتان بی‌غم باد.' },
+      { t: 'عیدتان مبارک عزیز دل 🤍', b: 'به یاد شما هستیم و بهترین دعاها را در این روز عزیز تقدیم‌تان می‌کنیم.' }
+    ]
+  },
+  cond: {
+    bg: ['#18181b', '#09090b'], border: '#94a3b8', titleColor: '#e2e8f0',
+    items: [
+      { t: 'انا لله و انا الیه راجعون 🖤', b: 'درگذشت عزیز سفرکرده را به شما و خانواده محترم صمیمانه تسلیت عرض می‌نماییم.' },
+      { t: 'تسلیت صمیمانه ما را بپذیرید 🕯️', b: 'از خداوند متعال برای آن مرحوم علو درجات و برای بازماندگان صبر جمیل آرزومندیم.' },
+      { t: 'با نهایت تأسف و تأثر 🖤', b: 'مصیبت وارده را تسلیت گفته و خود را در غم بزرگ شما شریک می‌دانیم.' },
+      { t: 'روحش شاد و یادش گرامی باد 🥀', b: 'امیدوارم خداوند به قلب داغدار شما صبر، آرامش و شکیبایی عطا فرماید.' },
+      { t: 'عرض تسلیت و ابراز همدردی 🕊️', b: 'غم از دست دادن عزیز بسیار سنگین است؛ ما را در اندوه خود شریک بدانید.' },
+      { t: 'بقای عمر بازماندگان باد 🖤', b: 'برای آن عزیز سفرکرده آمرزش الهی و رحمت واسعه مسئلت داریم.' },
+      { t: 'همدردی صمیمانه از طرف من 🕯️', b: 'خداوند روح پاکش را قرین رحمت خویش قرار دهد و به شما صبر عنایت کند.' },
+      { t: 'تسلیت به خانواده داغدار 🥀', b: 'از درگاه ایزد منان آرامش خاطر برای شما و مغفرت برای آن مرحوم آرزومندیم.' }
+    ]
+  }
+};
+
+let curCmCat = 'bday', cmImgData = null;
+
+function openCardMaker() {
+  document.getElementById('cardMakerModal').style.display = 'flex';
+  setCmCat('bday', document.querySelector('#cmCatBtns button'));
+}
+
+function setCmCat(cat, btn) {
+  curCmCat = cat;
+  document.querySelectorAll('#cmCatBtns button').forEach(b => b.className = 'btn-g');
+  if (btn) btn.className = 'btn-b';
+  const cfg = CM_DATA[cat];
+  const prev = document.getElementById('cmPreview');
+  prev.style.background = `linear-gradient(145deg, ${cfg.bg[0]}, ${cfg.bg[1]})`;
+  prev.style.borderColor = cfg.border;
+  document.getElementById('cmTitleOut').style.color = cfg.titleColor;
+
+  const pBox = document.getElementById('cmPresets');
+  pBox.innerHTML = cfg.items.map((it, idx) =>
+    `<button class="pill-btn" style="font-size:11px;height:30px" onclick="pickCmPreset(${idx})">${idx + 1}. ${it.t.slice(0, 16)}...</button>`
+  ).join('');
+  pickCmPreset(0);
+}
+
+function pickCmPreset(idx) {
+  const it = CM_DATA[curCmCat].items[idx];
+  document.getElementById('cmTitleInp').value = it.t;
+  document.getElementById('cmBodyInp').value = it.b;
+  updCmPreview();
+}
+
+function updCmPreview() {
+  document.getElementById('cmTitleOut').textContent = document.getElementById('cmTitleInp').value || ' ';
+  document.getElementById('cmBodyOut').textContent = document.getElementById('cmBodyInp').value || ' ';
+}
+
+async function loadCmImg(inp) {
+  const f = inp.files && inp.files[0];
+  if (!f) return;
+  cmImgData = await compImg(f, 600, 0.8);
+  const im = document.getElementById('cmUserImg');
+  im.src = cmImgData;
+  im.style.display = 'block';
+}
+
+function clrCmImg() {
+  cmImgData = null;
+  document.getElementById('cmUserImg').style.display = 'none';
+  document.getElementById('cmImgInp').value = '';
+}
+
+async function exportCardImg(mode) {
+  const cfg = CM_DATA[curCmCat];
+  const title = document.getElementById('cmTitleInp').value.trim();
+  const body = document.getElementById('cmBodyInp').value.trim();
+  const c = document.createElement('canvas');
+  c.width = 720;
+  c.height = cmImgData ? 860 : 540;
+  const ctx = c.getContext('2d');
+
+  const grd = ctx.createLinearGradient(0, 0, 720, c.height);
+  grd.addColorStop(0, cfg.bg[0]);
+  grd.addColorStop(1, cfg.bg[1]);
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  ctx.strokeStyle = cfg.border;
+  ctx.lineWidth = 10;
+  ctx.strokeRect(24, 24, c.width - 48, c.height - 48);
+
+
 </body
 </html>

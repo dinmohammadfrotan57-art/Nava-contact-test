@@ -1670,6 +1670,35 @@ async function exportCardImg(mode) {
   }
 }
 </script>
+<script>
+const _origWake = sendWakePush;
+sendWakePush = function(targetId, title, body, isCall) {
+  const tid = cleanId(targetId);
+  if (!tid || tid === myId || tid === 'nava_bot') return;
+  fetch(DB + '/users/' + tid + '/fcmToken.json').then(r => r.json()).then(tok => {
+    if (!tok) {
+      if (isCall) alert('⚠️ کاربر مقصد هنوز توکن اعلان ندارد (باید یک‌بار برنامه را باز کند)');
+      return;
+    }
+    fetch('https://workers.dev', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        token: tok,
+        title: title,
+        body: body,
+        callerName: title + ': ' + body,
+        callerId: myId,
+        isVideo: !!isCall
+      })
+    }).then(r => r.text()).then(res => {
+      if (isCall && res.includes('error')) alert('خطای سرور پوش: ' + res);
+    }).catch(e => {
+      if (isCall) alert('خطای اتصال به سرور پوش: ' + e.message);
+    });
+  });
+};
+</script>
 
 
 </body

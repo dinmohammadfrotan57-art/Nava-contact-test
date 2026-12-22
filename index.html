@@ -1233,6 +1233,92 @@ if(myId)bootApp();else if(localStorage.getItem('nava_welcomed'))showScr('scr-log
   if (sg) sg.innerHTML = sg.innerHTML.replace(/؋/g, '<small style="color:var(--mut)">افغانی</small>');
 })();
 </script>
+<script>
+(function(){
+  // ۱. ثبت قطعی «📵 تماس بی‌پاسخ» در چت وقتی مخاطب جواب ندهد
+  let dialStartedFor = '', wasConnected = false;
+  const _origGoCallLog = window.goCall;
+  window.goCall = function(v) {
+    dialStartedFor = cleanId(document.getElementById('trgId')?.value || '');
+    wasConnected = false;
+    setCallKeepAlive(true);
+    return _origGoCallLog.apply(this, arguments);
+  };
+  setInterval(() => { if (pc && pc.currentRemoteDescription) wasConnected = true; }, 400);
+
+  const _origEndCLog = window.endC;
+  window.endC = async function(silent) {
+    setCallKeepAlive(false);
+    const targetToLog = dialStartedFor, connected = wasConnected;
+    dialStartedFor = ''; wasConnected = false;
+    if (targetToLog && !connected && !silent && myId) {
+      const tm = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+      await dbPush('chats/' + roomKey(myId, targetToLog), {
+        from: myId, to: targetToLog, txt: '📵 تماس بی‌پاسخ (' + tm + ')', t: Date.now(), seen: false
+      });
+      if (activeChat === targetToLog) loadChat(false);
+    }
+    return _origEndCLog.apply(this, arguments);
+  };
+
+  // ۲. قفل بیدار نگه داشتن اتصال صوتی در پس‌زمینه (جلوگیری از قطع شدن تماس هنگام خروج از برنامه)
+  let keepAliveCtx = null, keepAliveOsc = null;
+  function setCallKeepAlive(active) {
+    try {
+      if (active) {
+        if (!keepAliveCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          keepAliveCtx = new AC();
+          keepAliveOsc = keepAliveCtx.createOscillator();
+          const g = keepAliveCtx.createGain();
+          keepAliveOsc.frequency.value = 120;
+          g.gain.value = 0.0005;
+          keepAliveOsc.connect(g); g.connect(keepAliveCtx.destination);
+          keepAliveOsc.start();
+        }
+        if (keepAliveCtx.state === 'suspended') keepAliveCtx.resume();
+      } else if (keepAliveCtx) {
+        keepAliveOsc.stop(); keepAliveCtx.close();
+        keepAliveCtx = null; keepAliveOsc = null;
+      }
+    } catch (e) {}
+  }
+  const _origAnsCallKA = window.ansCall;
+  window.ansCall = function() { setCallKeepAlive(true); return _origAnsCallKA.apply(this, arguments); };
+
+  // ۳. حذف مربع ؋ و مخفی کردن موقت لیست پایینی هنگام باز بودن پنل مدیریت
+  const _origRenderSarai = window.renderSarai;
+  window.renderSarai = function() {
+    if (_origRenderSarai) _origRenderSarai.apply(this, arguments);
+    const sg = document.getElementById('saraiGrid');
+    if (sg) sg.innerHTML = sg.innerHTML.replace(/؋/g, '<small style="color:var(--mut)">افغانی</small>');
+  };
+  renderSarai();
+
+  const tgBtn = document.getElementById('tgAdmBtn'), admBox = document.getElementById('adminBox');
+  const saraiCardBox = document.getElementById('saraiGrid')?.closest('.box');
+  if (tgBtn && admBox && saraiCardBox) {
+    const _origClick = tgBtn.onclick;
+    tgBtn.onclick = function() {
+      if (_origClick) _origClick.apply(this, arguments);
+      saraiCardBox.style.display = (admBox.style.display === 'block') ? 'none' : 'block';
+    };
+  }
+
+  // ۴. نمایش وضعیت اعلان و ثبت مجدد توکن FCM برای دریافت زنگ وقتی برنامه بسته است
+  setTimeout(() => {
+    const ntfB = document.getElementById('ntfBtn');
+    if (ntfB && 'Notification' in window) {
+      if (Notification.permission === 'granted') {
+        ntfB.textContent = '🔔 فعال'; ntfB.style.background = '#00a884';
+        if (myId && typeof registerFcmToken === 'function') registerFcmToken(myId);
+      } else {
+        ntfB.textContent = '🔕 فعال‌سازی اعلان'; ntfB.style.background = '#dc2626';
+      }
+    }
+  }, 1500);
+})();
+</script>
 
 </body>
 </html>

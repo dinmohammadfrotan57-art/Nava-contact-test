@@ -1,6 +1,3 @@
-importScripts('https://' + 'cdn.onesignal.' + 'com/sdks/web/v16/OneSignalSDK.sw.js');
-
-
 const h = 'https' + '://';
 const CDN = h + 'www.gstatic.' + 'com/firebasejs/10.12.2/';
 importScripts(CDN + 'firebase-app-compat.js');
@@ -18,31 +15,32 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
-messaging.onBackgroundMessage((payload) => {
-  const title = payload.notification?.title || payload.data?.title || 'تماس ورودی نوا (Nava)';
-  const body = payload.notification?.body || payload.data?.body || 'شما یک تماس دریافتی دارید...';
-  const callUrl = payload.data?.url || './';
-
-  // الگوی ویبره ۲۵ ثانیه‌ای ممتد (۲۵ بار تکرار: ۶۰۰ میلی‌ثانیه لرزش، ۴۰۰ میلی‌ثانیه مکث)
+function showNavaBgNotif(title, body, callUrl, isCall) {
   const ringVibrate = [];
-  for (let i = 0; i < 25; i++) {
-    ringVibrate.push(600, 400);
-  }
+  for (let i = 0; i < (isCall ? 25 : 2); i++) ringVibrate.push(500, 300);
 
   return self.registration.showNotification(title, {
     body: body,
     icon: './icon-192.png',
     badge: './icon-192.png',
-    tag: 'nava-incoming-call',
+    tag: isCall ? 'nava-incoming-call' : 'nava-msg-' + Date.now(),
     renotify: true,
-    requireInteraction: true,
+    requireInteraction: !!isCall,
     vibrate: ringVibrate,
-    data: { url: callUrl },
-    actions: [
-      { action: 'answer', title: 'پاسخ دادن' },
-      { action: 'decline', title: 'رد تماس' }
-    ]
+    data: { url: callUrl || './' },
+    actions: isCall ? [
+      { action: 'answer', title: '📞 پاسخ دادن' },
+      { action: 'decline', title: '❌ رد تماس' }
+    ] : []
   });
+}
+
+messaging.onBackgroundMessage((payload) => {
+  const title = payload.notification?.title || payload.data?.title || '📞 تماس ورودی نوا (Nava)';
+  const body = payload.notification?.body || payload.data?.body || 'شما یک تماس دریافتی دارید...';
+  const callUrl = payload.data?.url || './';
+  const isCall = title.includes('تماس') || body.includes('تماس');
+  return showNavaBgNotif(title, body, callUrl, isCall);
 });
 
 self.addEventListener('notificationclick', (event) => {

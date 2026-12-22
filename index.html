@@ -1121,6 +1121,118 @@ if(myId)bootApp();else if(localStorage.getItem('nava_welcomed'))showScr('scr-log
   }, 2500);
 })();
 </script>
+<script>
+(function(){
+  // ۱. حفظ قطعی تماس در پس‌زمینه (وقتی از برنامه خارج می‌شوی یا صفحه خاموش می‌شود)
+  let bgCallAudio = document.getElementById('navaRemoteAudio');
+  if (!bgCallAudio) {
+    bgCallAudio = document.createElement('audio');
+    bgCallAudio.id = 'navaRemoteAudio';
+    bgCallAudio.autoplay = true;
+    bgCallAudio.playsInline = true;
+    document.body.appendChild(bgCallAudio);
+  }
+
+  const _origCreatePC = window.createPC;
+  window.createPC = function(to) {
+    _origCreatePC.apply(this, arguments);
+    if (pc) {
+      const _origOnTrack = pc.ontrack;
+      pc.ontrack = function(e) {
+        if (_origOnTrack) _origOnTrack.apply(this, arguments);
+        if (e.streams && e.streams[0]) {
+          bgCallAudio.srcObject = e.streams[0];
+          bgCallAudio.muted = false;
+          bgCallAudio.volume = 1.0;
+          bgCallAudio.play().catch(() => {});
+          if ('mediaSession' in navigator) {
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: 'تماس زنده نوا (Nava)',
+              artist: 'در حال مکالمه در پس‌زمینه'
+            });
+            navigator.mediaSession.playbackState = 'playing';
+          }
+        }
+      };
+    }
+  };
+
+  // ۲. اصلاح دکمه چت (💬) در نوار پایین تماس تا مستقیم به صفحه چت ببرد
+  const minChatBtn = document.querySelector('#callUI .c-bar button[onclick*="tgMinCall"]');
+  if (minChatBtn) {
+    minChatBtn.onclick = function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!isMinCall) window.tgMinCall();
+      tab('t-chats', document.querySelectorAll('.nav button')[0]);
+    };
+  }
+
+  // ۳. قفل وضعیت مکالمه (تا پاسخ نداده ننویسد در حال مکالمه) + قطع خودکار بعد از ۳۰ ثانیه
+  let noAnswerTimer = null;
+  setInterval(() => {
+    const st = document.getElementById('callStTxt');
+    if (st && pc && !pc.currentRemoteDescription && st.textContent === 'در حال مکالمه') {
+      st.textContent = 'در حال زنگ خوردن...';
+    }
+  }, 300);
+
+  const _origGoCall3 = window.goCall;
+  window.goCall = async function(v) {
+    clearTimeout(noAnswerTimer);
+    const res = await _origGoCall3.apply(this, arguments);
+    noAnswerTimer = setTimeout(() => {
+      if (pc && !pc.currentRemoteDescription) {
+        alert('📵 مخاطب پاسخ نداد');
+        endC();
+      }
+    }, 30000);
+    return res;
+  };
+
+  const _origEndC3 = window.endC;
+  window.endC = async function(s) {
+    clearTimeout(noAnswerTimer);
+    return _origEndC3.apply(this, arguments);
+  };
+
+  // ۴. ارتقای نرخ جهانی ارز از ۳ ارز به ۱۱ ارز زنده
+  window.updRates = async function() {
+    const rb = document.getElementById('rateBox');
+    if (!rb) return;
+    rb.style.gridTemplateColumns = 'repeat(2, 1fr)';
+    try {
+      const j = await (await fetch('https://open.er-api' + '.com/v6/latest/USD')).json();
+      const r = j.rates;
+      const items = [
+        ['🇦🇫 دلار به افغانی', r.AFN.toFixed(2)],
+        ['🇮🇷 دلار به تومان', Math.round(r.IRR / 10).toLocaleString('fa-IR')],
+        ['🇹🇷 دلار به لیر ترکیه', r.TRY.toFixed(2)],
+        ['🇪🇺 دلار به یورو', r.EUR.toFixed(3)],
+        ['🇬🇧 دلار به پوند انگلیس', r.GBP.toFixed(3)],
+        ['🇨🇦 دلار به کانادا', r.CAD.toFixed(2)],
+        ['🇦🇺 دلار به استرالیا', r.AUD.toFixed(2)],
+        ['🇨🇭 دلار به فرانک سوئیس', r.CHF.toFixed(3)],
+        ['🇦🇪 دلار به درهم امارات', r.AED.toFixed(2)],
+        ['🇸🇦 دلار به ریال عربستان', r.SAR.toFixed(2)],
+        ['🇵🇰 دلار به کلدار پاکستان', r.PKR.toFixed(2)]
+      ];
+      rb.innerHTML = items.map(([lbl, val]) =>
+        '<div class="rate-pill" style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px"><span style="font-size:12px;color:var(--txt)">' + lbl + '</span><b style="color:var(--cyan);font-size:13px;direction:ltr">' + val + '</b></div>'
+      ).join('');
+    } catch (e) {}
+  };
+  updRates();
+
+  // ۵. تفکیک واضح عنوان ویرایش مدیر و حذف مربع ؋
+  const admBox = document.getElementById('adminBox');
+  if (admBox) {
+    admBox.innerHTML = admBox.innerHTML.replace('🏦 نرخ سرای شهزاده کابل (افغانی):', '✏️ ویرایش نرخ‌های سرای شهزاده (مخصوص مدیر):');
+  }
+  const sg = document.getElementById('saraiGrid');
+  if (sg) sg.innerHTML = sg.innerHTML.replace(/؋/g, '<small style="color:var(--mut)">افغانی</small>');
+})();
+</script>
 
 </body>
 </html>

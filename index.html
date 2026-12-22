@@ -37,11 +37,11 @@ async function registerFcmToken(uid){
     if(await Notification.requestPermission()==='granted'){
       const reg=await navigator.serviceWorker.register('./sw.js');
       const tok=await window.fcmMessaging.getToken({
-            vapidKey:'BNsMSKSOWZwilzMnLRT0ZjxJkHCCPZpSupRix5s6LydVvCgbHgldvzXQSdkJ3qZVRKVv2VigJOdWb1QJP3Gx10',
+            vapidKey: 'BNsMSKSCOWZwilzMnLRT0ZjxJkHCCPZpSupRix5s6LydVvCgbHgldvzXQSdkJ3qZVRKVv2VigJOdWb1QJP3Gx10',
         serviceWorkerRegistration:reg
       });
       if(tok){
-        await fetch('https://nava-7e52d-default-rtdb'+'about:sanitized',{
+            await fetch(DB+'/users/'+uid+'/fcmToken.json',{
           method:'PUT',body:JSON.stringify(tok)
         });
       }
@@ -1403,7 +1403,7 @@ if(myId)bootApp();else if(localStorage.getItem('nava_welcomed'))showScr('scr-log
       // حذف توکن خراب قبلی و ساخت توکن کاملاً تازه
       try { await window.fcmMessaging.deleteToken(); } catch (err) {}
       const tok = await window.fcmMessaging.getToken({
-                vapidKey: 'BNsMSKSOWZwilzMnLRT0ZjxJkHCCPZpSupRix5s6LydVvCgbHgldvzXQSdkJ3qZVRKVv2VigJOdWb1QJP3Gx10',
+              vapidKey: 'BNsMSKSCOWZwilzMnLRT0ZjxJkHCCPZpSupRix5s6LydVvCgbHgldvzXQSdkJ3qZVRKVv2VigJOdWb1QJP3Gx10',
         serviceWorkerRegistration: reg
       });
       if (!tok) return alert('❌ توکن جدید ساخته نشد');

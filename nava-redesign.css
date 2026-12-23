@@ -4947,3 +4947,177 @@ button svg {
   font-weight: bold !important;
 }
 
+/* NAVA — PREMIUM HEADER & STATUS */
+
+.hdr {
+  background: linear-gradient(120deg,#0b2031,#192f40) !important;
+  border-bottom: 1px solid #00D6C566 !important;
+  box-shadow: 0 4px 16px #00000044 !important;
+  padding: 13px 15px !important;
+}
+
+.brand {
+  color: #00D6C5 !important;
+  text-shadow: 0 0 12px #00D6C544 !important;
+  letter-spacing: .3px !important;
+}
+
+.hdr .st {
+  background: #00D6C51a !important;
+  color: #00D6C5 !important;
+  border: 1px solid #00D6C566 !important;
+}
+
+.hdr .dot {
+  background: #00D6C5 !important;
+  box-shadow: 0 0 9px #00D6C5 !important;
+}
+
+.st-bar {
+  background: #081a28 !important;
+  border-bottom: 1px solid #00D6C533 !important;
+  padding: 13px 14px !important;
+}
+
+.st-ring {
+  background: linear-gradient(135deg,#00D6C5,#087FF5) !important;
+  box-shadow: 0 0 12px #00D6C533 !important;
+}
+
+.st-ring.add {
+  background: #132d40 !important;
+  border: 2px dashed #00D6C5 !important;
+  color: #00D6C5 !important;
+}
+
+.st-cir.seen .st-ring {
+  background: #475569 !important;
+}
+
+.st-lbl {
+  color: #EAF4FA !important;
+  font-weight: 500 !important;
+}
+
+/* =====================================
+   NAVA — COMPLETE PREMIUM UI PACKAGE
+   ===================================== */
+
+/* HEADER */
+.hdr {
+  background: linear-gradient(120deg,#0b2031,#192f40) !important;
+  border-bottom: 1px solid #00D6C566 !important;
+  box-shadow: 0 4px 16px #00000044 !important;
+  padding: 13px 15px !important;
+}
+.brand {
+  color: #00D6C5 !important;
+  text-shadow: 0 0 12px #00D6C544 !important;
+}
+.hdr .st {
+  background: #00D6C51a !important;
+  color: #00D6C5 !important;
+  border: 1px solid #00D6C566 !important;
+}
+.hdr .dot {
+  background: #00D6C5 !important;
+  box-shadow: 0 0 9px #00D6C5 !important;
+}
+
+/* STORIES */
+.st-bar {
+  background: #081a28 !important;
+  border-bottom: 1px solid #00D6C533 !important;
+  padding: 13px 14px !important;
+}
+.st-ring {
+  background: linear-gradient(135deg,#00D6C5,#087FF5) !important;
+  box-shadow: 0 0 12px #00D6C533 !important;
+}
+.st-ring.add {
+  background: #132d40 !important;
+  border: 2px dashed #00D6C5 !important;
+  color: #00D6C5 !important;
+}
+.st-cir.seen .st-ring {
+  background: #475569 !important;
+}
+.st-lbl {
+  color: #EAF4FA !important;
+  font-weight: 500 !important;
+}
+
+/* ADVERTISEMENT BANNER */
+.ad-ban {
+  background: linear-gradient(120deg,#102b3d,#123c4b,#08705f) !important;
+  border: 1px solid #00D6C577 !important;
+  border-radius: 17px !important;
+  box-shadow: 0 5px 16px #00000033 !important;
+  padding: 13px 15px !important;
+}
+
+/* PROFILE CARDS */
+#t-prof .box {
+  background: linear-gradient(145deg,#102536,#192f40) !important;
+  border: 1px solid #00D6C544 !important;
+  border-radius: 19px !important;
+  box-shadow: 0 5px 16px #00000033 !important;
+  margin: 12px !important;
+}
+
+/* CURRENCY RATE CARDS */
+#t-prof .rate-pill,
+#t-prof .sarai-item {
+  background: linear-gradient(145deg,#132d40,#1b3a4d) !important;
+  border: 1px solid #00D6C544 !important;
+  border-radius: 13px !important;
+  box-shadow: 0 3px 9px #00000022 !important;
+  color: #EAF4FA !important;
+}
+
+/* BOTTOM NAVIGATION */
+.nav {
+  background: linear-gradient(120deg,#0b2031,#192f40) !important;
+  border-top: 1px solid #00D6C566 !important;
+  box-shadow: 0 -5px 18px #00000044 !important;
+}
+.nav button {
+  color: #9bb2c1 !important;
+  transition: .2s ease !important;
+}
+.nav button.act {
+  color: #00D6C5 !important;
+  text-shadow: 0 0 10px #00D6C566 !important;
+}
+.nav button.act::after {
+  background: linear-gradient(90deg,#087FF5,#00D6C5) !important;
+  height: 3px !important;
+  box-shadow: 0 0 9px #00D6C5 !important;
+}
+
+/* GENERAL BUTTONS */
+#t-prof .btn-g,
+#t-prof .btn-gr,
+#t-prof .btn-b,
+#t-prof .btn-f {
+  border-radius: 15px !important;
+  transition: transform .18s, box-shadow .18s !important;
+}
+#t-prof button:active {
+  transform: scale(.96) !important;
+}
+
+/* PROFILE INPUTS */
+#t-prof input,
+#t-prof select {
+  background: #081a28 !important;
+  border: 1px solid #00D6C555 !important;
+  border-radius: 14px !important;
+  color: #EAF4FA !important;
+}
+#t-prof input:focus,
+#t-prof select:focus {
+  border-color: #00D6C5 !important;
+  box-shadow: 0 0 10px #00D6C533 !important;
+}
+

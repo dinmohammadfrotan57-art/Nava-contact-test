@@ -4747,3 +4747,7 @@ button {
 button svg {
   stroke-width: 2.2 !important;
 }
+/* NAVA — HIDE QUICK CONTACTS FROM DIALER */
+#quickCallBox {
+  display: none !important;
+}

@@ -1658,3 +1658,367 @@ button:disabled {
   opacity: .55;
   cursor: not-allowed;
 }
+/* NAVA — MENU ITEM POLISH */
+.drop-menu button,
+.emoji-pop button,
+.modal button,
+.popup button {
+  min-height: 42px;
+  padding: 10px 13px !important;
+  border-radius: 12px !important;
+  text-align: center;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.drop-menu button:active,
+.emoji-pop button:active,
+.modal button:active,
+.popup button:active {
+  background: #087FF533 !important;
+  transform: scale(.97);
+}
+/* NAVA — PROFILE PREMIUM FINISH */
+.profile-box {
+  background: linear-gradient(145deg,#193D50,#0B2031) !important;
+  border: 1px solid #00D6C577 !important;
+  border-radius: 22px !important;
+  box-shadow: 0 10px 28px #0005 !important;
+}
+
+.profile-box img {
+  border: 3px solid #00D6C5 !important;
+  box-shadow: 0 0 18px #00D6C544 !important;
+}
+
+.profile-box h2,
+.profile-box h3 {
+  color: #EAF4FA !important;
+  font-weight: 800;
+}
+/* NAVA — CALL SCREEN POLISH */
+#callUI,
+#incUI {
+  background: linear-gradient(160deg,#061522,#102D42,#061522) !important;
+  color: #EAF4FA !important;
+}
+
+#callUI button,
+#incUI button {
+  border-radius: 16px !important;
+  box-shadow: 0 5px 16px #0006 !important;
+}
+
+#callUI .call-status,
+#incUI .call-status {
+  color: #00D6C5 !important;
+  font-weight: 800 !important;
+}
+/* NAVA — EXCHANGE PREMIUM DESIGN */
+.rate-pill {
+  background: linear-gradient(135deg,#087FF522,#00D6C522) !important;
+  border: 1px solid #00D6C577 !important;
+  border-radius: 16px !important;
+  padding: 12px 15px !important;
+  color: #00E6D2 !important;
+  font-weight: 800 !important;
+}
+
+.sarai-item {
+  background: linear-gradient(145deg,#193D50,#0B2031) !important;
+  border: 1px solid #00D6C544 !important;
+  border-radius: 17px !important;
+  box-shadow: 0 6px 18px #0004 !important;
+}
+/* NAVA — ADVERTISEMENT PREMIUM DESIGN */
+.ad-ban {
+  background: linear-gradient(135deg,#123B55,#07566A,#102638) !important;
+  border: 1px solid #00D6C5 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 8px 24px #00D6C533 !important;
+  overflow: hidden;
+}
+
+.ad-ban button {
+  background: linear-gradient(135deg,#00D6C5,#087FF5) !important;
+  color: #061522 !important;
+  border-radius: 13px !important;
+  font-weight: 800 !important;
+}
+/* NAVA — STORIES PREMIUM DESIGN */
+.st-cir {
+  transition: transform .2s ease;
+}
+
+.st-cir:active {
+  transform: scale(.94);
+}
+
+.st-ring {
+  padding: 3px !important;
+  box-shadow: 0 0 15px #00D6C544 !important;
+}
+
+.st-cir.seen .st-ring {
+  background: linear-gradient(135deg,#64748b,#334155) !important;
+}
+
+.st-lbl {
+  font-weight: 700;
+  letter-spacing: .2px;
+}
+
+.st-ring.add {
+  color: #00D6C5 !important;
+  border-color: #00D6C5 !important;
+}
+/* NAVA — CHAT LIST PREMIUM DESIGN */
+.cnt-item {
+  padding: 13px 11px !important;
+  margin: 5px 0 !important;
+  border: 1px solid #00D6C522 !important;
+  border-radius: 15px !important;
+  background: linear-gradient(135deg,#132D40,#0B2031) !important;
+  transition: .2s ease;
+}
+
+.cnt-item:active {
+  background: #087FF533 !important;
+  transform: scale(.985);
+}
+
+.cnt-item.pinned {
+  border-right: 4px solid #00D6C5 !important;
+  box-shadow: 0 4px 14px #00D6C522 !important;
+}
+
+.unread-badge {
+  box-shadow: 0 0 10px #25d36655;
+}
+/* NAVA — INPUT PREMIUM DESIGN */
+input,
+select,
+textarea {
+  background: linear-gradient(145deg,#132D40,#0B2031) !important;
+  border: 1px solid #00D6C544 !important;
+  border-radius: 15px !important;
+  color: #EAF4FA !important;
+  box-shadow: inset 0 2px 5px #0003 !important;
+  transition: .2s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #00D6C5 !important;
+  box-shadow: 0 0 0 3px #00D6C522 !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #9BB0BF !important;
+}
+/* NAVA — BOTTOM NAV PREMIUM DESIGN */
+.nav {
+  background: linear-gradient(180deg,#102638,#061522) !important;
+  border-top: 1px solid #00D6C566 !important;
+  box-shadow: 0 -6px 22px #0006 !important;
+  height: 68px !important;
+}
+
+.nav button {
+  transition: .2s ease;
+  font-weight: 700 !important;
+}
+
+.nav button.act {
+  color: #00D6C5 !important;
+  text-shadow: 0 0 12px #00D6C588;
+}
+
+.nav button.act::after {
+  left: 20% !important;
+  right: 20% !important;
+  height: 3px !important;
+  background: linear-gradient(90deg,#087FF5,#00D6C5) !important;
+  box-shadow: 0 0 10px #00D6C5 !important;
+}
+/* NAVA — MODAL PREMIUM DESIGN */
+.modal,
+.popup {
+  background: linear-gradient(145deg,#193D50,#0B2031) !important;
+  border: 1px solid #00D6C577 !important;
+  border-radius: 22px !important;
+  box-shadow: 0 15px 40px #0008 !important;
+  color: #EAF4FA !important;
+}
+
+.modal h2,
+.modal h3,
+.popup h2,
+.popup h3 {
+  color: #00D6C5 !important;
+  font-weight: 800 !important;
+}
+
+.modal button,
+.popup button {
+  border-radius: 13px !important;
+  font-weight: 700 !important;
+}
+/* NAVA — MESSAGE BUBBLES PREMIUM */
+.msg-bubble {
+  border-radius: 18px !important;
+  padding: 10px 14px !important;
+  box-shadow: 0 4px 12px #0003 !important;
+}
+
+.msg-bubble.sent {
+  background: linear-gradient(135deg,#087FF5,#0759B8) !important;
+  color: #FFFFFF !important;
+}
+
+.msg-bubble.received {
+  background: linear-gradient(135deg,#193D50,#102638) !important;
+  border: 1px solid #00D6C533 !important;
+  color: #EAF4FA !important;
+}
+/* NAVA — HEADER PREMIUM DESIGN */
+header,
+.app-header {
+  background: linear-gradient(120deg,#102D42,#061522) !important;
+  border-bottom: 1px solid #00D6C555 !important;
+  box-shadow: 0 4px 16px #0005 !important;
+  color: #EAF4FA !important;
+}
+
+header h1,
+header h2,
+.app-header h1,
+.app-header h2 {
+  color: #00D6C5 !important;
+  font-weight: 900 !important;
+  letter-spacing: .3px;
+}
+/* NAVA — ICON PREMIUM DESIGN */
+button i,
+button svg,
+.nav i,
+.nav svg {
+  transition: transform .2s ease, filter .2s ease;
+}
+
+button:active i,
+button:active svg {
+  transform: scale(1.15);
+  filter: drop-shadow(0 0 5px #00D6C5);
+}
+
+.nav button.act i,
+.nav button.act svg {
+  color: #00D6C5 !important;
+  filter: drop-shadow(0 0 7px #00D6C588);
+}
+/* NAVA — BADGES PREMIUM DESIGN */
+.badge,
+.unread-badge,
+.count-badge {
+  border: 1px solid #FFFFFF33 !important;
+  border-radius: 20px !important;
+  background: linear-gradient(135deg,#00D6C5,#087FF5) !important;
+  color: #061522 !important;
+  font-weight: 900 !important;
+  box-shadow: 0 3px 10px #00D6C544 !important;
+  min-width: 21px;
+  text-align: center;
+}
+/* NAVA — SCROLL PREMIUM DESIGN */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #00D6C5 #0B2031;
+}
+
+*::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #0B2031;
+  border-radius: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg,#00D6C5,#087FF5);
+  border-radius: 10px;
+}
+/* NAVA — TOUCH FEEDBACK */
+button {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+button:active {
+  transform: scale(.96);
+  box-shadow: 0 2px 8px #00D6C544 !important;
+}
+
+button:focus-visible {
+  outline: 2px solid #00D6C5 !important;
+  outline-offset: 3px;
+}
+/* NAVA — GENERAL CARDS PREMIUM */
+.card,
+.panel,
+.section-box {
+  background: linear-gradient(145deg,#193D50,#0B2031) !important;
+  border: 1px solid #00D6C533 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 7px 20px #0004 !important;
+  color: #EAF4FA !important;
+}
+
+.card h3,
+.panel h3,
+.section-box h3 {
+  color: #00D6C5 !important;
+  font-weight: 800 !important;
+}
+/* NAVA — STATUS AND DIVIDERS */
+.status,
+.status-bar {
+  color: #00D6C5 !important;
+  font-weight: 700 !important;
+}
+
+hr,
+.divider,
+.separator {
+  border: 0 !important;
+  height: 1px !important;
+  background: linear-gradient(90deg,transparent,#00D6C588,transparent) !important;
+  opacity: .9;
+}
+
+small,
+.muted {
+  color: #A9BFCE !important;
+}
+/* NAVA — PRIMARY ACTION BUTTONS */
+.btn-primary,
+.primary-btn,
+button.primary {
+  background: linear-gradient(135deg,#00D6C5,#087FF5) !important;
+  color: #061522 !important;
+  border: 1px solid #00E6D2 !important;
+  border-radius: 15px !important;
+  font-weight: 900 !important;
+  box-shadow: 0 6px 18px #00D6C544 !important;
+  min-height: 44px;
+}
+
+.btn-primary:active,
+.primary-btn:active,
+button.primary:active {
+  filter: brightness(1.12);
+  transform: scale(.96);
+}

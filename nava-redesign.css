@@ -1253,4 +1253,31 @@ button:focus-visible{
     min-height:38px;
   }
 }
+/* NAVA BUTTON TOUCH EFFECT */
+button:active{
+  transform:scale(.96);
+  filter:brightness(1.12);
+}
+
+.btn-b,.btn-gr,.btn-f{
+  min-height:46px!important;
+  font-weight:800!important;
+  border-radius:15px!important;
+  box-shadow:0 5px 18px #00D6C544!important;
+}
+
+.btn-g,.pill-btn{
+  min-height:40px!important;
+  border-radius:14px!important;
+}
+
+.nav button.act{
+  color:#00D6C5!important;
+  background:#193D50!important;
+}
+
+.c-send-btn{
+  border-radius:14px!important;
+  font-weight:800!important;
+}
 

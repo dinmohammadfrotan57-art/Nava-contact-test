@@ -201,3 +201,51 @@ button:active{transform:scale(.97)}
   .ad-ban{margin-inline:10px;padding:12px}
   .box{margin-inline:10px;padding:12px}
 }
+/* Nava redesign — phase 2 */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible{
+  outline:2px solid var(--teal);
+  outline-offset:3px;
+}
+
+textarea{
+  background:#102a3e;
+  color:var(--txt);
+  border:1px solid var(--brd);
+  border-radius:16px;
+  padding:12px;
+}
+
+.box h2,.box h3{
+  color:var(--txt);
+  letter-spacing:.2px;
+}
+
+a{
+  color:var(--teal);
+}
+
+button:disabled{
+  opacity:.55;
+  cursor:not-allowed;
+}
+
+.ad-ban,.box,.rate-pill,.sarai-item{
+  transition:background .2s ease,border-color .2s ease;
+}
+
+.ad-ban:active,.box:active{
+  border-color:rgba(0,214,197,.35);
+}
+
+::selection{
+  background:rgba(0,214,197,.28);
+  color:#fff;
+}
+
+*{
+  scrollbar-width:thin;
+  scrollbar-color:#087f95 #061522;
+}

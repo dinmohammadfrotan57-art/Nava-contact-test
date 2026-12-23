@@ -4887,3 +4887,63 @@ button svg {
   border: 1px solid #ffffff55 !important;
 }
 
+/* NAVA — PREMIUM CONTACT & CHAT LIST */
+
+/* Contact cards */
+#t-chats .cnt-item {
+  background: linear-gradient(135deg,#132d40,#192b3a) !important;
+  border: 1px solid #00D6C544 !important;
+  border-radius: 18px !important;
+  padding: 12px !important;
+  margin: 9px 2px !important;
+  box-shadow: 0 4px 12px #00000033 !important;
+  transition: transform .18s, border-color .18s !important;
+}
+
+/* Card touch */
+#t-chats .cnt-item:active {
+  transform: scale(.98) !important;
+  border-color: #00D6C5 !important;
+}
+
+/* Contact avatars */
+#t-chats .cnt-item .wa-av {
+  border: 2px solid #00D6C5 !important;
+  box-shadow: 0 0 10px #00D6C544 !important;
+  background: linear-gradient(135deg,#087ff5,#12364b) !important;
+  color: #ffffff !important;
+}
+
+/* Search box */
+#t-chats #chatSearch {
+  background: #0b2031 !important;
+  border: 1.5px solid #00D6C566 !important;
+  border-radius: 18px !important;
+  color: #EAF4FA !important;
+  padding: 13px 16px !important;
+}
+
+/* Search focus */
+#t-chats #chatSearch:focus {
+  border-color: #00D6C5 !important;
+  box-shadow: 0 0 12px #00D6C544 !important;
+}
+
+/* Add friend and group buttons */
+#t-chats .pill-btn {
+  background: linear-gradient(135deg,#12364b,#087ff5) !important;
+  color: #ffffff !important;
+  border: 1px solid #00D6C577 !important;
+  border-radius: 15px !important;
+  padding: 10px 14px !important;
+}
+
+/* Unread message badge */
+#t-chats .unread-badge {
+  background: linear-gradient(135deg,#00D6C5,#087ff5) !important;
+  color: #061522 !important;
+  border: 1px solid #ffffff55 !important;
+  box-shadow: 0 0 10px #00D6C566 !important;
+  font-weight: bold !important;
+}
+

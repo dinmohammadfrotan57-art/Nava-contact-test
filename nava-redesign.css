@@ -2913,3 +2913,541 @@ select option {
   background: #102638 !important;
   color: #EAF4FA !important;
 }
+/* NAVA — PROFILE AVATAR FRAME */
+.profile-avatar,
+.avatar-large {
+  border: 2px solid #00D6C5 !important;
+  box-shadow: 0 0 14px #00D6C555 !important;
+}
+
+/* NAVA — MESSAGE REPLY PANEL */
+.reply-preview,
+.reply-box {
+  background: linear-gradient(120deg,#193D50,#0B2031) !important;
+  border-right: 3px solid #00D6C5 !important;
+  border-radius: 12px !important;
+  color: #EAF4FA !important;
+}
+
+/* NAVA — PINNED MESSAGE */
+.pinned-message {
+  background: #132D40 !important;
+  border: 1px solid #00D6C566 !important;
+  border-radius: 14px !important;
+  color: #EAF4FA !important;
+}
+
+/* NAVA — AUDIO PLAYER */
+audio {
+  accent-color: #00D6C5 !important;
+  border-radius: 14px !important;
+  max-width: 100%;
+}
+
+/* NAVA — SCROLLBAR TRACK */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #061522;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(#00D6C5,#087FF5);
+  border-radius: 10px;
+}
+/* NAVA — MESSAGE REACTIONS */
+.message-reactions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.message-reactions button {
+  background: #193D50 !important;
+  border: 1px solid #00D6C566 !important;
+  border-radius: 20px !important;
+  color: #EAF4FA !important;
+  padding: 5px 10px !important;
+}
+
+/* NAVA — RECORDING INDICATOR */
+.recording-indicator {
+  background: #132D40 !important;
+  color: #00D6C5 !important;
+  border: 1px solid #00D6C577 !important;
+  border-radius: 14px !important;
+  padding: 8px 12px !important;
+}
+
+/* NAVA — IMAGE PREVIEW */
+.image-preview {
+  border: 1px solid #00D6C566 !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  box-shadow: 0 6px 18px #0006 !important;
+}
+
+/* NAVA — DIALOG CLOSE BUTTON */
+.modal-close,
+.dialog-close {
+  background: #193D50 !important;
+  color: #00D6C5 !important;
+  border: 1px solid #00D6C566 !important;
+  border-radius: 50% !important;
+}
+
+/* NAVA — DISABLED BUTTONS */
+button:disabled {
+  opacity: .48 !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
+/* NAVA — CHAT LIST HOVER */
+.chat-item:hover {
+  background: #193D50 !important;
+  border-color: #00D6C566 !important;
+}
+
+/* NAVA — USERNAME STYLE */
+.username {
+  color: #00D6C5 !important;
+  font-weight: 800 !important;
+}
+
+/* NAVA — MESSAGE TIME */
+.message-time {
+  color: #91AFC1 !important;
+  font-size: 10px !important;
+}
+
+/* NAVA — SECURITY BADGES */
+.security-badge {
+  background: #087FF533 !important;
+  color: #00D6C5 !important;
+  border: 1px solid #00D6C566 !important;
+  border-radius: 10px !important;
+  padding: 4px 8px !important;
+}
+
+/* NAVA — PAGE TRANSITIONS */
+.page,
+.screen {
+  transition: background-color .2s ease, opacity .2s ease;
+}
+/* NAVA — ALERT BOXES */
+.alert-box {
+  background: linear-gradient(135deg,#193D50,#0B2031) !important;
+  color: #EAF4FA !important;
+  border: 1px solid #00D6C566 !important;
+  border-radius: 15px !important;
+  box-shadow: 0 6px 18px #0005 !important;
+}
+
+/* NAVA — CONFIRM BUTTONS */
+.confirm-dialog button {
+  border-radius: 13px !important;
+  font-weight: 800 !important;
+}
+
+/* NAVA — BACK BUTTON */
+.back-btn {
+  background: #193D50 !important;
+  color: #00D6C5 !important;
+  border: 1px solid #00D6C566 !important;
+  border-radius: 13px !important;
+}
+
+/* NAVA — PAGE HEADINGS */
+.page-title {
+  color: #EAF4FA !important;
+  font-weight: 900 !important;
+  text-shadow: 0 2px 8px #00D6C533;
+}
+
+/* NAVA — LOADING OVERLAY */
+.loading-overlay {
+  background: #061522DD !important;
+  color: #00D6C5 !important;
+  backdrop-filter: blur(6px);
+}
+/* NAVA — MEDIA PICKER */
+.media-picker {
+  background: linear-gradient(145deg,#193D50,#061522) !important;
+  border: 1px solid #00D6C566 !important;
+  border-radius: 18px !important;
+  color: #EAF4FA !important;
+}
+
+/* NAVA — FILE SEND ACTIONS */
+.file-send-btn {
+  background: linear-gradient(135deg,#00D6C5,#087FF5) !important;
+  color: #061522 !important;
+  border-radius: 14px !important;
+  font-weight: 900 !important;
+}
+
+/* NAVA — USER DETAILS */
+.user-details {
+  background: #132D40 !important;
+  border: 1px solid #00D6C533 !important;
+  border-radius: 16px !important;
+  color: #EAF4FA !important;
+}
+
+/* NAVA — SETTINGS SECTIONS */
+.settings-section {
+  background: linear-gradient(145deg,#193D50,#0B2031) !important;
+  border: 1px solid #00D6C533 !important;
+  border-radius: 17px !important;
+  padding: 12px !important;
+}
+
+/* NAVA — LANGUAGE SELECTOR */
+.language-select {
+  background: #0B2031 !important;
+  color: #00D6C5 !important;
+  border: 1px solid #00D6C566 !important;
+  border-radius: 13px !important;
+}
+/* NAVA — HOME DASHBOARD */
+.home-card {
+  background: linear-gradient(145deg,#193D50,#0B2031) !important;
+  border: 1px solid #00D6C544 !important;
+  border-radius: 19px !important;
+  box-shadow: 0 7px 18px #0005 !important;
+  color: #EAF4FA !important;
+}
+
+/* NAVA — QUICK ACCESS */
+.quick-action button {
+  background: linear-gradient(145deg,#193D50,#087FF5) !important;
+  color: #FFFFFF !important;
+  border: 1px solid #00D6C566 !important;
+  border-radius: 15px !important;
+}
+
+/* NAVA — TOP ANNOUNCEMENT */
+.top-announcement {
+  background: linear-gradient(90deg,#087FF5,#00AFA8) !important;
+  color: #FFFFFF !important;
+  border-radius: 13px !important;
+  padding: 10px !important;
+}
+
+/* NAVA — UNREAD MESSAGE COUNT */
+.unread-count {
+  background: #00D6C5 !important;
+  color: #061522 !important;
+  border-radius: 50px !important;
+  font-weight: 900 !important;
+  box-shadow: 0 0 10px #00D6C566 !important;
+}
+
+/* NAVA — FLOATING QUICK BUTTON */
+.quick-fab {
+  background: linear-gradient(135deg,#00D6C5,#087FF5) !important;
+  color: #061522 !important;
+  border: 1px solid #FFFFFF44 !important;
+  border-radius: 50% !important;
+  box-shadow: 0 7px 20px #0007 !important;
+}
+/* NAVA — VOICE CALL ACTION */
+.voice-call-btn {
+  background: linear-gradient(135deg,#00D6C5,#087FF5) !important;
+  color: #061522 !important;
+  border: 1px solid #00D6C5 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 5px 16px #00D6C544 !important;
+}
+
+/* NAVA — VIDEO CALL ACTION */
+.video-call-btn {
+  background: linear-gradient(145deg,#193D50,#087FF5) !important;
+  color: #FFFFFF !important;
+  border: 1px solid #00D6C577 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 5px 16px #0005 !important;
+}
+
+/* NAVA — INCOMING CALL PANEL */
+.incoming-call {
+  background: linear-gradient(145deg,#193D50,#061522) !important;
+  color: #EAF4FA !important;
+  border: 1px solid #00D6C577 !important;
+  border-radius: 22px !important;
+  box-shadow: 0 12px 30px #0008 !important;
+}
+
+/* NAVA — OUTGOING CALL PANEL */
+.outgoing-call {
+  background: linear-gradient(145deg,#132D40,#061522) !important;
+  color: #EAF4FA !important;
+  border-radius: 22px !important;
+  border: 1px solid #087FF577 !important;
+}
+
+/* NAVA — CALL STATUS */
+.call-status {
+  color: #00D6C5 !important;
+  font-weight: 900 !important;
+  text-shadow: 0 0 10px #00D6C544 !important;
+}
+/* NAVA — EXCHANGE RATE CARD */
+.exchange-rate-card {
+  background: linear-gradient(145deg,#193D50,#0B2031) !important;
+  border: 1px solid #00D6C566 !important;
+  border-radius: 18px !important;
+  padding: 14px !important;
+  color: #EAF4FA !important;
+  box-shadow: 0 7px 18px #0005 !important;
+}
+
+/* NAVA — CURRENCY VALUES */
+.currency-value {
+  color: #00D6C5 !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+}
+
+/* NAVA — CONVERT ACTION */
+.convert-btn {
+  background: linear-gradient(135deg,#00D6C5,#087FF5) !important;
+  color: #061522 !important;
+  border: none !important;
+  border-radius: 15px !important;
+  font-weight: 900 !important;
+  box-shadow: 0 5px 15px #00D6C544 !important;
+}
+
+/* NAVA — CURRENCY SELECTOR */
+.currency-selector {
+  background: #0B2031 !important;
+  color: #EAF4FA !important;
+  border: 1px solid #00D6C566 !important;
+  border-radius: 13px !important;
+  padding: 10px !important;
+}
+
+/* NAVA — EXCHANGE RATE TABLE */
+.exchange-table {
+  background: #0B2031 !important;
+  color: #EAF4FA !important;
+  border: 1px solid #00D6C533 !important;
+  border-radius: 15px !important;
+  overflow: hidden !important;
+}
+
+.exchange-table th {
+  background: #193D50 !important;
+  color: #00D6C5 !important;
+}
+/* NAVA — ADMIN DASHBOARD */
+.admin-dashboard {
+  background: linear-gradient(145deg,#132D40,#061522) !important;
+  color: #EAF4FA !important;
+  border-radius: 20px !important;
+}
+
+/* NAVA — ADMIN ACTION BUTTONS */
+.admin-dashboard button {
+  background: linear-gradient(135deg,#193D50,#087FF5) !important;
+  color: #FFFFFF !important;
+  border: 1px solid #00D6C566 !important;
+  border-radius: 13px !important;
+  font-weight: 800 !important;
+}
+
+/* NAVA — ADVERTISEMENT CARDS */
+.ad-card {
+  background: linear-gradient(145deg,#193D50,#0B2031) !important;
+  border: 1px solid #00D6C566 !important;
+  border-radius: 17px !important;
+  color: #EAF4FA !important;
+  box-shadow: 0 6px 17px #0005 !important;
+}
+
+/* NAVA — STATISTICS CARDS */
+.stats-card {
+  background: linear-gradient(135deg,#087FF533,#00D6C522) !important;
+  border: 1px solid #00D6C566 !important;
+  border-radius: 16px !important;
+  color: #EAF4FA !important;
+  padding: 14px !important;
+}
+
+/* NAVA — ADMIN DATA TABLE */
+.admin-table {
+  background: #0B2031 !important;
+  color: #EAF4FA !important;
+  border: 1px solid #00D6C544 !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+}
+
+.admin-table th {
+  background: #193D50 !important;
+  color: #00D6C5 !important;
+}
+/* NAVA — PROFILE MAIN CARD */
+.profile-main-card {
+  background: linear-gradient(145deg,#193D50,#061522) !important;
+  border: 1px solid #00D6C566 !important;
+  border-radius: 21px !important;
+  color: #EAF4FA !important;
+  box-shadow: 0 9px 24px #0006 !important;
+}
+
+/* NAVA — SAVE PROFILE BUTTON */
+.save-profile-btn {
+  background: linear-gradient(135deg,#00D6C5,#087FF5) !important;
+  color: #061522 !important;
+  border: none !important;
+  border-radius: 14px !important;
+  font-weight: 900 !important;
+}
+
+/* NAVA — VERIFIED ACCOUNT */
+.verified-badge {
+  background: #00D6C522 !important;
+  color: #00D6C5 !important;
+  border: 1px solid #00D6C577 !important;
+  border-radius: 20px !important;
+  padding: 5px 10px !important;
+}
+
+/* NAVA — SUCCESS NOTIFICATION */
+.success-message {
+  background: #00D6C522 !important;
+  color: #00D6C5 !important;
+  border: 1px solid #00D6C577 !important;
+  border-radius: 13px !important;
+  padding: 10px !important;
+}
+
+/* NAVA — ERROR NOTIFICATION */
+.error-message {
+  background: #FF4D5A22 !important;
+  color: #FF8790 !important;
+  border: 1px solid #FF4D5A77 !important;
+  border-radius: 13px !important;
+  padding: 10px !important;
+}
+/* NAVA — CONTACT LIST CARDS */
+.contact-card {
+  background: linear-gradient(135deg,#193D50,#0B2031) !important;
+  border: 1px solid #00D6C544 !important;
+  border-radius: 16px !important;
+  color: #EAF4FA !important;
+  margin-bottom: 7px !important;
+  box-shadow: 0 4px 12px #0004 !important;
+}
+
+/* NAVA — CONTACT AVATAR FRAME */
+.contact-card img {
+  border: 2px solid #00D6C5 !important;
+  border-radius: 50% !important;
+  box-shadow: 0 0 10px #00D6C544 !important;
+}
+
+/* NAVA — ADD CONTACT BUTTON */
+.add-contact-btn {
+  background: linear-gradient(135deg,#00D6C5,#087FF5) !important;
+  color: #061522 !important;
+  border: none !important;
+  border-radius: 15px !important;
+  font-weight: 900 !important;
+}
+
+/* NAVA — CONTACT SEARCH */
+.contact-search {
+  background: #0B2031 !important;
+  color: #EAF4FA !important;
+  border: 1px solid #00D6C566 !important;
+  border-radius: 14px !important;
+  padding: 11px !important;
+}
+
+/* NAVA — CONTACT ONLINE DOT */
+.contact-online-dot {
+  background: #00D6C5 !important;
+  border: 2px solid #061522 !important;
+  box-shadow: 0 0 9px #00D6C5AA !important;
+}
+/* NAVA — RECEIVED MESSAGE */
+.received-message {
+  background: linear-gradient(145deg,#193D50,#132D40) !important;
+  color: #EAF4FA !important;
+  border: 1px solid #00D6C533 !important;
+  border-radius: 17px 17px 17px 5px !important;
+}
+
+/* NAVA — SENT MESSAGE */
+.sent-message {
+  background: linear-gradient(135deg,#087FF5,#00AFA8) !important;
+  color: #FFFFFF !important;
+  border: 1px solid #00D6C566 !important;
+  border-radius: 17px 17px 5px 17px !important;
+}
+
+/* NAVA — REPLY PREVIEW */
+.reply-preview {
+  background: #0B2031 !important;
+  border-right: 3px solid #00D6C5 !important;
+  border-radius: 10px !important;
+  color: #CDE4EF !important;
+}
+
+/* NAVA — EDITED MESSAGE LABEL */
+.edited-label {
+  color: #00D6C5 !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+}
+
+/* NAVA — SELECTED MESSAGE */
+.message.selected {
+  outline: 2px solid #00D6C5 !important;
+  background-color: #087FF522 !important;
+  border-radius: 15px !important;
+}
+/* NAVA — MAIN PAGE SECTIONS */
+.main-section {
+  background: linear-gradient(145deg,#132D40,#061522) !important;
+  border: 1px solid #00D6C533 !important;
+  border-radius: 18px !important;
+  color: #EAF4FA !important;
+}
+
+/* NAVA — MAIN MENU BUTTONS */
+.main-menu button {
+  background: linear-gradient(135deg,#193D50,#102638) !important;
+  color: #EAF4FA !important;
+  border: 1px solid #00D6C555 !important;
+  border-radius: 14px !important;
+}
+
+/* NAVA — ACTIVE MENU ITEM */
+.main-menu .active {
+  background: linear-gradient(135deg,#00D6C5,#087FF5) !important;
+  color: #061522 !important;
+}
+
+/* NAVA — BOTTOM NAV ICONS */
+.bottom-nav button {
+  color: #A9C4D5 !important;
+  transition: .2s ease;
+}
+
+.bottom-nav button.active {
+  color: #00D6C5 !important;
+  filter: drop-shadow(0 0 6px #00D6C566);
+}
+
+/* NAVA — MAIN PAGE DIVIDERS */
+.main-section hr {
+  border: none !important;
+  border-top: 1px solid #00D6C544 !important;
+}

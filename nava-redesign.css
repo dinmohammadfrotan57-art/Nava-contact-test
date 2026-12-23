@@ -4764,3 +4764,27 @@ button svg {
   font-weight: 700 !important;
   transition: .2s ease !important;
 }
+
+/* NAVA PREMIUM DIALPAD */
+#t-call .dial button {
+  background: linear-gradient(145deg,#12364b,#087ff5) !important;
+  color: #EAF4FA !important;
+  border: 1.5px solid #00D6C5 !important;
+  border-radius: 50% !important;
+  box-shadow:
+    0 5px 14px #00D6C533,
+    inset 0 2px 5px #ffffff22 !important;
+  font-size: 25px !important;
+  font-weight: 700 !important;
+  transition: transform .15s, box-shadow .15s !important;
+}
+#t-call .dial button:active {
+  transform: scale(.91) !important;
+  background: linear-gradient(145deg,#00D6C5,#087ff5) !important;
+  box-shadow: 0 0 18px #00D6C5aa !important;
+}
+#t-call .btns .btn-b {
+  background: linear-gradient(135deg,#00bfae,#087ff5) !important;
+  border: 1px solid #00D6C5 !important;
+  box-shadow: 0 4px 15px #00D6C544 !important;
+}

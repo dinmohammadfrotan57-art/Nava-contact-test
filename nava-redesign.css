@@ -5121,3 +5121,335 @@ button svg {
   box-shadow: 0 0 10px #00D6C533 !important;
 }
 
+/* NAVA — PREMIUM MODALS & POPUPS */
+
+/* Modal backgrounds */
+.modal-ov {
+  background: rgba(3,12,22,.96) !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+/* Modal content */
+.modal-ov .box {
+  background: linear-gradient(145deg,#102536,#192f40) !important;
+  border: 1px solid #00D6C577 !important;
+  border-radius: 22px !important;
+  box-shadow: 0 12px 35px #00000077 !important;
+}
+
+/* Dropdown menus */
+.drop-menu {
+  background: linear-gradient(145deg,#102536,#19364a) !important;
+  border: 1px solid #00D6C566 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 10px 25px #00000066 !important;
+  overflow: hidden !important;
+}
+
+.drop-menu button {
+  color: #EAF4FA !important;
+  border-bottom: 1px solid #00D6C522 !important;
+  padding: 13px 16px !important;
+}
+
+.drop-menu button:active {
+  background: #087FF544 !important;
+  color: #00D6C5 !important;
+}
+
+/* Emoji panel */
+.emoji-pop {
+  background: #102536 !important;
+  border: 1.5px solid #00D6C5 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 10px 30px #00000066 !important;
+}
+
+.emoji-pop button {
+  background: #19364a !important;
+  border: 1px solid #00D6C522 !important;
+  border-radius: 11px !important;
+}
+
+/* Dialog buttons */
+.modal-ov button {
+  border-radius: 14px !important;
+}
+
+/* Scrollbars */
+#chatRoom .cr-msgs::-webkit-scrollbar,
+.drop-menu::-webkit-scrollbar {
+  width: 4px;
+}
+
+#chatRoom .cr-msgs::-webkit-scrollbar-thumb,
+.drop-menu::-webkit-scrollbar-thumb {
+  background: #00D6C577;
+  border-radius: 10px;
+}
+
+/* NAVA — PREMIUM LOGIN & ONBOARDING */
+
+.screen {
+  background: radial-gradient(circle at top,#12364b,#061522 75%) !important;
+}
+
+.screen .box {
+  background: linear-gradient(145deg,#102536,#192f40) !important;
+  border: 1px solid #00D6C566 !important;
+  border-radius: 23px !important;
+  box-shadow: 0 12px 35px #00000055 !important;
+}
+
+.screen input {
+  background: #081a28 !important;
+  border: 1px solid #00D6C566 !important;
+  border-radius: 14px !important;
+  color: #EAF4FA !important;
+}
+
+.screen .ob-ico {
+  background: linear-gradient(135deg,#00D6C522,#087FF533) !important;
+  border: 1px solid #00D6C5 !important;
+  box-shadow: 0 0 25px #00D6C533 !important;
+}
+
+/* NAVA — ADMIN PANEL */
+#adminBox {
+  background: linear-gradient(145deg,#172b3b,#263b4b) !important;
+  border: 1.5px solid #f59e0b !important;
+  border-radius: 20px !important;
+  box-shadow: 0 6px 20px #00000044 !important;
+}
+
+#adminBox input {
+  background: #081a28 !important;
+  border: 1px solid #00D6C566 !important;
+  border-radius: 13px !important;
+  color: #EAF4FA !important;
+}
+
+#adminBox button {
+  border-radius: 14px !important;
+}
+
+/* NAVA — STATUS POST */
+#stPost {
+  background: rgba(3,12,22,.97) !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+#stPost .box {
+  background: linear-gradient(145deg,#102536,#192f40) !important;
+  border: 1px solid #00D6C577 !important;
+  border-radius: 22px !important;
+  box-shadow: 0 12px 35px #00000066 !important;
+}
+
+#stPost input {
+  background: #081a28 !important;
+  border: 1px solid #00D6C566 !important;
+  border-radius: 14px !important;
+  color: #EAF4FA !important;
+}
+
+/* NAVA — STATUS VIEW */
+#stView {
+  background: radial-gradient(circle at top,#102b3d,#020810 80%) !important;
+}
+
+#stProg {
+  background: #ffffff33 !important;
+  border-radius: 10px !important;
+}
+
+#stProgBar {
+  background: linear-gradient(90deg,#087FF5,#00D6C5) !important;
+  box-shadow: 0 0 10px #00D6C5 !important;
+}
+
+#stVImg {
+  border: 1px solid #00D6C566 !important;
+  box-shadow: 0 8px 25px #00000066 !important;
+}
+
+#stRepInp {
+  background: #102536 !important;
+  border: 1px solid #00D6C566 !important;
+  color: #EAF4FA !important;
+  border-radius: 18px !important;
+}
+
+/* NAVA — INCOMING CALL SCREEN */
+#incUI {
+  background: radial-gradient(circle at top,#12364b,#061522 80%) !important;
+}
+
+#incUI .btn-gr {
+  background: linear-gradient(135deg,#00D6C5,#087FF5) !important;
+  color: #061522 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 4px 15px #00D6C544 !important;
+}
+
+#incUI .btn-r {
+  border-radius: 18px !important;
+  box-shadow: 0 4px 15px #dc262644 !important;
+}
+
+/* NAVA — PROFILE AVATAR */
+#profAvBox {
+  border: 2px solid #00D6C5 !important;
+  box-shadow: 0 0 16px #00D6C555 !important;
+  background: linear-gradient(135deg,#12364b,#087ff5) !important;
+}
+
+/* NAVA — PREMIUM GLOBAL FINISH */
+
+/* All buttons */
+button {
+  transition: transform .18s ease, box-shadow .18s ease !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+button:active {
+  transform: scale(.96) !important;
+  filter: brightness(1.12) !important;
+}
+
+/* Main input fields */
+input, select, textarea {
+  accent-color: #00D6C5 !important;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none !important;
+  border-color: #00D6C5 !important;
+  box-shadow: 0 0 12px #00D6C533 !important;
+}
+
+/* General cards */
+.box {
+  border-color: #00D6C533 !important;
+}
+
+/* Online status */
+.st {
+  box-shadow: 0 0 9px #00D6C522 !important;
+}
+
+/* Notification button */
+#ntfBtn {
+  border: 1px solid #00D6C566 !important;
+  border-radius: 12px !important;
+  color: #00D6C5 !important;
+}
+
+/* Theme and language buttons */
+#themeBtn, #langBtn {
+  border: 1px solid #00D6C555 !important;
+}
+
+/* Loading and empty states */
+#rateBox {
+  color: #00D6C5 !important;
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth !important;
+}
+
+#chatList {
+  overscroll-behavior: contain !important;
+}
+
+/* Image presentation */
+#profAvBox img,
+.wa-av img,
+#crPeerAv img {
+  object-fit: cover !important;
+}
+
+/* Selected navigation */
+.nav button.act {
+  font-weight: bold !important;
+}
+
+/* Premium focus visibility */
+button:focus-visible {
+  outline: 2px solid #00D6C5 !important;
+  outline-offset: 3px !important;
+}
+
+/* NAVA — PREMIUM CHAT LIST DETAILS */
+
+/* Contact list */
+#chatList {
+  padding: 4px 2px !important;
+}
+
+/* Contact names */
+#chatList .cnt-item b {
+  color: #EAF4FA !important;
+  font-weight: 700 !important;
+}
+
+/* Contact secondary text */
+#chatList .cnt-item div div {
+  color: #a8c0d0 !important;
+}
+
+/* Contact avatar */
+#chatList .wa-av {
+  border: 2px solid #00D6C5 !important;
+  box-shadow: 0 0 12px #00D6C533 !important;
+  flex-shrink: 0 !important;
+}
+
+/* Pinned conversations */
+#chatList .cnt-item.pinned {
+  background: linear-gradient(110deg,#12364b,#192f40) !important;
+  border-right: 3px solid #00D6C5 !important;
+  box-shadow: 0 3px 12px #00D6C522 !important;
+}
+
+/* Unread counter */
+#chatList .unread-badge {
+  min-width: 23px !important;
+  height: 23px !important;
+  border-radius: 12px !important;
+  background: linear-gradient(135deg,#00D6C5,#087FF5) !important;
+  color: #061522 !important;
+  font-size: 11px !important;
+  font-weight: bold !important;
+}
+
+/* Contact touch feedback */
+#chatList .cnt-item:active {
+  background: #087FF522 !important;
+  transform: scale(.985) !important;
+}
+
+/* Search wrapper */
+.search-wrap {
+  padding: 3px !important;
+  border-radius: 18px !important;
+}
+
+/* Chat list empty state */
+#chatList > div:not(.cnt-item) {
+  color: #9bb7c9 !important;
+  padding: 25px 12px !important;
+}
+
+/* Group avatar */
+#chatList .cnt-item:has(.wa-av) {
+  min-height: 70px !important;
+}
+
+/* Smooth list appearance */
+#chatList .cnt-item {
+  transition: .2s ease !important;
+}
+

@@ -4874,4 +4874,16 @@ button svg {
   transform: scale(.90) !important;
   box-shadow: 0 0 16px #00D6C5aa !important;
 }
+/* NAVA — DISTINCT CHAT SEND BUTTON */
+#chatRoom .c-send-btn {
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  border-radius: 16px !important;
+  background: linear-gradient(135deg,#00D6C5,#087FF5) !important;
+  color: #061522 !important;
+  font-size: 23px !important;
+  box-shadow: 0 0 16px #00D6C577 !important;
+  border: 1px solid #ffffff55 !important;
+}
 

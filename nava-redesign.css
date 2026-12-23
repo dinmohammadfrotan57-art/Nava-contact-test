@@ -1477,3 +1477,28 @@ button:active {
   transform:translateY(3px) scale(.97)!important;
   box-shadow:0 2px 0 #071925!important;
 }
+/* NAVA — BUTTON ALIGNMENT FIX */
+button.btn-b,
+button.btn-gr,
+button.btn-f,
+button.btn-g,
+button.pill-btn,
+button.btn-r {
+  box-sizing: border-box !important;
+  min-height: 40px !important;
+  height: auto !important;
+  padding: 9px 14px !important;
+  font-size: 13px !important;
+  line-height: 1.25 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+}
+
+.row > button {
+  align-self: center !important;
+}

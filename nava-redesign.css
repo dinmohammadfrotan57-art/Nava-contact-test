@@ -1,0 +1,1283 @@
+/* Nava visual redesign — phase 1 */
+:root{
+  --bg:#061522;
+  --card:#0b2031;
+  --elev:#132d40;
+  --teal:#00D6C5;
+  --cyan:#00D6C5;
+  --txt:#EAF4FA;
+  --mut:#9BB2C3;
+  --brd:rgba(120,190,220,.16);
+  --me:#075b62;
+  --ot:#142b3d;
+  --nava-blue:#087FF5;
+}
+body{
+  background:
+    radial-gradient(ellipse at 50% -12%,rgba(8,127,245,.18),transparent 42%),
+    var(--bg);
+  color:var(--txt);
+  padding-bottom:88px;
+}
+.hdr{
+  background:rgba(6,21,34,.96);
+  border-bottom:1px solid var(--brd);
+  padding:14px 16px;
+  min-height:64px;
+  box-shadow:0 8px 24px rgba(0,0,0,.16);
+  backdrop-filter:blur(16px);
+}
+.brand{
+  color:var(--txt);
+  font-size:20px;
+  letter-spacing:.1px;
+  gap:9px;
+}
+.st{
+  background:rgba(0,214,197,.10);
+  color:var(--teal);
+  border-color:rgba(0,214,197,.24);
+}
+.dot{background:#20d88a;box-shadow:0 0 9px #20d88a}
+.st-bar{
+  padding:15px 14px 13px;
+  gap:15px;
+  background:transparent;
+  border-bottom:0;
+}
+.st-ring{
+  width:66px;height:66px;
+  padding:2.5px;
+  background:linear-gradient(135deg,var(--teal),var(--nava-blue));
+  box-shadow:0 0 15px rgba(0,214,197,.12);
+}
+.st-ring.add{
+  background:rgba(8,127,245,.10);
+  border:1.5px dashed var(--teal);
+}
+.st-lbl{font-size:12px;color:var(--txt)}
+.ad-ban{
+  margin:8px 14px 14px;
+  padding:15px 16px;
+  min-height:82px;
+  border-radius:20px;
+  background:
+    radial-gradient(circle at 12% 10%,rgba(0,214,197,.18),transparent 42%),
+    linear-gradient(115deg,#0b2b49,#07354a 62%,#08233b);
+  border:1px solid rgba(0,214,197,.32);
+  box-shadow:0 10px 28px rgba(0,0,0,.18);
+}
+.ad-ban #adTit{color:var(--teal)!important;font-size:13px!important}
+.ad-ban #adSub{color:#d2e5f0!important;font-size:12px!important;line-height:1.6}
+.box{
+  margin:10px 14px;
+  padding:15px;
+  border-radius:20px;
+  background:linear-gradient(155deg,rgba(19,45,64,.96),rgba(9,29,45,.98));
+  border:1px solid var(--brd);
+  box-shadow:0 8px 24px rgba(0,0,0,.12);
+}
+#t-chats>.box{
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  padding:4px 0;
+}
+input,select{
+  background:#102a3e;
+  border:1px solid rgba(126,183,211,.20);
+  color:var(--txt);
+  border-radius:16px;
+  min-height:44px;
+}
+input::placeholder{color:#8da9bb;opacity:1}
+input:focus,select:focus{
+  border-color:var(--teal);
+  box-shadow:0 0 0 3px rgba(0,214,197,.10);
+}
+button{
+  border-radius:14px;
+  transition:transform .15s ease,filter .15s ease,background .15s ease;
+}
+button:active{transform:scale(.97)}
+.btn-g{
+  background:#153249;
+  color:var(--txt);
+  border:1px solid var(--brd);
+}
+.btn-b,.btn-f{
+  background:linear-gradient(135deg,var(--teal),#0aa9df);
+  color:#03202b;
+  box-shadow:0 5px 16px rgba(0,214,197,.15);
+}
+.btn-gr{background:linear-gradient(135deg,#087FF5,#0864c4);color:white}
+.pill-row{gap:9px;margin:12px 0}
+.pill-btn{
+  background:rgba(0,214,197,.09);
+  border:1px solid rgba(0,214,197,.24);
+  color:#8ff8ec;
+  border-radius:18px;
+  min-height:36px;
+}
+.cnt-item{
+  padding:13px 10px;
+  border-bottom:1px solid rgba(130,180,205,.12);
+  border-radius:15px;
+}
+.cnt-item:active{background:rgba(0,214,197,.07)}
+.wa-av{
+  background:linear-gradient(135deg,var(--nava-blue),var(--teal));
+  border:1px solid rgba(255,255,255,.12);
+}
+.unread-badge{
+  background:var(--teal);
+  color:#04232c;
+}
+.nav{
+  height:76px;
+  padding-bottom:env(safe-area-inset-bottom);
+  background:rgba(7,25,40,.97);
+  border-top:1px solid rgba(0,214,197,.18);
+  box-shadow:0 -10px 28px rgba(0,0,0,.22);
+  backdrop-filter:blur(18px);
+}
+.nav button{
+  color:#8da7b9;
+  font-size:12px;
+  padding-top:8px;
+}
+.nav button.act{color:var(--teal)}
+.nav button.act::after{
+  top:0;
+  height:3px;
+  left:22%;right:22%;
+  background:linear-gradient(90deg,var(--nava-blue),var(--teal));
+}
+.dial{gap:14px}
+.dial button{
+  width:66px;height:66px;
+  background:linear-gradient(145deg,#17364d,#10283a);
+  border:1px solid rgba(130,190,220,.18);
+  box-shadow:0 5px 14px rgba(0,0,0,.16);
+}
+.dial button:active{background:var(--teal);color:#03202b}
+.cr-hdr{
+  background:rgba(8,28,44,.98);
+  border-bottom:1px solid var(--brd);
+}
+.cr-msgs{
+  background-color:#071a29;
+  background-image:radial-gradient(rgba(0,214,197,.045) 1px,transparent 1px);
+}
+.me{background:#07565c}
+.ot{background:#142d41}
+.cr-inp{
+  background:#0a2031;
+  border-top:1px solid var(--brd);
+  padding:10px;
+}
+.c-send-btn{background:linear-gradient(135deg,var(--teal),#0aa9df);color:#03202b}
+.c-icon-btn,.hdr-circle-btn{background:#153249;color:var(--teal);border:1px solid var(--brd)}
+.rate-pill,.sarai-item{
+  background:#102a3e;
+  border:1px solid rgba(0,214,197,.16);
+  border-radius:14px;
+}
+#callUI{background:#020b13}
+#incUI{background:rgba(4,17,29,.97)}
+.drop-menu,.emoji-pop{background:#102a3e;border-color:rgba(0,214,197,.24)}
+@media (max-width:380px){
+  .st-ring{width:58px;height:58px}
+  .ad-ban{margin-inline:10px;padding:12px}
+  .box{margin-inline:10px;padding:12px}
+}
+.drop-menu,.emoji-pop{
+  background:#102a3e;
+  border-color:rgba(0,214,197,.24);
+}
+
+@media (max-width:380px){
+  .st-ring{width:58px;height:58px}
+  .ad-ban{margin-inline:10px;padding:12px}
+  .box{margin-inline:10px;padding:12px}
+}
+/* Nava redesign — phase 2 */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible{
+  outline:2px solid var(--teal);
+  outline-offset:3px;
+}
+
+textarea{
+  background:#102a3e;
+  color:var(--txt);
+  border:1px solid var(--brd);
+  border-radius:16px;
+  padding:12px;
+}
+
+.box h2,.box h3{
+  color:var(--txt);
+  letter-spacing:.2px;
+}
+
+a{
+  color:var(--teal);
+}
+
+button:disabled{
+  opacity:.55;
+  cursor:not-allowed;
+}
+
+.ad-ban,.box,.rate-pill,.sarai-item{
+  transition:background .2s ease,border-color .2s ease;
+}
+
+.ad-ban:active,.box:active{
+  border-color:rgba(0,214,197,.35);
+}
+
+::selection{
+  background:rgba(0,214,197,.28);
+  color:#fff;
+}
+
+*{
+  scrollbar-width:thin;
+  scrollbar-color:#087f95 #061522;
+}
+/* Nava visual redesign — phase 3 */
+
+.hdr,.cr-hdr{
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+
+.cnt-item{
+  transition:background .2s ease,transform .2s ease;
+}
+
+.cnt-item:active{
+  transform:scale(.985);
+  background:rgba(0,214,197,.09);
+}
+
+.nav button{
+  transition:color .2s ease,transform .2s ease;
+}
+
+.nav button:active{
+  transform:translateY(-2px);
+}
+
+.me,.ot{
+  border-radius:16px;
+  box-shadow:0 3px 10px rgba(0,0,0,.12);
+}
+
+.cr-inp{
+  padding-bottom:calc(10px + env(safe-area-inset-bottom));
+}
+
+.rate-pill,.sarai-item{
+  box-shadow:0 5px 16px rgba(0,0,0,.12);
+}
+
+.drop-menu,.emoji-pop{
+  border-radius:16px;
+  box-shadow:0 12px 30px rgba(0,0,0,.3);
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    transition:none!important;
+    animation:none!important;
+    scroll-behavior:auto!important;
+  }
+}
+/* NAVA COMPLETE REDESIGN */
+:root{
+  --bg:#061522;
+  --elev:#0b2031;
+  --card:#132d40;
+  --txt:#eaf4fa;
+  --muted:#9bb3c4;
+  --teal:#00d6c5;
+  --blue:#087ff5;
+  --brd:rgba(0,214,197,.2);
+}
+
+html,body{
+  background:var(--bg);
+  color:var(--txt);
+}
+
+body{
+  font-family:Tahoma,Arial,sans-serif;
+}
+
+*{
+  box-sizing:border-box;
+}
+/* BACKGROUND AND CARDS */
+.box,
+.card,
+.panel{
+  background:var(--elev);
+  color:var(--txt);
+  border:1px solid var(--brd);
+  border-radius:18px;
+  box-shadow:0 8px 24px rgba(0,0,0,.2);
+}
+
+header,
+.hdr{
+  background:rgba(6,21,34,.95);
+  color:var(--txt);
+  border-bottom:1px solid var(--brd);
+}
+
+section{
+  color:var(--txt);
+}
+
+small,
+.muted{
+  color:var(--muted);
+}
+
+hr{
+  border:0;
+  border-top:1px solid var(--brd);
+}
+/* BUTTONS AND INPUTS */
+button{
+  border-radius:12px;
+  transition:.2s ease;
+}
+
+button:active{
+  transform:scale(.97);
+}
+
+input,
+textarea,
+select{
+  background:#102a3e;
+  color:var(--txt);
+  border:1px solid var(--brd);
+  border-radius:12px;
+  padding:10px;
+}
+
+input::placeholder,
+textarea::placeholder{
+  color:var(--muted);
+}
+
+button.primary,
+.btn-primary{
+  background:var(--teal);
+  color:#061522;
+  border:0;
+  font-weight:bold;
+}
+
+button:disabled{
+  opacity:.55;
+}
+/* MENUS AND POPUPS */
+.drop-menu,
+.emoji-pop,
+.modal,
+.popup{
+  background:#102a3e;
+  color:var(--txt);
+  border:1px solid var(--brd);
+  border-radius:16px;
+  box-shadow:0 12px 30px rgba(0,0,0,.35);
+}
+
+.drop-menu button,
+.emoji-pop button{
+  color:var(--txt);
+}
+
+.drop-menu button:active,
+.emoji-pop button:active{
+  background:rgba(0,214,197,.12);
+}
+
+.badge,
+.count{
+  background:var(--teal);
+  color:#061522;
+  border-radius:20px;
+  padding:3px 8px;
+}
+/* CHAT AND MESSAGES */
+.me,.ot{
+  max-width:85%;
+  padding:10px 14px;
+  border-radius:16px;
+  margin:5px 0;
+  box-shadow:0 3px 10px rgba(0,0,0,.15);
+}
+
+.me{
+  background:#075b63;
+  color:#fff;
+  border-bottom-left-radius:5px;
+}
+
+.ot{
+  background:#193448;
+  color:var(--txt);
+  border-bottom-right-radius:5px;
+}
+
+.cr-inp{
+  background:#0b2031;
+  border-top:1px solid var(--brd);
+}
+/* CONTACTS AND LISTS */
+.cnt-item,
+.contact-item,
+.list-item{
+  background:#0b2031;
+  color:var(--txt);
+  border:1px solid var(--brd);
+  border-radius:15px;
+  padding:11px;
+  margin:6px 0;
+  transition:.2s ease;
+}
+
+.cnt-item:active,
+.contact-item:active,
+.list-item:active{
+  background:#193448;
+  transform:scale(.985);
+}
+
+.avatar{
+  border:2px solid var(--teal);
+  box-shadow:0 0 12px rgba(0,214,197,.2);
+}
+/* VOICE AND VIDEO CALLS */
+.call-screen{
+  background:linear-gradient(160deg,#061522,#102a3e);
+  color:#eaf4fa;
+}
+
+.call-btn{
+  width:56px;
+  height:56px;
+  border-radius:50%;
+  background:#193448;
+  color:#fff;
+  border:1px solid var(--brd);
+}
+
+.call-btn.answer{
+  background:#00b894;
+  color:#fff;
+}
+
+.call-btn.end{
+  background:#e84141;
+  color:#fff;
+}
+
+.call-status{
+  color:var(--teal);
+  font-weight:bold;
+}
+/* PROFILE AND SETTINGS */
+.profile-box{
+  background:linear-gradient(145deg,#102a3e,#0b2031);
+  border:1px solid var(--brd);
+  border-radius:20px;
+  padding:16px;
+}
+
+.profile-box img{
+  border:2px solid var(--teal);
+  border-radius:50%;
+}
+
+.settings-item{
+  background:#0b2031;
+  color:var(--txt);
+  border-bottom:1px solid var(--brd);
+  padding:13px;
+  border-radius:12px;
+  margin:5px 0;
+}
+
+.settings-item:active{
+  background:#193448;
+}
+/* ADS AND CURRENCY EXCHANGE */
+.ad-ban{
+  background:linear-gradient(135deg,#102a3e,#193448);
+  color:var(--txt);
+  border:1px solid rgba(0,214,197,.3);
+  border-radius:18px;
+  padding:14px;
+}
+
+.ad-ban button{
+  background:var(--teal);
+  color:#061522;
+  border:0;
+}
+
+.rate-pill{
+  background:#102a3e;
+  color:var(--teal);
+  border:1px solid var(--brd);
+  border-radius:14px;
+  padding:10px;
+}
+
+.sarai-item{
+  background:#0b2031;
+  color:var(--txt);
+  border:1px solid var(--brd);
+  border-radius:14px;
+  padding:12px;
+}
+/* MOBILE AND NAVIGATION */
+.nav{
+  background:#0b2031;
+  border-top:1px solid var(--brd);
+}
+
+.nav button{
+  color:var(--muted);
+}
+
+.nav button.active,
+.nav button.selected{
+  color:var(--teal);
+}
+
+::-webkit-scrollbar{
+  width:5px;
+}
+
+::-webkit-scrollbar-thumb{
+  background:#087f95;
+  border-radius:10px;
+}
+
+@media(max-width:480px){
+  .box{
+    margin-inline:10px;
+    padding:12px;
+  }
+
+  .ad-ban{
+    margin-inline:10px;
+  }
+
+  button{
+    min-height:38px;
+  }
+}
+/* FINAL NAVA POLISH */
+a{
+  color:var(--teal);
+}
+
+::selection{
+  background:rgba(0,214,197,.3);
+  color:#fff;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible{
+  outline:2px solid var(--teal);
+  outline-offset:2px;
+}
+
+img{
+  max-width:100%;
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation:none!important;
+    transition:none!important;
+  }
+}
+.me{
+  background:linear-gradient(135deg,#087FF5,#00BFAF);
+  color:#fff;
+  border-radius:18px 18px 5px 18px;
+  box-shadow:0 4px 14px #00d6c522;
+}
+.ot{
+  background:#192B3A;
+  color:#EAF4FA;
+  border:1px solid #00D6C533;
+  border-radius:18px 18px 18px 5px;
+}
+.cr-inp{
+  background:#102638;
+  color:#EAF4FA;
+  border:1px solid #00D6C566;
+  border-radius:16px;
+}
+.cr-inp:focus{
+  border-color:#00D6C5;
+  box-shadow:0 0 0 3px #00D6C522;
+  outline:none;
+}
+button.primary,
+.btn-primary{
+  background:linear-gradient(135deg,#087FF5,#00D6C5);
+  color:#fff;
+  border:0;
+  border-radius:14px;
+  box-shadow:0 4px 12px #00D6C533;
+}
+.chat-screen,
+.chat-box{
+  background:#061522;
+}
+header,.hdr{
+  background:rgba(11,32,49,.96);
+  border-bottom:1px solid #00D6C533;
+  backdrop-filter:blur(12px);
+}
+.msg-list{
+  padding:12px;
+  gap:10px;
+}
+.me,.ot{
+  padding:11px 15px;
+  margin:6px 0;
+  max-width:82%;
+  line-height:1.7;
+  word-break:break-word;
+  transition:all .2s ease;
+}
+.me{
+  margin-right:auto;
+}
+.ot{
+  margin-left:auto;
+}
+.chat-footer{
+  background:#0b2031;
+  border-top:1px solid #00D6C533;
+  padding:12px;
+  box-shadow:0 -5px 20px #00000022;
+}
+.chat-footer button{
+  border-radius:14px;
+  transition:transform .2s ease;
+}
+.chat-footer button:active{
+  transform:scale(.94);
+}
+.me,.ot{
+  overflow-wrap:anywhere;
+  word-break:break-word;
+  animation:msgShow .25s ease;
+}
+
+@keyframes msgShow{
+  from{
+    opacity:0;
+    transform:translateY(7px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+.cr-inp{
+  min-height:46px;
+  padding:12px 15px;
+  font-size:15px;
+  outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+
+.cr-inp::placeholder{
+  color:#91A9BA;
+}
+
+.me a,.ot a{
+  color:#00D6C5;
+  text-decoration:underline;
+}
+
+.me img,.ot img{
+  max-width:100%;
+  height:auto;
+  border-radius:12px;
+}
+
+button:active{
+  transform:scale(.97);
+}
+
+@media(max-width:600px){
+  .me,.ot{
+    max-width:88%;
+    font-size:14px;
+    padding:10px 13px;
+  }
+  .cr-inp{
+    font-size:14px;
+    min-height:44px;
+  }
+}
+/* NAVA CONTACTS AND MENUS */
+.contact-item,
+.cnt-item,
+.list-item{
+  background:linear-gradient(135deg,#102638,#192F42);
+  border:1px solid #00D6C522;
+  border-radius:15px;
+  margin:7px 0;
+  padding:11px;
+  transition:all .2s ease;
+}
+
+.contact-item:active,
+.cnt-item:active,
+.list-item:active{
+  background:#193D50;
+  transform:scale(.985);
+}
+
+.avatar{
+  border:2px solid #00D6C5;
+  box-shadow:0 3px 12px #00D6C522;
+}
+
+.drop-menu,
+.emoji-pop,
+.modal,
+.popup{
+  background:#102638;
+  color:#EAF4FA;
+  border:1px solid #00D6C544;
+  border-radius:16px;
+  box-shadow:0 12px 35px #0009;
+}
+
+.drop-menu button,
+.modal button,
+.popup button{
+  color:#EAF4FA;
+  border-radius:10px;
+}
+
+.drop-menu button:hover,
+.modal button:hover{
+  background:#193D50;
+}
+
+.badge,
+.count{
+  background:#00D6C5;
+  color:#061522;
+  border-radius:30px;
+  font-weight:800;
+}
+
+@media(max-width:600px){
+  .contact-item,
+  .cnt-item,
+  .list-item{
+    padding:9px;
+    margin:5px 0;
+  }
+}
+/* NAVA CALL DESIGN */
+.call-screen{
+  background:linear-gradient(160deg,#061522,#102D42,#061522);
+  color:#EAF4FA;
+}
+
+.call-status{
+  color:#00D6C5;
+  font-weight:700;
+  letter-spacing:.3px;
+}
+
+.call-btn{
+  width:58px;
+  height:58px;
+  border-radius:50%;
+  border:1px solid #00D6C566;
+  background:#192F42;
+  color:#EAF4FA;
+  box-shadow:0 5px 18px #0005;
+  transition:all .2s ease;
+}
+
+.call-btn:active{
+  transform:scale(.91);
+}
+
+.call-btn.end,
+.call-btn.hangup{
+  background:#E53950;
+  color:white;
+  border-color:#E53950;
+}
+
+.call-btn.accept{
+  background:#00BFAF;
+  color:#061522;
+}
+
+.call-screen video{
+  background:#020A11;
+  border-radius:18px;
+  object-fit:cover;
+}
+
+.call-screen .avatar{
+  width:110px;
+  height:110px;
+  border:3px solid #00D6C5;
+  box-shadow:0 0 25px #00D6C544;
+}
+
+@media(max-width:600px){
+  .call-btn{
+    width:54px;
+    height:54px;
+  }
+}
+/* NAVA PROFILE AND SETTINGS */
+.profile-box{
+  background:linear-gradient(145deg,#102638,#192F42);
+  border:1px solid #00D6C544;
+  border-radius:20px;
+  padding:18px;
+  box-shadow:0 8px 25px #0004;
+}
+
+.profile-box img{
+  border:3px solid #00D6C5;
+  border-radius:50%;
+}
+
+.settings-item{
+  background:#102638;
+  border:1px solid #00D6C522;
+  border-radius:14px;
+  padding:13px;
+  margin:7px 0;
+  color:#EAF4FA;
+  transition:background .2s ease;
+}
+
+.settings-item:active{
+  background:#193D50;
+}
+
+.settings-item .icon{
+  color:#00D6C5;
+}
+
+input,textarea,select{
+  color:#EAF4FA;
+  background:#102638;
+  border-color:#00D6C555;
+}
+
+input:focus,
+textarea:focus,
+select:focus{
+  outline:none;
+  border-color:#00D6C5;
+  box-shadow:0 0 0 3px #00D6C522;
+}
+
+::placeholder{
+  color:#91A9BA;
+}
+
+@media(max-width:600px){
+  .profile-box{
+    padding:14px;
+    border-radius:16px;
+  }
+}
+/* NAVA ADS AND CURRENCY */
+.ad-ban{
+  background:linear-gradient(135deg,#102638,#193D50);
+  border:1px solid #00D6C566;
+  border-radius:18px;
+  padding:15px;
+  box-shadow:0 6px 20px #0004;
+  color:#EAF4FA;
+}
+
+.ad-ban img{
+  border-radius:12px;
+  max-width:100%;
+}
+
+.rate-pill{
+  background:#102F42;
+  color:#00D6C5;
+  border:1px solid #00D6C555;
+  border-radius:30px;
+  padding:7px 13px;
+  font-weight:700;
+}
+
+.sarai-item{
+  background:#102638;
+  border:1px solid #00D6C533;
+  border-radius:14px;
+  padding:12px;
+  margin:7px 0;
+  color:#EAF4FA;
+}
+
+.sarai-item:active{
+  background:#193D50;
+}
+
+.ad-ban button,
+.sarai-item button{
+  border-radius:12px;
+  background:linear-gradient(135deg,#087FF5,#00D6C5);
+  color:white;
+  border:0;
+}
+/* NAVA REAL BUTTONS */
+.btn-b,.btn-gr,.btn-f{
+  background:linear-gradient(135deg,#00D6C5,#087FF5)!important;
+  color:#061522!important;
+  border:0!important;
+  border-radius:15px!important;
+  box-shadow:0 5px 16px #00D6C533;
+}
+.btn-g{
+  background:#153249!important;
+  color:#EAF4FA!important;
+  border:1px solid #00D6C555!important;
+}
+.btn-r{
+  background:#e53950!important;
+  color:white!important;
+  border-radius:15px!important;
+}
+.pill-btn{
+  background:#102f43!important;
+  color:#00D6C5!important;
+  border:1px solid #00D6C566!important;
+  border-radius:20px!important;
+}
+.c-send-btn{
+  background:linear-gradient(135deg,#00D6C5,#087FF5)!important;
+  color:#061522!important;
+}
+.c-icon-btn,.hdr-circle-btn{
+  background:#153249!important;
+  color:#00D6C5!important;
+  border:1px solid #00D6C555!important;
+}
+/* NAVA REAL BUTTONS */
+.btn-b,.btn-gr,.btn-f{
+  background:linear-gradient(135deg,#00D6C5,#087FF5)!important;
+  color:#061522!important;
+  border:0!important;
+  border-radius:15px!important;
+  box-shadow:0 5px 16px #00D6C533;
+}
+.btn-g{
+  background:#153249!important;
+  color:#EAF4FA!important;
+  border:1px solid #00D6C555!important;
+}
+.btn-r{
+  background:#e53950!important;
+  color:white!important;
+  border-radius:15px!important;
+}
+.pill-btn{
+  background:#102f43!important;
+  color:#00D6C5!important;
+  border:1px solid #00D6C566!important;
+  border-radius:20px!important;
+}
+.c-send-btn{
+  background:linear-gradient(135deg,#00D6C5,#087FF5)!important;
+  color:#061522!important;
+}
+.c-icon-btn,.hdr-circle-btn{
+  background:#153249!important;
+  color:#00D6C5!important;
+  border:1px solid #00D6C555!important;
+}
+button:not(.btn-r):not(.call-btn){
+  transition:all .22s ease!important;
+  font-weight:700;
+}
+button:not(.btn-r):not(.call-btn):active{
+  transform:scale(.96);
+}
+button:focus-visible{
+  outline:2px solid #00D6C5;
+  outline-offset:3px;
+}
+button:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
+.btn-b:hover,.btn-gr:hover,.btn-f:hover{
+  filter:brightness(1.12);
+  box-shadow:0 7px 20px #00D6C544;
+}
+.nav button,
+.nav-btn,
+.bottom-nav button{
+  background:#102638!important;
+  color:#A9C2D2!important;
+  border:1px solid #00D6C522!important;
+  border-radius:14px!important;
+  transition:all .2s ease;
+}
+
+.nav button.active,
+.nav-btn.active,
+.bottom-nav button.active{
+  background:linear-gradient(135deg,#087FF5,#00D6C5)!important;
+  color:#061522!important;
+  box-shadow:0 4px 16px #00D6C544;
+}
+
+.nav button:active,
+.nav-btn:active{
+  transform:scale(.94);
+}
+/* NAVA ACTION BUTTONS */
+.send-btn,.c-send-btn{
+  background:linear-gradient(135deg,#00D6C5,#087FF5)!important;
+  color:#061522!important;
+  border:0!important;
+  border-radius:50%!important;
+  box-shadow:0 5px 18px #00D6C544;
+}
+
+.send-btn:active,.c-send-btn:active{
+  transform:scale(.90);
+}
+
+.call-btn.accept{
+  background:#00CBAA!important;
+  color:#061522!important;
+}
+
+.call-btn.end,
+.call-btn.hangup{
+  background:#E53950!important;
+  color:white!important;
+}
+
+button svg{
+  color:inherit;
+}
+/* NAVA BUTTON FINISH */
+.btn-b,.btn-gr,.btn-g,.btn-r,
+.btn-f,.pill-btn{
+  min-height:42px;
+  padding:10px 16px;
+  font-size:14px;
+  font-weight:800;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+
+.btn-b,.btn-gr,.btn-f{
+  border-radius:14px!important;
+}
+
+.btn-g{
+  border-radius:14px!important;
+}
+
+@media(max-width:600px){
+  button{
+    min-height:40px;
+  }
+}
+/* NAVA MAIN BUTTONS - FINAL FIX */
+.btn-b,.btn-gr,.btn-f{
+  background:linear-gradient(135deg,#087FF5,#00D6C5)!important;
+  color:#061522!important;
+  border:1px solid #00D6C5!important;
+  border-radius:14px!important;
+  box-shadow:0 4px 15px #00D6C544!important;
+}
+.btn-g{
+  background:#153249!important;
+  color:#00D6C5!important;
+  border:1px solid #00D6C566!important;
+  border-radius:14px!important;
+}
+.nav button{
+  background:#102638!important;
+  color:#A9C2D2!important;
+  border-top:2px solid transparent!important;
+}
+.nav button.act{
+  background:#193D50!important;
+  color:#00D6C5!important;
+  border-top:3px solid #00D6C5!important;
+}
+.dial button{
+  background:linear-gradient(145deg,#193D50,#102638)!important;
+  color:#EAF4FA!important;
+  border:1px solid #00D6C566!important;
+  box-shadow:0 4px 12px #0005!important;
+}
+.hdr-circle-btn,.c-icon-btn{
+  background:#153249!important;
+  color:#00D6C5!important;
+  border:1px solid #00D6C566!important;
+}
+.c-send-btn{
+  background:linear-gradient(135deg,#087FF5,#00D6C5)!important;
+  color:#061522!important;
+}
+/* NAVA BUTTON POLISH */
+button{
+  font-family:inherit;
+  letter-spacing:0;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+}
+
+button:focus-visible{
+  outline:2px solid #00D6C5;
+  outline-offset:3px;
+}
+
+.btn-b,.btn-gr,.btn-f{
+  background:linear-gradient(135deg,#00D6C5 0%,#087FF5 100%)!important;
+  color:#061522!important;
+  border:1px solid #45E9DC!important;
+  border-radius:15px!important;
+  box-shadow:0 5px 16px #00D6C533,inset 0 1px 0 #FFFFFF33!important;
+  font-weight:800!important;
+}
+
+.btn-r{
+  background:linear-gradient(135deg,#f05263,#bd263e)!important;
+  color:#fff!important;
+  border:1px solid #ff8290!important;
+  border-radius:15px!important;
+}
+
+.btn-g,.pill-btn{
+  background:linear-gradient(145deg,#193D50,#102638)!important;
+  color:#EAF4FA!important;
+  border:1px solid #00D6C555!important;
+  border-radius:14px!important;
+}
+
+.nav button{
+  background:transparent!important;
+  color:#A9C2D2!important;
+  border-top:2px solid transparent!important;
+}
+
+.nav button.act{
+  color:#00D6C5!important;
+  border-top:3px solid #00D6C5!important;
+  background:linear-gradient(180deg,#00D6C51A,transparent)!important;
+}
+
+.dial button{
+  border-radius:50%!important;
+  background:linear-gradient(145deg,#193D50,#102638)!important;
+  color:#EAF4FA!important;
+  border:1px solid #00D6C566!important;
+  box-shadow:0 5px 14px #0004!important;
+}
+
+.dial button:active{
+  background:#00D6C5!important;
+  color:#061522!important;
+  transform:scale(.93);
+}
+
+.hdr-circle-btn,.c-icon-btn{
+  background:linear-gradient(145deg,#193D50,#102638)!important;
+  color:#00D6C5!important;
+  border:1px solid #00D6C566!important;
+  border-radius:50%!important;
+}
+
+.c-send-btn{
+  background:linear-gradient(135deg,#00D6C5,#087FF5)!important;
+  color:#061522!important;
+  border:0!important;
+  box-shadow:0 5px 15px #00D6C544!important;
+}
+
+.btn-b:active,.btn-gr:active,.btn-f:active,
+.btn-g:active,.btn-r:active,.pill-btn:active,
+.hdr-circle-btn:active,.c-icon-btn:active,
+.c-send-btn:active{
+  transform:scale(.96);
+  filter:brightness(1.08);
+}
+
+@media(max-width:600px){
+  .btn-b,.btn-gr,.btn-f,.btn-r{
+    min-height:44px;
+  }
+  .pill-btn{
+    min-height:38px;
+  }
+}
+/* NAVA BUTTON TOUCH EFFECT */
+button:active{
+  transform:scale(.96);
+  filter:brightness(1.12);
+}
+
+.btn-b,.btn-gr,.btn-f{
+  min-height:46px!important;
+  font-weight:800!important;
+  border-radius:15px!important;
+  box-shadow:0 5px 18px #00D6C544!important;
+}
+
+.btn-g,.pill-btn{
+  min-height:40px!important;
+  border-radius:14px!important;
+}
+
+.nav button.act{
+  color:#00D6C5!important;
+  background:#193D50!important;
+}
+
+.c-send-btn{
+  border-radius:14px!important;
+  font-weight:800!important;
+}
+

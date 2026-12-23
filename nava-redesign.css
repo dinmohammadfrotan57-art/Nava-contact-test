@@ -1477,35 +1477,3 @@ button:active {
   transform:translateY(3px) scale(.97)!important;
   box-shadow:0 2px 0 #071925!important;
 }
-/* NAVA — CLEAR SHAPE CHANGE */
-button.btn-b,
-button.btn-gr,
-button.btn-f {
-  border-radius: 999px !important;
-  min-height: 54px !important;
-  padding: 13px 24px !important;
-  border: 2px solid #8BFFF3 !important;
-  box-shadow: 0 6px 0 #075A78,
-              0 10px 22px #00D6C566,
-              inset 0 2px 4px #FFFFFF66 !important;
-  font-size: 15px !important;
-  font-weight: 900 !important;
-}
-
-button.btn-g,
-button.pill-btn {
-  border-radius: 999px !important;
-  min-height: 44px !important;
-  padding: 10px 19px !important;
-  border: 1px solid #00D6C5 !important;
-  box-shadow: 0 4px 0 #071925,
-              0 7px 14px #0007 !important;
-}
-
-button.btn-r {
-  border-radius: 999px !important;
-  min-height: 48px !important;
-  box-shadow: 0 5px 0 #791A30,
-              0 8px 16px #F0526355 !important;
-}
-

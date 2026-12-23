@@ -612,8 +612,34 @@ async function syncMyGroups(){
 let pc=null,strm=null,fCam=true,mut=false,ringTmr=null,dialTmr=null,audioCtx=null,incData=null,remoteId=null,iceIdx=0,isMinCall=false,isSwapped=false,wasVidBg=false;
 const iceCfg={iceServers:[{urls:'stun:https://google.com'},{urls:'turn:global.relay.metered.ca:80',username:'e8dd65b92f62d3e365b0780c',credential:'32w01M88y4R9lM2S'},{urls:'turn:global.relay.metered.ca:443',username:'e8dd65b92f62d3e365b0780c',credential:'32w01M88y4R9lM2S'}]};
 function tgEco(){ecoMode=!ecoMode;const b=document.getElementById('ecoBtn');b.textContent=ecoMode?'✓ فعال':'کیفیت بالا';b.style.background=ecoMode?'#00a884':'#334155';}
-function dPress(k){document.getElementById('trgId').value+=k;}
-function dDel(){const i=document.getElementById('trgId');i.value=i.value.slice(0,-1);}
+function dialKeySound(key){
+  try{
+    ensureAudio();
+    const now=audioCtx.currentTime;
+    const osc=audioCtx.createOscillator();
+    const gain=audioCtx.createGain();
+    osc.type='sine';
+    osc.frequency.setValueAtTime(key==='del'?300:650,now);
+    gain.gain.setValueAtTime(0.0001,now);
+    gain.gain.exponentialRampToValueAtTime(0.09,now+0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001,now+0.09);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now+0.1);
+  }catch(e){}
+}
+
+function dPress(k){
+  dialKeySound(k);
+  document.getElementById('trgId').value+=k;
+}
+
+function dDel(){
+  dialKeySound('del');
+  const i=document.getElementById('trgId');
+  i.value=i.value.slice(0,-1);
+}
 function qCall(n,v){document.getElementById('trgId').value=n;goCall(v);}
 
 function ensureAudio(){const AC=window.AudioContext||window.webkitAudioContext;if(!audioCtx)audioCtx=new AC();if(audioCtx.state==='suspended')audioCtx.resume();}

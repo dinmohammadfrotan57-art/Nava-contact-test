@@ -1502,3 +1502,159 @@ button.btn-r {
 .row > button {
   align-self: center !important;
 }
+/* NAVA — INPUTS CLEAN ALIGNMENT */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+select,
+textarea {
+  box-sizing: border-box !important;
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 10px 13px !important;
+  border-radius: 14px !important;
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+  text-align: right;
+}
+
+textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+/* NAVA — CLEAN TEXT SPACING */
+.box,
+.settings-item {
+  box-sizing: border-box !important;
+}
+
+.box > .row,
+.settings-item {
+  gap: 10px;
+  align-items: center;
+}
+
+label {
+  line-height: 1.5;
+}
+
+small {
+  line-height: 1.5;
+}
+
+input,
+select,
+textarea {
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+/* NAVA — NAVIGATION CLEANUP */
+.nav {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  gap: 4px;
+}
+
+.nav button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 9px 3px !important;
+  font-size: 11px !important;
+  line-height: 1.3 !important;
+  text-align: center;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+/* NAVA — CARD TEXT POLISH */
+.box h2,
+.box h3,
+.box b {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.box p {
+  line-height: 1.65;
+  margin-top: 5px;
+  margin-bottom: 8px;
+}
+
+.box {
+  overflow-wrap: break-word;
+}
+/* NAVA — ICON ALIGNMENT */
+.hdr-circle-btn,
+.c-icon-btn,
+.c-send-btn {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+.hdr-circle-btn {
+  width: 38px;
+  height: 38px;
+}
+
+.c-icon-btn {
+  width: 40px;
+  height: 40px;
+}
+
+.c-send-btn {
+  width: 42px;
+  height: 42px;
+}
+/* NAVA — ROW ALIGNMENT */
+.row {
+  box-sizing: border-box;
+  max-width: 100%;
+  align-items: center !important;
+  gap: 8px;
+}
+
+.row > * {
+  min-width: 0;
+}
+
+.row button {
+  flex-shrink: 0;
+}
+
+img {
+  max-width: 100%;
+}
+/* NAVA — MOBILE RESPONSIVE */
+@media (max-width: 600px) {
+  .box {
+    margin: 8px 10px;
+    padding: 12px;
+  }
+
+  .ad-ban {
+    margin: 8px 10px;
+    padding: 12px;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+}
+/* NAVA — BUTTON TEXT CLEAN */
+button {
+  box-sizing: border-box;
+  line-height: 1.35 !important;
+  overflow-wrap: normal;
+  word-break: keep-all;
+}
+
+button span {
+  vertical-align: middle;
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}

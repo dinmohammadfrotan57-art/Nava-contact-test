@@ -1390,4 +1390,45 @@ button:focus-visible {
   outline: 2px solid #00D6C5 !important;
   outline-offset: 3px !important;
 }
+/* NAVA — BUTTONS VISUAL UPGRADE */
+button:not(.hdr-circle-btn):not(.c-icon-btn):not(.c-send-btn):not(.btn-r):not(.dial button):not(.nav button):not([style*="border-radius:50%"]) {
+  background:linear-gradient(135deg,#087FF5,#00BFAF)!important;
+  color:#FFFFFF!important;
+  border:1px solid #55E9DF!important;
+  border-radius:15px!important;
+  box-shadow:0 5px 16px #00D6C544,inset 0 1px 0 #FFFFFF33!important;
+  font-weight:800!important;
+  min-height:42px;
+}
+
+button.btn-g,button.pill-btn {
+  background:linear-gradient(145deg,#193D50,#102638)!important;
+  color:#EAF4FA!important;
+  border:1px solid #00D6C5!important;
+}
+
+button.btn-r {
+  background:linear-gradient(135deg,#F05263,#BD263E)!important;
+  color:#FFFFFF!important;
+  border:1px solid #FF8290!important;
+}
+
+.dial button {
+  background:linear-gradient(145deg,#193D50,#102638)!important;
+  color:#FFFFFF!important;
+  border:1px solid #00D6C5!important;
+  box-shadow:0 5px 15px #0008!important;
+}
+
+.nav button.act {
+  background:linear-gradient(135deg,#087FF5,#00D6C5)!important;
+  color:#FFFFFF!important;
+  border-radius:15px!important;
+  box-shadow:0 4px 16px #00D6C566!important;
+}
+
+button:active {
+  transform:scale(.94)!important;
+  filter:brightness(1.2)!important;
+}
 

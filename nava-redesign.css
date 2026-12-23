@@ -2323,3 +2323,66 @@ main {
   font-weight: 900 !important;
   text-shadow: 0 2px 12px #00D6C544;
 }
+/* NAVA — TOAST PREMIUM DESIGN */
+.toast,
+.toast-message,
+.snackbar {
+  background: linear-gradient(135deg,#193D50,#087FF5) !important;
+  color: #FFFFFF !important;
+  border: 1px solid #00D6C5 !important;
+  border-radius: 15px !important;
+  padding: 12px 16px !important;
+  box-shadow: 0 8px 22px #0006 !important;
+  font-weight: 700 !important;
+}
+/* NAVA — MEDIA ATTACHMENTS PREMIUM */
+.media-item,
+.file-item,
+.attachment-card {
+  background: linear-gradient(145deg,#193D50,#0B2031) !important;
+  border: 1px solid #00D6C544 !important;
+  border-radius: 16px !important;
+  padding: 10px !important;
+  box-shadow: 0 5px 15px #0004 !important;
+  overflow: hidden;
+}
+
+.media-item img,
+.attachment-card img {
+  border-radius: 12px !important;
+  object-fit: cover;
+}
+/* NAVA — CHAT DETAILS PREMIUM */
+.chat-details,
+.conversation-info {
+  background: linear-gradient(145deg,#193D50,#0B2031) !important;
+  border: 1px solid #00D6C555 !important;
+  border-radius: 20px !important;
+  padding: 15px !important;
+  box-shadow: 0 8px 22px #0005 !important;
+}
+
+.chat-details h3,
+.conversation-info h3 {
+  color: #00D6C5 !important;
+  font-weight: 900 !important;
+}
+/* NAVA — FLOATING ACTION BUTTONS */
+.fab,
+.floating-btn,
+.add-float-btn {
+  background: linear-gradient(135deg,#00D6C5,#087FF5) !important;
+  color: #061522 !important;
+  border: 2px solid #00E6D2 !important;
+  border-radius: 50% !important;
+  width: 58px;
+  height: 58px;
+  box-shadow: 0 8px 22px #00D6C566 !important;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.fab:active,
+.floating-btn:active,
+.add-float-btn:active {
+  transform: scale(.92);
+}

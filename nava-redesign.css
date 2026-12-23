@@ -1161,3 +1161,96 @@ button svg{
   background:linear-gradient(135deg,#087FF5,#00D6C5)!important;
   color:#061522!important;
 }
+/* NAVA BUTTON POLISH */
+button{
+  font-family:inherit;
+  letter-spacing:0;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+}
+
+button:focus-visible{
+  outline:2px solid #00D6C5;
+  outline-offset:3px;
+}
+
+.btn-b,.btn-gr,.btn-f{
+  background:linear-gradient(135deg,#00D6C5 0%,#087FF5 100%)!important;
+  color:#061522!important;
+  border:1px solid #45E9DC!important;
+  border-radius:15px!important;
+  box-shadow:0 5px 16px #00D6C533,inset 0 1px 0 #FFFFFF33!important;
+  font-weight:800!important;
+}
+
+.btn-r{
+  background:linear-gradient(135deg,#f05263,#bd263e)!important;
+  color:#fff!important;
+  border:1px solid #ff8290!important;
+  border-radius:15px!important;
+}
+
+.btn-g,.pill-btn{
+  background:linear-gradient(145deg,#193D50,#102638)!important;
+  color:#EAF4FA!important;
+  border:1px solid #00D6C555!important;
+  border-radius:14px!important;
+}
+
+.nav button{
+  background:transparent!important;
+  color:#A9C2D2!important;
+  border-top:2px solid transparent!important;
+}
+
+.nav button.act{
+  color:#00D6C5!important;
+  border-top:3px solid #00D6C5!important;
+  background:linear-gradient(180deg,#00D6C51A,transparent)!important;
+}
+
+.dial button{
+  border-radius:50%!important;
+  background:linear-gradient(145deg,#193D50,#102638)!important;
+  color:#EAF4FA!important;
+  border:1px solid #00D6C566!important;
+  box-shadow:0 5px 14px #0004!important;
+}
+
+.dial button:active{
+  background:#00D6C5!important;
+  color:#061522!important;
+  transform:scale(.93);
+}
+
+.hdr-circle-btn,.c-icon-btn{
+  background:linear-gradient(145deg,#193D50,#102638)!important;
+  color:#00D6C5!important;
+  border:1px solid #00D6C566!important;
+  border-radius:50%!important;
+}
+
+.c-send-btn{
+  background:linear-gradient(135deg,#00D6C5,#087FF5)!important;
+  color:#061522!important;
+  border:0!important;
+  box-shadow:0 5px 15px #00D6C544!important;
+}
+
+.btn-b:active,.btn-gr:active,.btn-f:active,
+.btn-g:active,.btn-r:active,.pill-btn:active,
+.hdr-circle-btn:active,.c-icon-btn:active,
+.c-send-btn:active{
+  transform:scale(.96);
+  filter:brightness(1.08);
+}
+
+@media(max-width:600px){
+  .btn-b,.btn-gr,.btn-f,.btn-r{
+    min-height:44px;
+  }
+  .pill-btn{
+    min-height:38px;
+  }
+}
+

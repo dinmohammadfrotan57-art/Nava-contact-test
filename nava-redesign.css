@@ -1333,4 +1333,61 @@ button:active{
   transform:scale(.93)!important;
   filter:brightness(1.15)!important;
 }
+/* NAVA — FINAL BUTTON REDESIGN */
+button {
+  font-weight: 800 !important;
+  transition: all .2s ease !important;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-b, .btn-gr, .btn-f, .btn-g, .pill-btn {
+  min-height: 46px !important;
+  padding: 11px 18px !important;
+  border: 1px solid #00D6C5 !important;
+  border-radius: 16px !important;
+  background: linear-gradient(135deg,#087FF5,#00BFAF) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 5px 16px #00D6C533 !important;
+}
+
+.nav button {
+  border-radius: 15px !important;
+  background: #132D40 !important;
+  color: #EAF4FA !important;
+  border: 1px solid #29465B !important;
+  padding: 10px 7px !important;
+}
+
+.nav button.act {
+  background: linear-gradient(135deg,#087FF5,#00D6C5) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 15px #00D6C555 !important;
+}
+
+.dial button {
+  width: 58px !important;
+  height: 58px !important;
+  border-radius: 50% !important;
+  background: linear-gradient(145deg,#19394E,#0B2031) !important;
+  color: #FFFFFF !important;
+  border: 1px solid #00D6C566 !important;
+  box-shadow: 0 5px 12px #0008 !important;
+  font-size: 22px !important;
+}
+
+.dial button:active,
+.nav button:active,
+.btn-b:active,
+.btn-gr:active,
+.btn-f:active,
+.btn-g:active {
+  transform: scale(.94) !important;
+  filter: brightness(1.25) !important;
+}
+
+button:focus-visible {
+  outline: 2px solid #00D6C5 !important;
+  outline-offset: 3px !important;
+}
 

@@ -4751,3 +4751,16 @@ button svg {
 #quickCallBox {
   display: none !important;
 }
+/* NAVA - PREMIUM DIALPAD DESIGN */
+#t-call .dial-pad button,
+#t-call .dialpad button,
+#t-call .keypad button {
+  background: linear-gradient(145deg,#12364b,#087ff5) !important;
+  color: #ffffff !important;
+  border: 1px solid #00D6C5 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 4px 12px #00d6c533,
+              inset 0 1px 2px #ffffff33 !important;
+  font-weight: 700 !important;
+  transition: .2s ease !important;
+}

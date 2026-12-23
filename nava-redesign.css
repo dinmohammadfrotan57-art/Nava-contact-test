@@ -249,3 +249,52 @@ button:disabled{
   scrollbar-width:thin;
   scrollbar-color:#087f95 #061522;
 }
+/* Nava visual redesign — phase 3 */
+
+.hdr,.cr-hdr{
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+
+.cnt-item{
+  transition:background .2s ease,transform .2s ease;
+}
+
+.cnt-item:active{
+  transform:scale(.985);
+  background:rgba(0,214,197,.09);
+}
+
+.nav button{
+  transition:color .2s ease,transform .2s ease;
+}
+
+.nav button:active{
+  transform:translateY(-2px);
+}
+
+.me,.ot{
+  border-radius:16px;
+  box-shadow:0 3px 10px rgba(0,0,0,.12);
+}
+
+.cr-inp{
+  padding-bottom:calc(10px + env(safe-area-inset-bottom));
+}
+
+.rate-pill,.sarai-item{
+  box-shadow:0 5px 16px rgba(0,0,0,.12);
+}
+
+.drop-menu,.emoji-pop{
+  border-radius:16px;
+  box-shadow:0 12px 30px rgba(0,0,0,.3);
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    transition:none!important;
+    animation:none!important;
+    scroll-behavior:auto!important;
+  }
+}

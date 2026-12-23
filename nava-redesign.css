@@ -1431,4 +1431,50 @@ button:active {
   transform:scale(.94)!important;
   filter:brightness(1.2)!important;
 }
+/* NAVA — PREMIUM BUTTON STYLE */
+button.btn-b,
+button.btn-gr,
+button.btn-f {
+  background:linear-gradient(145deg,#19E5D2,#087FF5)!important;
+  color:#041B29!important;
+  border:1px solid #8BFFF3!important;
+  border-radius:18px!important;
+  box-shadow:
+    0 7px 0 #075A78,
+    0 10px 22px #00D6C566,
+    inset 0 2px 3px #FFFFFF88!important;
+  min-height:50px!important;
+  font-size:15px!important;
+  font-weight:900!important;
+}
+
+button.btn-g,
+button.pill-btn {
+  background:linear-gradient(145deg,#244D63,#102638)!important;
+  color:#EAFBFF!important;
+  border:1px solid #00D6C5!important;
+  border-radius:16px!important;
+  box-shadow:
+    0 5px 0 #071925,
+    0 8px 16px #0006,
+    inset 0 1px 3px #FFFFFF33!important;
+}
+
+button.btn-r {
+  background:linear-gradient(145deg,#FF6878,#C52643)!important;
+  color:white!important;
+  border:1px solid #FFADB6!important;
+  border-radius:17px!important;
+  box-shadow:0 5px 0 #791A30,0 8px 16px #F0526355!important;
+}
+
+.dial button {
+  box-shadow:0 5px 0 #071925,0 8px 16px #0008,
+  inset 0 2px 4px #FFFFFF22!important;
+}
+
+button:active {
+  transform:translateY(3px) scale(.97)!important;
+  box-shadow:0 2px 0 #071925!important;
+}
 

@@ -964,3 +964,161 @@ select:focus{
   color:white;
   border:0;
 }
+/* NAVA REAL BUTTONS */
+.btn-b,.btn-gr,.btn-f{
+  background:linear-gradient(135deg,#00D6C5,#087FF5)!important;
+  color:#061522!important;
+  border:0!important;
+  border-radius:15px!important;
+  box-shadow:0 5px 16px #00D6C533;
+}
+.btn-g{
+  background:#153249!important;
+  color:#EAF4FA!important;
+  border:1px solid #00D6C555!important;
+}
+.btn-r{
+  background:#e53950!important;
+  color:white!important;
+  border-radius:15px!important;
+}
+.pill-btn{
+  background:#102f43!important;
+  color:#00D6C5!important;
+  border:1px solid #00D6C566!important;
+  border-radius:20px!important;
+}
+.c-send-btn{
+  background:linear-gradient(135deg,#00D6C5,#087FF5)!important;
+  color:#061522!important;
+}
+.c-icon-btn,.hdr-circle-btn{
+  background:#153249!important;
+  color:#00D6C5!important;
+  border:1px solid #00D6C555!important;
+}
+/* NAVA REAL BUTTONS */
+.btn-b,.btn-gr,.btn-f{
+  background:linear-gradient(135deg,#00D6C5,#087FF5)!important;
+  color:#061522!important;
+  border:0!important;
+  border-radius:15px!important;
+  box-shadow:0 5px 16px #00D6C533;
+}
+.btn-g{
+  background:#153249!important;
+  color:#EAF4FA!important;
+  border:1px solid #00D6C555!important;
+}
+.btn-r{
+  background:#e53950!important;
+  color:white!important;
+  border-radius:15px!important;
+}
+.pill-btn{
+  background:#102f43!important;
+  color:#00D6C5!important;
+  border:1px solid #00D6C566!important;
+  border-radius:20px!important;
+}
+.c-send-btn{
+  background:linear-gradient(135deg,#00D6C5,#087FF5)!important;
+  color:#061522!important;
+}
+.c-icon-btn,.hdr-circle-btn{
+  background:#153249!important;
+  color:#00D6C5!important;
+  border:1px solid #00D6C555!important;
+}
+button:not(.btn-r):not(.call-btn){
+  transition:all .22s ease!important;
+  font-weight:700;
+}
+button:not(.btn-r):not(.call-btn):active{
+  transform:scale(.96);
+}
+button:focus-visible{
+  outline:2px solid #00D6C5;
+  outline-offset:3px;
+}
+button:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
+.btn-b:hover,.btn-gr:hover,.btn-f:hover{
+  filter:brightness(1.12);
+  box-shadow:0 7px 20px #00D6C544;
+}
+.nav button,
+.nav-btn,
+.bottom-nav button{
+  background:#102638!important;
+  color:#A9C2D2!important;
+  border:1px solid #00D6C522!important;
+  border-radius:14px!important;
+  transition:all .2s ease;
+}
+
+.nav button.active,
+.nav-btn.active,
+.bottom-nav button.active{
+  background:linear-gradient(135deg,#087FF5,#00D6C5)!important;
+  color:#061522!important;
+  box-shadow:0 4px 16px #00D6C544;
+}
+
+.nav button:active,
+.nav-btn:active{
+  transform:scale(.94);
+}
+/* NAVA ACTION BUTTONS */
+.send-btn,.c-send-btn{
+  background:linear-gradient(135deg,#00D6C5,#087FF5)!important;
+  color:#061522!important;
+  border:0!important;
+  border-radius:50%!important;
+  box-shadow:0 5px 18px #00D6C544;
+}
+
+.send-btn:active,.c-send-btn:active{
+  transform:scale(.90);
+}
+
+.call-btn.accept{
+  background:#00CBAA!important;
+  color:#061522!important;
+}
+
+.call-btn.end,
+.call-btn.hangup{
+  background:#E53950!important;
+  color:white!important;
+}
+
+button svg{
+  color:inherit;
+}
+/* NAVA BUTTON FINISH */
+.btn-b,.btn-gr,.btn-g,.btn-r,
+.btn-f,.pill-btn{
+  min-height:42px;
+  padding:10px 16px;
+  font-size:14px;
+  font-weight:800;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+
+.btn-b,.btn-gr,.btn-f{
+  border-radius:14px!important;
+}
+
+.btn-g{
+  border-radius:14px!important;
+}
+
+@media(max-width:600px){
+  button{
+    min-height:40px;
+  }
+}

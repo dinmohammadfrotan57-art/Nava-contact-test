@@ -1297,4 +1297,40 @@ background:linear-gradient(135deg,#F05263,#BD263E)!important;
 color:#fff!important;border:1px solid #FF8290!important;border-radius:15px!important
 }
 button:active{transform:scale(.96);filter:brightness(1.08)}
+/* NAVA BUTTON REDESIGN - PHASE 2 */
+button{
+  min-height:46px!important;
+  font-size:14px!important;
+  font-weight:800!important;
+  border-radius:16px!important;
+  transition:all .2s ease!important;
+  cursor:pointer;
+}
+.btn-b,.btn-gr,.btn-f{
+  background:linear-gradient(135deg,#00D6C5,#087FF5)!important;
+  color:#061522!important;
+  border:1px solid #65F4E8!important;
+  box-shadow:0 6px 20px #00D6C555!important;
+  border-radius:16px!important;
+}
+.btn-g,.pill-btn{
+  background:linear-gradient(145deg,#193D50,#102638)!important;
+  color:#EAF4FA!important;
+  border:1px solid #00D6C588!important;
+  border-radius:15px!important;
+}
+.nav button{
+  min-height:55px!important;
+  border-radius:12px!important;
+  font-size:13px!important;
+}
+.nav button.act{
+  background:linear-gradient(135deg,#087FF5,#00D6C5)!important;
+  color:#061522!important;
+  box-shadow:0 4px 15px #00D6C566!important;
+}
+button:active{
+  transform:scale(.93)!important;
+  filter:brightness(1.15)!important;
+}
 

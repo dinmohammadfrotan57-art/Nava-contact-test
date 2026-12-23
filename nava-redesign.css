@@ -4788,3 +4788,90 @@ button svg {
   border: 1px solid #00D6C5 !important;
   box-shadow: 0 4px 15px #00D6C544 !important;
 }
+
+/* NAVA — PREMIUM CHAT DESIGN */
+
+/* Chat header */
+#chatRoom .cr-hdr {
+  background: linear-gradient(135deg,#102b3d,#192b3a) !important;
+  border-bottom: 1px solid #00D6C555 !important;
+  box-shadow: 0 3px 15px #00000033 !important;
+  padding: 12px !important;
+}
+
+/* Chat background */
+#chatRoom .cr-msgs {
+  background-color: #081a28 !important;
+  background-image:
+    radial-gradient(#00D6C511 1px,transparent 1px) !important;
+  background-size: 20px 20px !important;
+  padding: 14px 12px !important;
+  gap: 11px !important;
+}
+
+/* Sent messages */
+#chatRoom .msg.me {
+  background: linear-gradient(135deg,#087ff5,#0756a8) !important;
+  color: #ffffff !important;
+  border: 1px solid #00D6C566 !important;
+  border-radius: 17px 17px 4px 17px !important;
+  box-shadow: 0 4px 12px #087ff533 !important;
+  padding: 11px 14px !important;
+}
+
+/* Received messages */
+#chatRoom .msg.ot {
+  background: linear-gradient(135deg,#192f40,#223e50) !important;
+  color: #EAF4FA !important;
+  border: 1px solid #00D6C533 !important;
+  border-radius: 17px 17px 17px 4px !important;
+  box-shadow: 0 4px 12px #00000033 !important;
+  padding: 11px 14px !important;
+}
+
+/* Message time */
+#chatRoom .m-tm {
+  color: #c1d7e5 !important;
+  font-size: 10px !important;
+}
+
+/* Input area */
+#chatRoom .cr-inp {
+  background: linear-gradient(135deg,#102536,#192b3a) !important;
+  border-top: 1px solid #00D6C544 !important;
+  padding: 10px !important;
+  gap: 8px !important;
+}
+
+/* Message input */
+#chatRoom #mInp {
+  background: #081a28 !important;
+  border: 1px solid #00D6C566 !important;
+  border-radius: 25px !important;
+  color: #EAF4FA !important;
+  min-width: 0 !important;
+  padding: 12px 15px !important;
+}
+
+/* Action buttons */
+#chatRoom .c-icon-btn {
+  background: #19364a !important;
+  color: #00D6C5 !important;
+  border: 1px solid #00D6C566 !important;
+}
+
+/* Send button */
+#chatRoom .c-send-btn {
+  background: linear-gradient(135deg,#00D6C5,#087ff5) !important;
+  color: #061522 !important;
+  box-shadow: 0 4px 14px #00D6C555 !important;
+  border: 1px solid #00D6C5 !important;
+}
+
+/* Button touch effect */
+#chatRoom .c-icon-btn:active,
+#chatRoom .c-send-btn:active {
+  transform: scale(.90) !important;
+  box-shadow: 0 0 16px #00D6C5aa !important;
+}
+

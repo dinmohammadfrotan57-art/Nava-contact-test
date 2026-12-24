@@ -483,12 +483,54 @@ function showPeerModal(){
   m.style.display='flex';
 }
 
-function sendWakePush(targetId,title,body,isCall){
-  const tid=cleanId(targetId);if(!tid||tid===myId||tid==='nava_bot')return;
-  fetch(DB+'/users/'+tid+'/fcmToken.json').then(r=>r.json()).then(tok=>{
-    if(tok)fetch('https://broad-lake-506a.nava-connect-app'+'.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:tok,callerName:title+': '+body,callerId:myId,isVideo:!!isCall})}).catch(()=>{});
-  }).catch(()=>{});
+async function sendWakePush(targetId, title, body, isCall) {
+  const tid = cleanId(targetId);
+
+  if (!tid || tid === myId || tid === 'nava_bot') return;
+
+  try {
+    const tokenResponse = await fetch(
+      DB + '/users/' + tid + '/fcmToken.json'
+    );
+
+    if (!tokenResponse.ok) {
+      console.error('Nava: خطای دریافت FCM token', tokenResponse.status);
+      return;
+    }
+
+    const tok = await tokenResponse.json();
+
+    if (!tok) {
+      console.error('Nava: برای این کاربر FCM token ثبت نشده است');
+      return;
+    }
+
+    const response = await fetch(
+      'https://broad-lake-506a.nava-connect-app.workers.dev/',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          token: tok,
+          callerName: title + ': ' + body,
+          callerId: myId,
+          isVideo: !!isCall
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    console.log('Nava Push Status:', response.status);
+    console.log('Nava Push Result:', result);
+
+  } catch (error) {
+    console.error('Nava Push Error:', error);
+  }
 }
+
 
 async function sndMsg(){
   if(!activeChat)return;const inp=document.getElementById('mInp');let txt=inp.value.trim();if(!txt)return;

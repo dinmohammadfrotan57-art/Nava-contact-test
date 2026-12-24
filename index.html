@@ -1360,9 +1360,8 @@ if(myId)bootApp();else if(localStorage.getItem('nava_welcomed'))showScr('scr-log
       appId: "d2b762bf-144e-44ce-b296-11540f056431",
       allowLocalhostAsSecureOrigin: true,
       notifyButton: { enable: false },
-      serviceWorkerPath: '/Nava-contact/sw.js',
-      serviceWorkerParam: { scope: '/Nava-contact/' }
-    });
+      serviceWorkerPath: '/Nava-contact/onesignal/OneSignalSDKWorker.js',
+serviceWorkerParam: { scope: '/Nava-contact/onesignal/' }
     if (myId) {
       try { await OneSignal.login(cleanId(myId)); } catch (e) {}
     }
